@@ -1,7 +1,7 @@
 // Draws the bookcase from /tracker/bookcase/data and saves every change back.
 // Book details are only ever written with textContent, never as HTML.
 (() => {
-    const ROW = 232;      // must match --row in bookcase.css
+    const ROW = 232;      // must match --row in style11.css
     const HOLD_MS = 350;  // how long a finger rests before a book lifts
     const DECOR = {
         plant: { name: 'Plant', w: 62, h: 108, svg: '<path d="M14 66h34l-5 40H19z" fill="#b5603b"/><path d="M11 60h40v9H11z" fill="#cc7047"/><g fill="#4f8a52"><ellipse cx="31" cy="34" rx="8" ry="28"/><ellipse cx="17" cy="42" rx="7" ry="22" transform="rotate(-36 17 42)"/><ellipse cx="45" cy="42" rx="7" ry="22" transform="rotate(36 45 42)"/></g>' },
@@ -548,6 +548,36 @@
 
     // ---- measuring covers, once per book, for spine colour and height ----
 
+    // The colour covering most of the picture. A mostly white cover gives its
+    // strongest colour instead: the most vivid one that covers a fair area.
+    function spineColour(pixels) {
+        // near shades are grouped together
+        const groups = new Map();
+        for (let i = 0; i < pixels.length; i += 4) {
+            const p = [pixels[i], pixels[i + 1], pixels[i + 2]];
+            const key = p.map((v) => v >> 6).join();
+            const group = groups.get(key) || { n: 0, sum: [0, 0, 0] };
+            group.n++;
+            p.forEach((v, k) => { group.sum[k] += v; });
+            groups.set(key, group);
+        }
+        const shades = [...groups.values()]
+            .map((g) => ({ n: g.n, rgb: g.sum.map((v) => Math.round(v / g.n)) }))
+            .sort((a, b) => b.n - a.n);
+        const chroma = (s) => Math.max(...s.rgb) - Math.min(...s.rgb);
+        const white = (s) => Math.min(...s.rgb) >= 190 && chroma(s) < 60; // white, off-white or cream
+
+        let best = shades[0];
+        if (white(best)) {
+            const enough = pixels.length / 4 * 0.02; // ignores specks
+            // vividness counts far more than area; near-black counts as fairly vivid
+            const strength = (s) => Math.sqrt(s.n) * Math.max(chroma(s), Math.max(...s.rgb) < 90 ? 70 : 0) ** 2;
+            const other = shades.filter((s) => s.n >= enough && Math.min(...s.rgb) < 150).sort((a, b) => strength(b) - strength(a))[0];
+            if (other) best = other;
+        }
+        return '#' + best.rgb.map((v) => v.toString(16).padStart(2, '0')).join('');
+    }
+
     function measure(book) {
         return new Promise((resolve) => {
             const image = new Image();
@@ -556,22 +586,11 @@
             image.onerror = () => resolve(null);
             image.onload = () => {
                 try {
-                    const canvas = el('canvas', { width: 16, height: 24 });
+                    const canvas = el('canvas', { width: 32, height: 48 });
                     const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                    ctx.drawImage(image, 0, 0, 16, 24);
-                    // the most common colour, grouping near shades together
-                    const groups = new Map();
-                    const pixels = ctx.getImageData(0, 0, 16, 24).data;
-                    for (let i = 0; i < pixels.length; i += 4) {
-                        const p = [pixels[i], pixels[i + 1], pixels[i + 2]];
-                        const key = p.map((v) => v >> 6).join();
-                        const group = groups.get(key) || { n: 0, sum: [0, 0, 0] };
-                        group.n++;
-                        p.forEach((v, k) => { group.sum[k] += v; });
-                        groups.set(key, group);
-                    }
-                    const top = [...groups.values()].sort((a, b) => b.n - a.n)[0];
-                    const colour = '#' + top.sum.map((v) => Math.round(v / top.n).toString(16).padStart(2, '0')).join('');
+                    ctx.imageSmoothingQuality = 'high'; // averages the area, so thin details don't skew it
+                    ctx.drawImage(image, 0, 0, 32, 48);
+                    const colour = spineColour(ctx.getImageData(0, 0, 32, 48).data);
                     const aspect = Math.round((image.naturalHeight / image.naturalWidth) * 100) / 100;
                     resolve({ id: book.id, colour, aspect });
                 } catch {

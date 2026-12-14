@@ -10,6 +10,7 @@ COPY lib ./lib
 COPY views ./views
 COPY styles ./styles
 COPY assets ./assets
+COPY scripts ./scripts
 
 ENV NODE_ENV=production
 

@@ -51,6 +51,7 @@ if (process.env.NODE_ENV !== 'production') {
         path.join(__dirname,'views'),
         path.join(__dirname,'styles'),
         path.join(__dirname,'assets'),
+        path.join(__dirname,'scripts'),
         path.join(__dirname,'app.js')
     ]);
 
@@ -101,6 +102,8 @@ app.use(bodyParser.json());  // To handle JSON data
 app.use(express.static('styles'));
 // Setting static files from 'assets' directory
 app.use(express.static('assets'));
+// Browser scripts
+app.use(express.static('scripts'));
 
 // Set up Handlebars with a custom helper
 const handlebars = exphbs.create({
