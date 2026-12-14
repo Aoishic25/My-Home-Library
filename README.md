@@ -1,6 +1,6 @@
 # 📚 My Home Library
 
-A personal web application for cataloguing and browsing a home library collection — including books, media, anime, manga, and name references — organized by genre, category, and author.
+A personal web application for cataloguing and browsing a home library collection — books, media, anime, manga and name references — with a Goodreads-fed book tracker, a visual bookcase and a reading journal.
 
 ---
 
@@ -15,13 +15,19 @@ A personal web application for cataloguing and browsing a home library collectio
 - [Testing](#testing)
 - [Book Tracker](#book-tracker)
 - [Bookcase](#bookcase)
+- [My Reading](#my-reading)
 - [Features](#features)
 
 ---
 
 ## Overview
 
-My Home Library is a Node.js web application that serves as a personal digital catalogue. It connects to multiple MySQL databases to display, search, and manage a large collection of books (organized by genre and series), media (anime, manga, movies, shows, and videogames), author information, and name references. The UI uses a glassmorphism design system with animated background art across all pages.
+My Home Library is a Node.js web application that serves as a personal digital catalogue. It has two parts:
+
+- **The catalogue:** four MySQL databases of books (by genre and series), media (anime, manga, movies, shows and videogames), authors and names, which you can search, browse, edit and add to.
+- **The [Book Tracker](#book-tracker):** your Goodreads shelves, shown as a list, as a [bookcase](#bookcase) you arrange and decorate, and as a record of your [reading](#my-reading).
+
+The site has no login: anyone who can reach it can change its data. Keep it on your own computer or a network you trust.
 
 ---
 
@@ -29,11 +35,13 @@ My Home Library is a Node.js web application that serves as a personal digital c
 
 | Layer | Technology |
 |---|---|
-| Runtime | Node.js |
+| Runtime | Node.js 18 or newer (Docker uses 20), Express 5 |
 | Templating | Handlebars (`.hbs`) |
-| Database | MySQL |
+| Database | MySQL 8 |
 | DB Admin | phpMyAdmin |
-| Styling | CSS (9 stylesheets) |
+| Styling | Plain CSS, one stylesheet per page |
+| Browser code | Plain JavaScript, no build step |
+| Containers | Docker Compose |
 | Live Reload | livereload + connect-livereload |
 | Entry Point | `app.js` |
 | Schema whitelist | `lib/schema.js` |
@@ -44,55 +52,45 @@ My Home Library is a Node.js web application that serves as a personal digital c
 ## Project Structure
 
 ```
-Sites/
-├── app.js                  # Main application entry point
+My-Home-Library/
+├── app.js                  # Entry point and the catalogue's routes
 ├── lib/
-│   └── schema.js           # Whitelist of databases/tables/columns allowed in SQL
-├── test/
-│   └── schema.test.js      # Unit tests for lib/schema.js (`npm test`)
-├── package.json            # Project dependencies and scripts
-├── package-lock.json
+│   ├── schema.js           # Whitelist of databases/tables/columns allowed in SQL
+│   └── tracker/            # Book tracker, mounted at /tracker
+│       ├── routes.js       # Tracker page, shelves, import and sync
+│       ├── store.js        # The `tracker` database: tables and queries
+│       ├── goodreads.js    # Reads the Goodreads CSV export
+│       ├── widget.js       # Reads public shelves and covers from Goodreads
+│       ├── autosync.js     # Decides when a page view should sync
+│       ├── shelves.js      # Shelf kinds and smart-shelf rules
+│       ├── match.js        # Marks books you also have in the catalogue
+│       ├── bookcase.js     # Arrangements, looks and spine pictures
+│       └── reading.js      # Goal, wrap-up, book details and Top 12
+├── views/                  # Handlebars templates, one per page
+├── scripts/                # Browser scripts
+│   ├── bookcase.js         # Draws the bookcase; drag, sort, decorate
+│   ├── pickup.js           # The 3D book you lift off a shelf
+│   ├── share.js            # Saves a shelf as a picture
+│   ├── stats.js            # The My Reading page
+│   └── autosync.js         # Syncs after a tracker page loads
+├── styles/                 # style1.css (homepage) to style12.css (My Reading)
+├── assets/                 # Background images
+├── test/                   # Unit tests (`npm test`)
 ├── Dockerfile              # Builds the Node app image
 ├── docker-compose.yml      # App + MySQL + phpMyAdmin, wired together
-├── docker-compose.dev.yml  # Development: auto-update the running app
+├── docker-compose.dev.yml  # Auto-update: copy saved files into the running app
+├── start.cmd               # Windows: double-click to start with auto-update
 ├── .env.example            # Template for the required .env values
-├── docker/
-│   └── db/init/            # MySQL seed data (gitignored — see its own README)
-├── scripts/                # Browser scripts (bookcase.js, pickup.js, share.js, stats.js, autosync.js)
-├── assets/                 # Background images
-│   ├── bg1.jpg – bg5.jpg   # Used across existing pages
-│   ├── bg6.jpg             # Anime/Manga, Watchlist pages
-│   └── bg8.jpg             # Library of Names page
-├── styles/                 # CSS stylesheets
-│   ├── style1.css          # Homepage
-│   ├── style2.css          # Index / database selector
-│   ├── style3.css          # Tables view
-│   ├── style4.css          # Form (data entry)
-│   ├── style5.css          # Search page
-│   ├── style6.css          # Anime & Manga page
-│   ├── style7.css          # Watchlist page
-│   ├── style8.css          # Library of Names page
-│   └── style9.css          # Row browser (/rows) page
-├── views/                  # Handlebars templates
-│   ├── homepage.hbs        # Home page
-│   ├── index.hbs           # Database selector
-│   ├── tables.hbs          # Table list view
-│   ├── form.hbs            # Data entry form
-│   ├── search.hbs          # Search everything
-│   ├── anime-manga.hbs     # Anime & Manga browser
-│   ├── watchlist.hbs       # Watchlist (shows & movies)
-│   ├── names.hbs           # Library of Names
-│   └── rows.hbs            # Row browser (paginate, edit, delete)
+├── docker/db/init/         # MySQL seed data (gitignored — see its own README)
 ├── vendor/                 # Third-party libraries (native/phpMyAdmin setup only)
-├── phpmyadmin/             # Standalone phpMyAdmin install (native setup only, not tracked in git)
-└── node_modules/           # npm dependencies
+└── phpmyadmin/             # Standalone phpMyAdmin (native setup only, not in git)
 ```
 
 ---
 
 ## Databases
 
-The application draws from four MySQL databases.
+The catalogue draws from four MySQL databases. The book tracker keeps its own, [`tracker`](#tracker--book-tracker).
 
 ### `shelf` — Book Collection
 
@@ -144,6 +142,21 @@ Stores author information linked to the `shelf` database via foreign keys across
 
 ---
 
+### `tracker` — Book Tracker
+
+Created automatically the first time it is needed, and not reachable through the catalogue pages.
+
+| Table | Holds |
+|---|---|
+| `books` | Books from Goodreads |
+| `shelves`, `shelf_books` | Shelves and what is on them |
+| `layout` | Where each book and decoration stands in the bookcase |
+| `spines` | Spine pictures you uploaded |
+| `details` | Your notes, quotes, loans and other details per book |
+| `settings` | Theme, yearly goals, Goodreads link and last sync |
+
+---
+
 ## Pages & Routes
 
 | Route | Method | Description |
@@ -156,6 +169,11 @@ Stores author information linked to the `shelf` database via foreign keys across
 | `/tracker` | GET | Book tracker: imported books by shelf (`?shelf=&page=`) |
 | `/tracker/bookcase` | GET | The visual bookcase; its changes are saved through `/tracker/bookcase/*` |
 | `/tracker/books/:bookId/spine` | PUT, DELETE | Your own spine picture (JPEG, PNG or WebP, up to 1 MB) |
+| `/tracker/stats` | GET | My Reading: goal, calendar and wrap-up; data from `/tracker/stats/data?year=` |
+| `/tracker/goal` | PUT | Set the goal for a year |
+| `/tracker/books/:bookId/details` | GET, PUT | Your notes and details for one book |
+| `/tracker/books/:bookId/top` | POST | Add a book to Top 12, or take it off |
+| `/tracker/sync/auto` | POST | Sync if the last attempt was over 3 hours ago |
 | `/tracker/sync` | POST | Pull new books and changes from your public Goodreads shelves |
 | `/tracker/import` | POST | Import a Goodreads library export (`text/csv` body) |
 | `/tracker/shelves` | POST | Add a shelf; `/:id/rename`, `/:id/delete`, `/:id/move` change one |
@@ -244,7 +262,7 @@ To stop it: `Ctrl+C`, or from another terminal, `docker compose down`.
 
 **Prerequisites:**
 
-- [Node.js](https://nodejs.org/) (v14 or higher recommended)
+- [Node.js](https://nodejs.org/) 18 or newer
 - MySQL server running locally
 - phpMyAdmin (optional, included in project as `phpmyadmin/`, not tracked in git)
 
@@ -294,18 +312,21 @@ node app.js
 npm test
 ```
 
-Runs the unit tests in `test/` with Node's built-in test runner. There's nothing extra to install and **no database is needed**: the tests use a fake connection pool. Requires Node 18 or newer (the Docker image uses Node 20); Node 14 is fine for running the app but can't run the tests.
+Runs the unit tests in `test/` with Node's built-in test runner. There's nothing extra to install and **no database is needed**: the tests use a fake connection pool. Requires Node 18 or newer (the Docker image uses Node 20).
 
-**What's covered** — `test/schema.test.js` exercises `lib/schema.js`, the whitelist that every database/table name passes through before it reaches SQL:
+**What's covered**
 
-- only `Shelf`, `Collection`, `Names` and `Writer` are ever queried for and resolved; `mysql`, `information_schema` and other databases are rejected
-- names match case-insensitively and resolve to their real spelling (needed with `--lower-case-table-names=1`)
-- injection attempts (`Classics; DROP TABLE …`, backticks, quotes, comments), object-prototype keys (`constructor`, `__proto__`) and non-string input all resolve to `null`
-- primary-key (single, composite, none), auto-increment and text-column detection
-- schema caching: reuse within 30 seconds, reload after `invalidate()` or expiry, and load errors surface instead of resolving anything
-- `qualified()` quotes identifiers and escapes embedded backticks
+| File | Checks |
+|---|---|
+| `schema.test.js` | Only `Shelf`, `Collection`, `Names` and `Writer` can be reached; injection attempts and prototype keys are rejected; names match case-insensitively; key and column detection; caching |
+| `tracker.test.js` | Reading the Goodreads export and matching titles |
+| `widget.test.js` | Reading Goodreads shelves, profile links and cover addresses |
+| `shelves.test.js` | Shelf names and smart-shelf rules |
+| `bookcase.test.js` | Themes, arrangements and uploaded picture types |
+| `reading.test.js` | The yearly wrap-up, dates and book details |
+| `autosync.test.js` | When the automatic sync runs |
 
-**What isn't:** the Express routes themselves and the queries they run need a live MySQL and aren't covered yet.
+**What isn't:** the Express routes, the database queries and the browser scripts.
 
 **Adding tests:** put new `*.test.js` files in `test/`. To see a test do its job, break the code it guards and confirm it fails.
 
@@ -313,7 +334,7 @@ Runs the unit tests in `test/` with Node's built-in test runner. There's nothing
 
 ## Book Tracker
 
-Shows your Goodreads shelves inside the library, with covers, page counts and ratings. Books you also have in the `Shelf` tables are marked "In library".
+Open **Book Tracker** on the homepage. It shows your Goodreads shelves inside the library, with covers, page counts and ratings. Books you also have in the `Shelf` tables are marked "In library".
 
 **Add your books**
 
@@ -351,7 +372,7 @@ Both are one-way (Goodreads to here). An import replaces the previous one, so bo
 
 ## Bookcase
 
-Open **Book Tracker** on the homepage, then **Bookcase**, to see your shelves as a bookcase. Spines are designed from each cover: its main colour (the strongest colour, if the cover is mostly white), a small panel of its art, and the whole title, sized to fit. Their thickness comes from the page count.
+Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are designed from each cover: its main colour (the strongest colour, if the cover is mostly white), a small panel of its art, and the whole title, sized to fit. Their thickness comes from the page count.
 
 | To | Do this |
 |---|---|
@@ -368,14 +389,21 @@ Open **Book Tracker** on the homepage, then **Bookcase**, to see your shelves as
 | Note something about a book | Select it, then **Details…**: review, quotes, lent to, signed, times read, spine colour |
 | Save a shelf as an image | **Save picture** above the shelf |
 
-**My Reading** (linked from the tracker and the bookcase) shows a yearly goal, a calendar of the covers you finished, a wrap-up, and the books you have lent out. Finish dates come from the CSV import; a sync records the day it first sees a book marked read. Your notes are never changed by syncing, but an import that no longer lists a book removes them with it.
-
 Arrangements and looks are saved in the database, so they are the same on every device. Syncing and importing keep them.
+
+---
+
+## My Reading
+
+**My Reading** (linked from the tracker and the bookcase) shows a yearly goal, a calendar of the covers you finished, a wrap-up, and the books you have lent out. Finish dates come from the CSV import; a sync records the day it first sees a book marked read. Your notes are never changed by syncing, but an import that no longer lists a book removes them with it.
 
 ---
 
 ## Features
 
+- Track your Goodreads shelves, with covers, ratings and your own or rule-based shelves
+- Arrange and decorate a 3D bookcase with themes, wallpapers and designed spines
+- Keep a yearly goal, a reading calendar, notes, quotes and loans
 - View anime and manga in a tabbed interface with Series/Movie badges and Japanese titles
 - Browse your Watchlist (shows and movies) in a tabbed layout
 - Names, Anime/Manga and Watchlist are paginated server-side (50, 25 and 25 per page) with Prev/Next controls
@@ -385,4 +413,4 @@ Arrangements and looks are saved in the database, so they are the same on every 
 - Safe by construction: database, table and column names are checked against the real schema (`lib/schema.js`) before they reach any SQL, so only `Shelf`, `Collection`, `Names` and `Writer` are reachable (unit-tested, see [Testing](#testing))
 - Add data to any table via the dynamic form page — supports text inputs, foreign key dropdowns, and radio buttons (Type for anime, Gender for Japanese names)
 - Glassmorphism UI with illustrated background art across all pages
-- Live reload — the browser refreshes automatically when any `.hbs`, `.css`, or `.js` file is saved
+- Live reload — with `start.cmd` (Docker) or `node app.js` (native), the browser updates when you save a page, style or script
