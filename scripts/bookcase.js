@@ -90,7 +90,15 @@
         const [r, g, b] = rgb(hex);
         return r * 0.299 + g * 0.587 + b * 0.114 > 150 ? '#1c1a17' : '#fbf7ee';
     };
-    const shortTitle = (book) => book.title.replace(/\s*\([^)]*\)\s*$/, '').split(':')[0].trim();
+    // Without the series or edition in brackets, the subtitle, or a repeat of the author
+    const shortTitle = (book) => {
+        let title = book.title.replace(/\s*\([^)]*\)/g, '').split(':')[0];
+        const by = title.lastIndexOf(' by ');
+        // compared without accents: the title may spell the name without them
+        const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '');
+        if (by > 0 && plain(title.slice(by)).includes(plain(book.author.split(' ').pop()))) title = title.slice(0, by);
+        return title.trim() || book.title;
+    };
     const surname = (book) => book.author.split(' ').pop();
 
     // ---- drawing ----
@@ -123,10 +131,10 @@
                 if (stand === 'pile') node.append(picture(src));
                 else node.style.backgroundImage = `url("${src}")`;
             } else {
-                // designed from the cover: a strip of its art behind the lettering
+                // designed from the cover: a small panel of its art above the lettering
                 if (book.cover) {
                     node.classList.add('art');
-                    node.append(picture(book.cover), el('i', { className: 'shade' }));
+                    node.append(el('div', { className: 'plate' }, picture(book.cover)));
                 }
                 node.append(el('span', { className: 'title', textContent: shortTitle(book) }),
                     el('span', { className: 'by', textContent: surname(book) }));
@@ -246,6 +254,28 @@
         }
     }
 
+    // Shrinks each spine's lettering until the whole title shows, so none is cut short.
+    // The author's name is dropped first if a long title needs its room.
+    function fitLettering() {
+        cases.querySelectorAll('.spine:not(.pictured)').forEach((node) => {
+            const title = node.querySelector('.title');
+            const fits = () => title.scrollHeight <= title.clientHeight + 1 && title.scrollWidth <= title.clientWidth + 1
+                && title.offsetWidth <= node.clientWidth && title.offsetHeight <= node.clientHeight;
+            title.style.fontSize = '';
+            const largest = parseFloat(getComputedStyle(title).fontSize);
+            const shrink = (smallest) => {
+                for (let size = largest; size >= smallest; size -= 0.5) {
+                    title.style.fontSize = `${size}px`;
+                    if (fits()) return true;
+                }
+                return false;
+            };
+            if (shrink(8.5)) return;
+            node.querySelector('.by').hidden = true;
+            shrink(6);
+        });
+    }
+
     function shelfNode(shelf) {
         const books = shelf.items.filter((i) => i.book).length;
         const kind = { goodreads: 'from Goodreads', smart: 'smart shelf', custom: 'your shelf' }[shelf.kind];
@@ -303,6 +333,7 @@
             show.onclick = () => { shelf.hidden = false; saveOptions(shelf); };
             return show;
         }));
+        fitLettering();
         renderToolbar();
         glide(before);
     }
@@ -716,6 +747,13 @@
     document.addEventListener('tracker:synced', (event) => {
         event.preventDefault();
         refresh();
+    });
+
+    // Spines change size with the window, so their lettering is fitted again
+    let resized;
+    window.addEventListener('resize', () => {
+        clearTimeout(resized);
+        resized = setTimeout(fitLettering, 150);
     });
 
     load().then(measureCovers).catch((err) => say(err.message, true));

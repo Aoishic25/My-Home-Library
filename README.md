@@ -349,7 +349,7 @@ Both are one-way (Goodreads to here). An import replaces the previous one, so bo
 
 ## Bookcase
 
-Open **Book Tracker** on the homepage, then **Bookcase**, to see your shelves as a bookcase. Spines are designed from each cover: a strip of its art, with the title and author on a band in its main colour (the strongest colour, if the cover is mostly white). Their thickness comes from the page count.
+Open **Book Tracker** on the homepage, then **Bookcase**, to see your shelves as a bookcase. Spines are designed from each cover: its main colour (the strongest colour, if the cover is mostly white), a small panel of its art, and the whole title, sized to fit. Their thickness comes from the page count.
 
 | To | Do this |
 |---|---|
