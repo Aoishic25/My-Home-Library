@@ -213,6 +213,8 @@ Once the databases are seeded (first run), they persist in a Docker volume acros
 
 #### Everyday use
 
+On Windows, double-click `start.cmd` (Docker Desktop must be running). It starts the site and copies your saved files into it while the window stays open.
+
 After the first-time setup above, running it again on any machine is just:
 
 ```bash
@@ -225,7 +227,7 @@ To stop it: `Ctrl+C`, or from another terminal, `docker compose down`.
 |---|---|
 | Update the running site as you save files | `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build --watch` |
 | Run in the background (no terminal tied up) | `docker compose up -d` |
-| Pick up code changes (app.js, views, styles, package.json) | `docker compose up --build` |
+| Pick up code changes | `docker compose up` (it rebuilds each time) |
 | Reset the database back to the seed file | `docker compose down -v` then `docker compose up` |
 | View logs while running in the background | `docker compose logs -f` |
 
