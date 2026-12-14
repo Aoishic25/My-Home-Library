@@ -45,6 +45,7 @@ services:
 
   app:
     build: .
+    pull_policy: build # rebuild on every "up", so it never runs old code
     restart: unless-stopped
     environment:
       DATABASE_HOST: db
