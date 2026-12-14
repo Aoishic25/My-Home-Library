@@ -702,5 +702,15 @@
         }
     }
 
+    // A sync changed something: redraw once nothing is being dragged, held or saved
+    function refresh() {
+        if (drag || window.Pickup.isOpen()) return setTimeout(refresh, 1000);
+        saving.then(load).then(measureCovers).catch((err) => say(err.message, true));
+    }
+    document.addEventListener('tracker:synced', (event) => {
+        event.preventDefault();
+        refresh();
+    });
+
     load().then(measureCovers).catch((err) => say(err.message, true));
 })();
