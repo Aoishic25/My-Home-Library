@@ -1,46 +1,52 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{title}}</title>
     <link rel="stylesheet" href="/style1.css">
 </head>
+
 <body>
     <h1>{{welcomeMessage}}</h1>
     <div class="container">
         <button id="btn1" onclick="openPhpMyAdmin()">{{createDB}}</button>
         <button id="btn2" onclick="openlocalhost()">{{addDatabutton}}</button>
         <button id="btn3" onclick="openSearch()">Search</button>
-        <button id="btn7" onclick="window.location.href='/tracker'">Book Tracker</button>
+        <button id="btn7" onclick="openBookTracker()">Book Tracker</button>
         <button id="btn4" onclick="openAnimeManga()">Anime & Manga</button>
         <button id="btn5" onclick="openWatchlist()">Watchlist</button>
         <button id="btn6" onclick="openNames()">Dictionary</button>
     </div>
     <script>
         function openPhpMyAdmin() {
-            window.open("http://localhost:8000/","_blank");
+            window.open("http://localhost:8000/", "_blank");
         }
 
         function openlocalhost() {
-           window.location.href="http://localhost:3000/index";
+            window.location.href = "http://localhost:3000/index";
         }
-        
+
         function openSearch() {
-            window.location.href="/search";
+            window.location.href = "/search";
         }
 
         function openAnimeManga() {
-            window.location.href="http://localhost:3000/anime-manga";
+            window.location.href = "http://localhost:3000/anime-manga";
         }
 
         function openWatchlist() {
-            window.location.href="http://localhost:3000/watchlist";
+            window.location.href = "http://localhost:3000/watchlist";
         }
-        
+
         function openNames() {
-            window.location.href="http://localhost:3000/names";
+            window.location.href = "http://localhost:3000/names";
+        }
+        function openBookTracker() {
+            window.location.href = "http://localhost:3000/tracker";
         }
     </script>
 </body>
+
 </html>
