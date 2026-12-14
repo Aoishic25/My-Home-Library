@@ -1,0 +1,124 @@
+// Draws the reading page from /tracker/stats/data. Book details are only written as text.
+(() => {
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, className, ...children) => {
+        const node = document.createElement(tag);
+        node.className = className;
+        node.append(...children);
+        return node;
+    };
+    let data;
+
+    async function api(path, options) {
+        const res = await fetch('/tracker' + path, options);
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(result.error || 'That didn’t work.');
+        return result;
+    }
+
+    function fail(err) {
+        $('status').textContent = err.message;
+        $('status').hidden = false;
+    }
+
+    function cover(book) {
+        const node = el('figure', 'cover');
+        node.title = `${book.title} — ${book.author}`;
+        if (book.cover) {
+            node.append(Object.assign(el('img', ''), { src: book.cover, alt: book.title, loading: 'lazy', referrerPolicy: 'no-referrer' }));
+        } else {
+            node.append(el('span', 'no-cover', book.title));
+        }
+        node.append(el('figcaption', '', String(Number(book.dateRead.slice(8)))));
+        return node;
+    }
+
+    function goal() {
+        const { count, year } = data;
+        const target = data.goal;
+        $('goal').value = target || '';
+        $('goal-bar').style.width = `${target ? Math.min(100, count / target * 100) : 0}%`;
+        if (!target) {
+            $('goal-text').textContent = `${count} books in ${year}. Set a goal to track it.`;
+            return;
+        }
+        let pace = '';
+        const now = new Date();
+        if (year === now.getFullYear() && count < target) {
+            const passed = (now - new Date(year, 0, 1)) / (new Date(year + 1, 0, 1) - new Date(year, 0, 1));
+            const behind = Math.round(target * passed - count);
+            pace = behind > 0 ? ` ${behind} behind pace.` : ' On track.';
+        }
+        $('goal-text').textContent = count >= target
+            ? `Goal reached: ${count} of ${target} books.`
+            : `${count} of ${target} books, ${target - count} to go.${pace}`;
+    }
+
+    function draw() {
+        $('year').replaceChildren(...data.years.map((y) => new Option(y, y, false, y === data.year)));
+        goal();
+
+        const tile = (value, label) => el('div', 'tile', el('strong', '', String(value)), el('span', '', label));
+        $('tiles').replaceChildren(
+            tile(data.count, 'books finished'),
+            tile(data.pages.toLocaleString(), 'pages'),
+            tile(data.rating ? `${data.rating} ★` : '—', 'average rating'),
+            tile(data.authors[0] ? data.authors[0].name : '—', 'most read author'));
+
+        const most = Math.max(1, ...data.months.map((m) => m.books));
+        $('chart').replaceChildren(...data.months.map((month, i) => {
+            const bar = el('div', 'bar');
+            bar.style.height = `${month.books / most * 100}%`;
+            const column = el('div', 'column', el('span', 'value', month.books ? String(month.books) : ''),
+                el('div', 'track', bar), el('span', '', MONTHS[i]));
+            column.title = `${month.books} books, ${month.pages} pages`;
+            return column;
+        }));
+
+        const busy = data.months.map((_, i) => i).filter((i) => data.months[i].books);
+        $('calendar').replaceChildren(...busy.map((i) => el('div', 'month', el('h3', '', MONTHS[i]),
+            el('div', 'covers', ...data.read.filter((b) => Number(b.dateRead.slice(5, 7)) === i + 1).map(cover)))));
+        if (!busy.length) $('calendar').append(el('p', '', `Nothing finished in ${data.year} yet.`));
+        $('undated').textContent = data.undated ? `${data.undated} books marked read have no finish date, so they aren’t counted.` : '';
+
+        const fact = (label, book, extra) => book && el('div', 'fact', cover(book),
+            el('div', '', el('small', '', label), el('strong', '', book.title), el('span', '', extra)));
+        const best = [...data.read].sort((a, b) => (b.rating || 0) - (a.rating || 0))[0];
+        $('wrap').replaceChildren(...[
+            fact('Longest', data.longest, data.longest && `${data.longest.pages} pages`),
+            fact('Shortest', data.shortest, data.shortest && `${data.shortest.pages} pages`),
+            fact('Top rated', best && best.rating ? best : null, best && '★'.repeat(best.rating || 0))
+        ].filter(Boolean));
+
+        const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
+        $('loans-card').hidden = !data.loans.length;
+        $('loans').replaceChildren(...data.loans.map((l) => el('li', l.due && l.due < today ? 'overdue' : '',
+            `${l.title} — ${l.lentTo}${l.due ? `, due ${l.due}` : ''}`)));
+
+        $('quote-card').hidden = !data.quotes.length;
+        if (data.quotes.length) {
+            const pick = data.quotes[Math.floor(Math.random() * data.quotes.length)];
+            const lines = pick.quotes.split(/\n\s*\n/).filter((q) => q.trim());
+            $('quote').textContent = lines[Math.floor(Math.random() * lines.length)];
+            $('quote-from').textContent = `${pick.title} — ${pick.author}`;
+        }
+    }
+
+    async function load(year) {
+        data = await api(`/stats/data${year ? `?year=${year}` : ''}`);
+        draw();
+    }
+
+    $('year').onchange = (event) => load(Number(event.target.value)).catch(fail);
+    $('goal-form').onsubmit = (event) => {
+        event.preventDefault();
+        api('/goal', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ year: data.year, goal: Number($('goal').value) })
+        }).then(() => load(data.year)).catch(fail);
+    };
+
+    load().catch(fail);
+})();

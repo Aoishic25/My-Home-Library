@@ -12,8 +12,10 @@
     <header class="top">
         <a class="button" href="/">Back</a>
         <a class="button" href="/tracker">Book Tracker</a>
+        <a class="button" href="/tracker/stats">My Reading</a>
         <h1>Bookcase</h1>
         <div class="room">
+            <label>Theme <select id="theme"></select></label>
             <label>Books
                 <select id="view">
                     <option value="spines">Spines</option>
@@ -35,6 +37,12 @@
                     <option value="damask">Damask</option>
                     <option value="stripes">Stripes</option>
                     <option value="stars">Stars</option>
+                    <option value="moons">Moon and stars</option>
+                    <option value="flowers">Flowers</option>
+                    <option value="leaves">Leaves</option>
+                    <option value="dots">Polka dots</option>
+                    <option value="hearts">Hearts</option>
+                    <option value="trellis">Trellis</option>
                     <option value="brick">Brick</option>
                 </select>
             </label>
@@ -64,6 +72,8 @@
         </span>
         <span class="group for-book">
             <select id="move-to" aria-label="Move to shelf"></select>
+            <button type="button" id="top12"></button>
+            <button type="button" id="details">Details…</button>
             <button type="button" id="spine-upload">Spine picture…</button>
             <button type="button" id="spine-remove">Remove picture</button>
             <input type="file" id="spine-file" accept="image/jpeg,image/png,image/webp" hidden>
@@ -72,7 +82,28 @@
         <button type="button" id="close">Done</button>
     </div>
 
+    <dialog id="book-details" aria-labelledby="details-title">
+        <form>
+            <h2 id="details-title"></h2>
+            <label>Your review or notes <textarea name="note" rows="3" maxlength="4000"></textarea></label>
+            <label>Favourite quotes, a blank line between each <textarea name="quotes" rows="3" maxlength="4000"></textarea></label>
+            <div class="fields">
+                <label>Lent to <input type="text" name="lentTo" maxlength="100"></label>
+                <label>Due back <input type="date" name="due"></label>
+                <label>Times read <input type="number" name="reads" min="0" max="99"></label>
+                <label class="tick"><input type="checkbox" name="signed"> Signed copy</label>
+                <label>Spine colour <input type="color" name="colour"></label>
+                <button type="button" id="cover-colour">Use cover colour</button>
+            </div>
+            <div class="fields">
+                <button type="submit">Save</button>
+                <button type="button" id="details-cancel">Cancel</button>
+            </div>
+        </form>
+    </dialog>
+
     <script src="/pickup.js"></script>
+    <script src="/share.js"></script>
     <script src="/bookcase.js"></script>
     <script src="/autosync.js"></script>
 </body>
