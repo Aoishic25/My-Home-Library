@@ -253,3 +253,20 @@ body[data-paper="brick"] { background-image: radial-gradient(ellipse at 50% 0, r
     .floater, .leaf, .vine, .breathe, .decor .tail, .lights i, .is-lamp::after, .is-candle::after { animation: none; }
     .item, .slot, .volume.loose, .pickup { transition: none; }
 }
+
+/* ---- Spines designed from the cover ---- */
+.spine.art > img, .spine-side.art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 12% center; border-radius: inherit; pointer-events: none; }
+.spine.art::before, .spine.art::after { z-index: 1; }
+.spine.art { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+.spine.art > span, .spine-side.art > span { position: relative; z-index: 1; background: color-mix(in srgb, var(--cloth) 84%, transparent); border-radius: 2px; }
+.spine.art:not(.piled) > .title { flex: 0 1 auto; margin: auto 1px; padding: 6px 1px; max-height: 68%; }
+.spine.art:not(.piled) > .by { padding: 3px 1px; margin-bottom: calc(6px * var(--s)); }
+.spine.art.piled > img { top: 50%; left: 50%; right: auto; bottom: auto; width: calc(var(--w) * var(--s) * 1px); height: calc(var(--h) * var(--s) * 1px); transform: translate(-50%, -50%) rotate(-90deg); }
+.spine.art.piled > .title { flex: 0 1 auto; margin: 0 auto; padding: 1px 6px; }
+.spine.art.piled > .by { padding: 1px 4px; }
+.spine-side.art { color: var(--ink); }
+.spine-side.art > span { padding: 8px 2px; }
+/* soften the cover's own lettering, and round the spine with light and shade */
+.spine.art > img, .spine-side.art > img { filter: blur(0.6px) brightness(0.85); }
+.spine > .shade, .spine-side > .shade { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(255, 255, 255, 0.22) 20%, transparent 50%, rgba(0, 0, 0, 0.55)); }
+.spine.piled > .shade { background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(255, 255, 255, 0.22) 22%, transparent 50%, rgba(0, 0, 0, 0.55)); }

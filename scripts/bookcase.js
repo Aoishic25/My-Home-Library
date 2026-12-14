@@ -113,6 +113,7 @@
             if (w >= 34) node.classList.add('thick');
             node.classList.add(`binding-${(book.id * 7 + book.title.length) % 4}`);
             node.style.backgroundColor = colour;
+            node.style.setProperty('--cloth', colour);
             node.style.color = inkFor(colour);
             if (stand === 'pile') node.classList.add('piled');
             if (stand === 'lean') node.classList.add('lean');
@@ -122,6 +123,11 @@
                 if (stand === 'pile') node.append(picture(src));
                 else node.style.backgroundImage = `url("${src}")`;
             } else {
+                // designed from the cover: a strip of its art behind the lettering
+                if (book.cover) {
+                    node.classList.add('art');
+                    node.append(picture(book.cover), el('i', { className: 'shade' }));
+                }
                 node.append(el('span', { className: 'title', textContent: shortTitle(book) }),
                     el('span', { className: 'by', textContent: surname(book) }));
             }
