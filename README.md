@@ -152,6 +152,8 @@ Stores author information linked to the `shelf` database via foreign keys across
 | `/submit` | POST | Insert form data into database |
 | `/tracker` | GET | Book tracker: synced books by shelf (`?shelf=&page=`) |
 | `/tracker/sync` | POST | Pull your shelves from Goodreads |
+| `/tracker/shelves` | POST | Add a shelf; `/:id/rename`, `/:id/delete`, `/:id/move` change one |
+| `/tracker/books/:bookId/shelves` | POST | Add a book to your shelf; `/:id/remove` takes it off |
 | `/search` | GET | Search every text column of every table (`?q=`) |
 | `/anime-manga` | GET | Anime & Manga browser (tabbed, 25 per page; `?tab=&apage=&mpage=`) |
 | `/watchlist` | GET | Watchlist — Shows & Movies (tabbed, 25 per page; `?tab=&spage=&mpage=`) |
@@ -311,6 +313,18 @@ Shows your Goodreads shelves inside the library, with covers, page counts and ra
 3. Run `docker compose up -d` (or restart `node app.js`), open the **Book Tracker** and press **Sync with Goodreads**.
 
 The link contains a private key: keep it in `.env` and never commit it.
+
+**Shelves**
+
+Open **Manage shelves** to add, rename, reorder or delete shelves. There are three kinds:
+
+| Kind | Filled by | What you can change here |
+|---|---|---|
+| Goodreads | Syncing | Order only |
+| Your own | The **Add** menu under each book | Name, order, books, or delete it |
+| Smart (✦) | A rule: reading status, Goodreads tag, minimum rating, "in library" (all must match) | Name, order, or delete it |
+
+Syncing never changes your own or smart shelves, except that a book you remove on Goodreads leaves your shelves too. If Goodreads gains a shelf with the same name as one of yours, yours is renamed to "name (mine)".
 
 Syncing is one-way (Goodreads to here) and happens only when you press the button. Books you remove on Goodreads are removed here too. Data is stored in its own `tracker` database, created automatically, so existing installs don't need `docker compose down -v`.
 
