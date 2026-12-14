@@ -150,8 +150,9 @@ Stores author information linked to the `shelf` database via foreign keys across
 | `/tables` | POST | Show tables in selected database |
 | `/form` | POST | Data entry form for selected table |
 | `/submit` | POST | Insert form data into database |
-| `/tracker` | GET | Book tracker: synced books by shelf (`?shelf=&page=`) |
-| `/tracker/sync` | POST | Pull your shelves from Goodreads |
+| `/tracker` | GET | Book tracker: imported books by shelf (`?shelf=&page=`) |
+| `/tracker/sync` | POST | Pull new books and changes from your public Goodreads shelves |
+| `/tracker/import` | POST | Import a Goodreads library export (`text/csv` body) |
 | `/tracker/shelves` | POST | Add a shelf; `/:id/rename`, `/:id/delete`, `/:id/move` change one |
 | `/tracker/books/:bookId/shelves` | POST | Add a book to your shelf; `/:id/remove` takes it off |
 | `/search` | GET | Search every text column of every table (`?q=`) |
@@ -306,13 +307,23 @@ Runs the unit tests in `test/` with Node's built-in test runner. There's nothing
 
 Shows your Goodreads shelves inside the library, with covers, page counts and ratings. Books you also have in the `Shelf` tables are marked "In library".
 
-**Connect it**
+**Add your books**
 
-1. Sign in to Goodreads, open **My Books**, and copy the **RSS** link at the bottom of the page.
-2. Add it to `.env`, keeping the quotes: `GOODREADS_RSS_URL="https://www.goodreads.com/review/list_rss/..."`
-3. Run `docker compose up -d` (or restart `node app.js`), open the **Book Tracker** and press **Sync with Goodreads**.
+1. On the Goodreads website, open **My Books**, choose **Import and export**, then **Export Library**, and download the CSV file.
+2. Open the **Book Tracker**, choose the file and press **Import**.
 
-The link contains a private key: keep it in `.env` and never commit it.
+Your books are saved in the database, so you don't need to do this again for everyday changes.
+
+**Keep them up to date**
+
+Paste the link to your Goodreads **My Books** page on the tracker and press **Sync**. The link is remembered. Sync reads your public shelves through Goodreads' shelf widget and picks up new books, shelf moves and ratings.
+
+- Your Goodreads profile must be public.
+- The widget shows at most 100 books per shelf from each end, so up to 200. It gives no page counts or ISBNs; import the export to fill those in.
+- Sync never deletes books, and a new custom shelf is only picked up by an import.
+- Goodreads doesn't offer the widget as an API, so it could stop working. (Its RSS feeds were retired in October 2026.)
+
+The app reads the file and doesn't keep a copy. Don't add it to the repo: it lists your whole library. Covers are Goodreads' own and arrive with **Sync**; after an import the app syncs automatically if it already knows your link.
 
 **Shelves**
 
@@ -320,13 +331,13 @@ Open **Manage shelves** to add, rename, reorder or delete shelves. There are thr
 
 | Kind | Filled by | What you can change here |
 |---|---|---|
-| Goodreads | Syncing | Order only |
+| Goodreads | Syncing or importing | Order only |
 | Your own | The **Add** menu under each book | Name, order, books, or delete it |
 | Smart (✦) | A rule: reading status, Goodreads tag, minimum rating, "in library" (all must match) | Name, order, or delete it |
 
-Syncing never changes your own or smart shelves, except that a book you remove on Goodreads leaves your shelves too. If Goodreads gains a shelf with the same name as one of yours, yours is renamed to "name (mine)".
+Importing never changes your own or smart shelves, except that a book you remove on Goodreads leaves your shelves too. If Goodreads gains a shelf with the same name as one of yours, yours is renamed to "name (mine)".
 
-Syncing is one-way (Goodreads to here) and happens only when you press the button. Books you remove on Goodreads are removed here too. Data is stored in its own `tracker` database, created automatically, so existing installs don't need `docker compose down -v`.
+Both are one-way (Goodreads to here). An import replaces the previous one, so books missing from the file are removed. Data is stored in its own `tracker` database, created automatically, so existing installs don't need `docker compose down -v`.
 
 ---
 

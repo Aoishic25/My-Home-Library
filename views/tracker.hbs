@@ -9,23 +9,29 @@
 <body>
     <nav class="navbar">
         <a href="/">Back</a>
-        {{#if configured}}
-        <form action="/tracker/sync" method="post" onsubmit="this.querySelector('button').disabled=true">
-            <button type="submit">Sync with Goodreads</button>
+        <form action="/tracker/sync" method="post" class="sync" onsubmit="this.querySelector('button').disabled=true">
+            <input type="text" name="profile" value="{{profile}}" required
+                   placeholder="Link to your Goodreads My Books page" aria-label="Goodreads profile link">
+            <button type="submit">Sync</button>
         </form>
-        {{/if}}
+        <form id="import" class="import">
+            <label for="csv">Goodreads export (CSV)</label>
+            <input type="file" id="csv" accept=".csv,text/csv" required>
+            <button type="submit">Import</button>
+        </form>
     </nav>
 
     <main class="panel">
         <h1>Book Tracker</h1>
         {{#if error}}<p class="notice error" role="alert">{{error}}</p>{{/if}}
         {{#if notice}}<p class="notice">{{notice}}</p>{{/if}}
-        {{#if synced}}<p class="notice">Synced {{synced}} book(s) from Goodreads.</p>{{/if}}
+        <p class="notice error" id="import-error" role="alert" hidden></p>
 
-        {{#unless configured}}
-        <p class="notice">To connect Goodreads, open <em>My Books</em> on Goodreads, copy the <em>RSS</em> link at the bottom
-            of the page into <code>GOODREADS_RSS_URL</code> in your <code>.env</code> file, then restart the app.</p>
-        {{/unless}}
+        {{#if allActive}}{{#unless books.length}}
+        <p class="notice">To add your books, open <em>My Books</em> on the Goodreads website, choose <em>Import and export</em>,
+            then <em>Export Library</em>. Pick the downloaded file above and press <em>Import</em>. After that, <em>Sync</em>
+            brings in new books and changes.</p>
+        {{/unless}}{{/if}}
 
         <div class="shelves">
             <a href="/tracker" class="{{#if allActive}}active{{/if}}">All</a>
@@ -101,7 +107,9 @@
             {{#each books}}
             <li>
                 {{#if this.cover_url}}
-                <img src="{{this.cover_url}}" alt="" loading="lazy">
+                <img src="{{this.cover_url}}" alt="" loading="lazy" referrerpolicy="no-referrer"
+                     onerror="this.nextElementSibling.hidden=false;this.remove()">
+                <div class="no-cover" hidden>{{this.title}}</div>
                 {{else}}
                 <div class="no-cover">{{this.title}}</div>
                 {{/if}}
@@ -127,7 +135,7 @@
                 {{/if}}{{/if}}
             </li>
             {{else}}
-            <li class="empty">{{#if allActive}}No books yet.{{#if configured}} Press &ldquo;Sync with Goodreads&rdquo;.{{/if}}{{else}}No books on this shelf yet.{{/if}}</li>
+            <li class="empty">{{#if allActive}}No books yet.{{else}}No books on this shelf yet.{{/if}}</li>
             {{/each}}
         </ul>
 
@@ -141,5 +149,28 @@
         {{/if}}
         {{/with}}
     </main>
+    <script>
+        document.getElementById('import').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const button = event.target.querySelector('button');
+            const error = document.getElementById('import-error');
+            button.disabled = true;
+            error.hidden = true;
+            try {
+                const res = await fetch('/tracker/import', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/csv' },
+                    body: await document.getElementById('csv').files[0].text()
+                });
+                const result = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(result.error || (res.status === 413 ? 'That file is too large.' : 'Import failed.'));
+                window.location.href = '/tracker?' + new URLSearchParams({ notice: result.notice });
+            } catch (err) {
+                error.textContent = err.message;
+                error.hidden = false;
+                button.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>

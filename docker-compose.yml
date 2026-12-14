@@ -52,7 +52,6 @@ services:
       DATABASE_PASSWORD: ${DATABASE_PASSWORD}
       DATABASE: ${DATABASE}
       SKIP_PHP_ADMIN: "true"
-      GOODREADS_RSS_URL: ${GOODREADS_RSS_URL:-}
     ports:
       - "3000:3000"
     depends_on:
