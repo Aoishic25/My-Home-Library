@@ -14,6 +14,7 @@ A personal web application for cataloguing and browsing a home library collectio
 - [Getting Started](#getting-started)
 - [Testing](#testing)
 - [Book Tracker](#book-tracker)
+- [Bookcase](#bookcase)
 - [Features](#features)
 
 ---
@@ -151,6 +152,8 @@ Stores author information linked to the `shelf` database via foreign keys across
 | `/form` | POST | Data entry form for selected table |
 | `/submit` | POST | Insert form data into database |
 | `/tracker` | GET | Book tracker: imported books by shelf (`?shelf=&page=`) |
+| `/tracker/bookcase` | GET | The visual bookcase; its changes are saved through `/tracker/bookcase/*` |
+| `/tracker/books/:bookId/spine` | PUT, DELETE | Your own spine picture (JPEG, PNG or WebP, up to 1 MB) |
 | `/tracker/sync` | POST | Pull new books and changes from your public Goodreads shelves |
 | `/tracker/import` | POST | Import a Goodreads library export (`text/csv` body) |
 | `/tracker/shelves` | POST | Add a shelf; `/:id/rename`, `/:id/delete`, `/:id/move` change one |
@@ -338,6 +341,24 @@ Open **Manage shelves** to add, rename, reorder or delete shelves. There are thr
 Importing never changes your own or smart shelves, except that a book you remove on Goodreads leaves your shelves too. If Goodreads gains a shelf with the same name as one of yours, yours is renamed to "name (mine)".
 
 Both are one-way (Goodreads to here). An import replaces the previous one, so books missing from the file are removed. Data is stored in its own `tracker` database, created automatically, so existing installs don't need `docker compose down -v`.
+
+---
+
+## Bookcase
+
+Open **Book Tracker** on the homepage to see your shelves as a bookcase. Spines take their colour from the cover, and their thickness from the page count.
+
+| To | Do this |
+|---|---|
+| Arrange books | Drag them. On a phone, press and hold first |
+| Stand, lean or stack a book, or turn its cover out | Select it, then use the bar at the bottom, or **Stand all…** for a shelf |
+| Sort a shelf | **Sort by…** author, title, colour or height |
+| Move books between shelves | Drag onto one of your own shelves. From a Goodreads or smart shelf the book is added, and also stays where it was |
+| Decorate | **Decorate…** (plant, bookend, candle), **Fairy lights** |
+| Change the look | **Wood** (oak, walnut, painted white, metal; per shelf too), **Wall** colour, spines or covers |
+| Use your own spine picture | Select a book, then **Spine picture…** |
+
+Arrangements and looks are saved in the database, so they are the same on every device. Syncing and importing keep them.
 
 ---
 
