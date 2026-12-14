@@ -75,6 +75,7 @@
     };
     // Until a cover has been measured, the title picks a steady colour
     const colourOf = (book) => {
+        if (book.custom) return book.custom; // your own choice
         if (book.colour) return book.colour;
         let hash = 0;
         for (const c of book.title) hash = (hash * 31 + c.charCodeAt(0)) % 360;
@@ -141,6 +142,11 @@
             }
         }
         node.style.setProperty('--h', h);
+        if (book.lentTo) {
+            node.title += ` (lent to ${book.lentTo})`;
+            node.classList.add('lent');
+        }
+        if (book.signed) node.title += ' (signed)';
         return node;
     }
 
@@ -284,6 +290,9 @@
         lights.onclick = () => { shelf.lights = !shelf.lights; saveOptions(shelf); };
         const hide = el('button', { type: 'button', textContent: 'Hide' });
         hide.onclick = () => { shelf.hidden = true; saveOptions(shelf); };
+        const picture = el('button', { type: 'button', textContent: 'Save picture' });
+        picture.onclick = () => window.ShelfPicture.save(picture.closest('section'), shelf.name)
+            .catch(() => say('The picture couldn’t be made.', true));
         const wood = el('select', { ariaLabel: 'Wood for this shelf' }, option('', 'Room wood'), option('oak', 'Oak'),
             option('walnut', 'Walnut'), option('white', 'Painted white'), option('metal', 'Metal'));
         wood.value = shelf.wood;
@@ -297,7 +306,7 @@
                 (o) => { shelf.items.forEach((i) => { if (i.book) i.o = o; }); render(); saveShelf(shelf); }),
             chooser('Decorate…', Object.entries(DECOR).map(([k, d]) => [k, d.name]),
                 (decor) => { shelf.items.push({ decor }); render(); saveShelf(shelf); }),
-            wood, lights, hide);
+            wood, lights, hide, picture);
 
         const row = el('div', { className: 'books' }, ...slots(shelf));
         if (!shelf.items.length) {
@@ -428,6 +437,11 @@
         toolbar.querySelectorAll('.for-book').forEach((g) => { g.hidden = !book; });
         toolbar.querySelectorAll('[data-stand]').forEach((b) => { b.ariaPressed = String(item.o === b.dataset.stand); });
 
+        const top = data.shelves.find((s) => s.name === 'Top 12' && s.kind === 'custom');
+        const favourite = !!(book && top && top.items.some((i) => i.book === item.book));
+        const topButton = document.getElementById('top12');
+        topButton.ariaPressed = String(favourite);
+        topButton.textContent = favourite ? '★ In Top 12' : '☆ Top 12';
         const targets = data.shelves.filter((s) => s.kind === 'custom' && s !== shelf);
         const select = document.getElementById('move-to');
         select.replaceChildren(option('', targets.length ? 'Put on shelf…' : 'Add a shelf first'), ...targets.map((s) => option(s.id, s.name)));
@@ -459,7 +473,8 @@
         const { w, h } = size(book);
         window.Pickup.show(book, {
             colour, ink: inkFor(colour), aspect: aspectOf(book), thickness: w, height: h,
-            shelf: found.shelf.name, faceOut: node.classList.contains('face')
+            shelf: [found.shelf.name, book.signed && 'signed', book.lentTo && `lent to ${book.lentTo}`].filter(Boolean).join(' · '),
+            faceOut: node.classList.contains('face')
         }, node, () => pick(null));
     }
 
@@ -476,7 +491,7 @@
 
     for (const type of ['click', 'change']) {
         toolbar.addEventListener(type, (event) => {
-            if (event.target.closest('[data-stand], #earlier, #later, #remove, #move-to, #spine-remove, #spine-file')) window.Pickup.close(true);
+            if (event.target.closest('[data-stand], #earlier, #later, #remove, #move-to, #spine-remove, #spine-file, #details, #top12')) window.Pickup.close(true);
         }, true);
     }
 
@@ -506,6 +521,65 @@
         render();
         if (item.book) send('/bookcase/move', 'POST', { book: item.book, from: shelf.id, to: 0 });
         saveShelf(shelf);
+    };
+
+    // ---- favourites and your own notes ----
+
+    document.getElementById('top12').onclick = () => {
+        const found = current();
+        if (!found || !found.item.book) return;
+        saving = saving.then(() => api(`/books/${found.item.book}/top`, 'POST'))
+            .then(async ({ added }) => {
+                await load();
+                say(added ? 'Added to your Top 12.' : 'Taken off your Top 12.');
+            })
+            .catch((err) => say(err.message, true));
+    };
+
+    const dialog = document.getElementById('book-details');
+    const form = dialog.querySelector('form');
+    let editing = null;
+    let coverColour = false; // true until you choose a spine colour of your own
+
+    document.getElementById('details').onclick = async () => {
+        const found = current();
+        if (!found || !found.item.book) return;
+        const book = data.books[found.item.book];
+        try {
+            const saved = await api(`/books/${book.id}/details`, 'GET');
+            editing = book;
+            document.getElementById('details-title').textContent = book.title;
+            for (const name of ['note', 'quotes', 'lentTo', 'due']) form.elements[name].value = saved[name] || '';
+            form.elements.reads.value = saved.reads || '';
+            form.elements.signed.checked = saved.signed;
+            coverColour = !saved.colour;
+            form.elements.colour.value = saved.colour || (book.colour || colourOf(book)).toLowerCase();
+            dialog.showModal();
+        } catch (err) {
+            say(err.message, true);
+        }
+    };
+    form.elements.colour.oninput = () => { coverColour = false; };
+    document.getElementById('cover-colour').onclick = () => {
+        coverColour = true;
+        form.elements.colour.value = (editing.colour || colourOf({ ...editing, custom: null })).toLowerCase();
+    };
+    document.getElementById('details-cancel').onclick = () => dialog.close();
+    form.onsubmit = async (event) => {
+        event.preventDefault();
+        const book = editing;
+        const values = Object.fromEntries(['note', 'quotes', 'lentTo', 'due', 'reads'].map((n) => [n, form.elements[n].value]));
+        values.signed = form.elements.signed.checked;
+        values.colour = coverColour ? null : form.elements.colour.value;
+        try {
+            await api(`/books/${book.id}/details`, 'PUT', values);
+            Object.assign(book, { custom: values.colour, lentTo: values.lentTo.trim(), signed: values.signed });
+            dialog.close();
+            render();
+            say('Saved.');
+        } catch (err) {
+            say(err.message, true);
+        }
     };
 
     // ---- spine pictures ----

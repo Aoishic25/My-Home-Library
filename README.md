@@ -58,7 +58,7 @@ Sites/
 ├── .env.example            # Template for the required .env values
 ├── docker/
 │   └── db/init/            # MySQL seed data (gitignored — see its own README)
-├── scripts/                # Browser scripts (bookcase.js, pickup.js, autosync.js)
+├── scripts/                # Browser scripts (bookcase.js, pickup.js, share.js, stats.js, autosync.js)
 ├── assets/                 # Background images
 │   ├── bg1.jpg – bg5.jpg   # Used across existing pages
 │   ├── bg6.jpg             # Anime/Manga, Watchlist pages
@@ -361,6 +361,11 @@ Open **Book Tracker** on the homepage, then **Bookcase**, to see your shelves as
 | Decorate | **Decorate…** (plant, lamp, sleeping cat, trailing ivy, bookend, candle), **Fairy lights** |
 | Change the look | **Wood** (oak, walnut, painted white, metal; per shelf too), **Wall** colour and **Paper** pattern, spines or covers |
 | Use your own spine picture | Select a book, then **Spine picture…** |
+| Keep favourites | Select a book, then **☆ Top 12**; the shelf is made for you |
+| Note something about a book | Select it, then **Details…**: review, quotes, lent to, signed, times read, spine colour |
+| Save a shelf as an image | **Save picture** above the shelf |
+
+**My Reading** (linked from the tracker and the bookcase) shows a yearly goal, a calendar of the covers you finished, a wrap-up, and the books you have lent out. Finish dates come from the CSV import; a sync records the day it first sees a book marked read. Your notes are never changed by syncing, but an import that no longer lists a book removes them with it.
 
 Arrangements and looks are saved in the database, so they are the same on every device. Syncing and importing keep them.
 

@@ -274,3 +274,18 @@ body[data-paper="brick"] { background-image: radial-gradient(ellipse at 50% 0, r
 .spine-side.art { color: var(--ink); flex-direction: column; justify-content: flex-start; gap: 10px; }
 .spine-side.art .plate { width: 100%; }
 .spine-side.art > span { max-height: 70%; white-space: normal; text-align: center; }
+
+/* ---- A book's details ---- */
+#book-details { margin: auto; width: min(520px, 94vw); max-height: 92vh; overflow: auto; padding: 1.2rem; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 14px; background: #1f2030; color: #f4f1ea; }
+#book-details::backdrop { background: rgba(8, 6, 10, 0.7); }
+#book-details form { display: flex; flex-direction: column; gap: 0.8rem; font-size: 0.85rem; }
+#book-details h2 { font-size: 1.05rem; }
+#book-details label { display: flex; flex-direction: column; gap: 0.25rem; }
+#book-details textarea, #book-details input[type="date"], #book-details input[type="number"] { font: inherit; color: inherit; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px; padding: 0.35rem 0.6rem; color-scheme: dark; }
+#book-details textarea { resize: vertical; }
+#book-details input[type="number"] { width: 5rem; }
+#book-details .fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.8rem; }
+#book-details label.tick { flex-direction: row; align-items: center; }
+/* a ribbon on a book that is lent out */
+.item.lent { filter: saturate(0.55); }
+.item.lent::after { content: 'LENT'; display: block !important; position: absolute; top: auto; left: 0; right: 0; bottom: 38%; height: auto; opacity: 1; background: #b3261e; color: #fff; font-size: calc(7px * var(--s)); line-height: 1.6; text-align: center; border: 0; z-index: 3; }

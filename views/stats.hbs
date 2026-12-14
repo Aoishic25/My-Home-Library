@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reading</title>
+    <link rel="stylesheet" href="/style12.css">
+</head>
+
+<body>
+    <header class="top">
+        <a class="button" href="/">Back</a>
+        <a class="button" href="/tracker">Book Tracker</a>
+        <a class="button" href="/tracker/bookcase">Bookcase</a>
+        <h1>My Reading</h1>
+        <label>Year <select id="year"></select></label>
+    </header>
+
+    <p id="status" role="status" hidden></p>
+    <main>
+        <section class="card">
+            <h2>Goal</h2>
+            <p id="goal-text"></p>
+            <div class="progress"><span id="goal-bar"></span></div>
+            <form id="goal-form">
+                <label>Books this year <input type="number" id="goal" min="0" max="999"></label>
+                <button type="submit">Set goal</button>
+            </form>
+        </section>
+
+        <section class="tiles" id="tiles"></section>
+
+        <section class="card">
+            <h2>Month by month</h2>
+            <div class="chart" id="chart"></div>
+        </section>
+
+        <section class="card">
+            <h2>Calendar</h2>
+            <div class="months" id="calendar"></div>
+            <p class="small" id="undated"></p>
+        </section>
+
+        <section class="card">
+            <h2>Wrap-up</h2>
+            <div class="wrap" id="wrap"></div>
+        </section>
+
+        <section class="card" id="loans-card" hidden>
+            <h2>Lent out</h2>
+            <ul id="loans"></ul>
+        </section>
+
+        <section class="card" id="quote-card" hidden>
+            <h2>From your quotes</h2>
+            <blockquote id="quote"></blockquote>
+            <p class="small" id="quote-from"></p>
+        </section>
+    </main>
+
+    <script src="/stats.js"></script>
+</body>
+
+</html>
