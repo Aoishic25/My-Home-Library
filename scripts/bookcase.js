@@ -9,7 +9,28 @@
         cat: { name: 'Sleeping cat', w: 108, h: 58, svg: '<g class="breathe"><ellipse cx="58" cy="38" rx="40" ry="19" fill="#d08a4a"/><path d="M44 22q4 14 0 30M62 20q4 16 0 34M80 25q3 11 0 24" stroke="#a9672f" stroke-width="4" fill="none"/><circle cx="24" cy="36" r="17" fill="#d99657"/><path d="M11 26l1-16 12 10zM27 20l12-9-1 17z" fill="#d99657"/><path d="M15 36q4 3 8 0M28 36q4 3 8 0" stroke="#3b2414" stroke-width="1.6" fill="none"/><path d="M23 43l3 2 3-2" stroke="#3b2414" stroke-width="1.4" fill="none"/></g><path class="tail" d="M92 44q16 2 8 12-12 4-50 0" stroke="#c07b3d" stroke-width="7" stroke-linecap="round" fill="none"/>' },
         ivy: { name: 'Trailing ivy', w: 70, h: 120, svg: '<path d="M18 34h30l-4 26H22z" fill="#7b5a8c"/><g class="vine" fill="#5f9c5a" stroke="#3f6e3c" stroke-width="1.5"><path d="M24 36Q4 40 8 118" fill="none"/><circle cx="8" cy="60" r="5"/><circle cx="12" cy="76" r="4"/><circle cx="6" cy="92" r="5"/><circle cx="10" cy="112" r="4"/></g><g class="vine late" fill="#6fae66" stroke="#3f6e3c" stroke-width="1.5"><path d="M42 36q24 6 16 64" fill="none"/><circle cx="56" cy="48" r="5"/><circle cx="62" cy="66" r="4"/><circle cx="56" cy="84" r="5"/><circle cx="58" cy="100" r="4"/></g><g fill="#5f9c5a"><circle cx="24" cy="30" r="8"/><circle cx="36" cy="24" r="10"/><circle cx="47" cy="31" r="8"/></g>' },
         bookend: { name: 'Bookend', w: 40, h: 90, svg: '<path d="M4 2h10v76h24v10H4z" fill="#2f3238"/><path d="M6 4h3v72H6z" fill="#6c727c"/>' },
-        candle: { name: 'Candle', w: 34, h: 82, svg: '<path class="flame" d="M17 4c9 13 7 22 0 22S8 17 17 4z" fill="#ffc857"/><rect x="8" y="30" width="18" height="48" rx="3" fill="#f3ead8"/><path d="M17 24v8" stroke="#333" stroke-width="2"/><ellipse cx="17" cy="79" rx="15" ry="3" fill="#8d7441"/>' }
+        candle: { name: 'Candle', w: 34, h: 82, svg: '<path class="flame" d="M17 4c9 13 7 22 0 22S8 17 17 4z" fill="#ffc857"/><rect x="8" y="30" width="18" height="48" rx="3" fill="#f3ead8"/><path d="M17 24v8" stroke="#333" stroke-width="2"/><ellipse cx="17" cy="79" rx="15" ry="3" fill="#8d7441"/>' },
+        globe: { name: 'Globe', w: 68, h: 102, svg: '<ellipse cx="34" cy="98" rx="20" ry="4" fill="#5a3a20"/><path d="M31 76h6v20h-6z" fill="#8d6a32"/><path d="M52 14A34 34 0 0 1 20 74" stroke="#c79f45" stroke-width="4" fill="none"/><circle cx="32" cy="44" r="27" fill="#4a7fa8"/><path d="M14 30q12-12 24-6t2 16q-12 0-12 10t-12 2zM40 48q14-4 16 4t-12 16q-8-6-4-20z" fill="#7fae6a"/><circle cx="23" cy="33" r="9" fill="#fff" opacity=".18"/>' },
+        teacup: { name: 'Cup of tea', w: 60, h: 66, svg: '<g class="steam" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".55"><path d="M20 24q-6-7 0-13t0-10"/><path d="M34 24q-6-7 0-13t0-10"/></g><ellipse cx="28" cy="62" rx="27" ry="4" fill="#d9cdb8"/><path d="M8 32h40q0 28-20 28T8 32z" fill="#f4ece0"/><path d="M47 37q14 0 10 9t-14 8" stroke="#f4ece0" stroke-width="4" fill="none"/><path d="M10 40h36" stroke="#7a9bc4" stroke-width="3"/>' },
+        hourglass: { name: 'Hourglass', w: 48, h: 94, svg: '<path d="M4 2h40v8H4zM4 84h40v8H4z" fill="#8d6a32"/><path d="M10 10h28c0 22-12 30-12 37s12 15 12 37H10c0-22 12-30 12-37S10 32 10 10z" fill="#cfe8ee" opacity=".55"/><path d="M15 22h18c-3 10-7 14-9 22-2-8-6-12-9-22zM13 84q11-26 22 0z" fill="#e0b867"/><path class="grain" d="M24 46v24" stroke="#e0b867" stroke-width="2" stroke-dasharray="3 4"/>' },
+        orb: { name: 'Crystal ball', w: 66, h: 80, svg: '<path d="M16 60h34l8 18H8z" fill="#4a3060"/><path d="M14 74h38" stroke="#c79f45" stroke-width="3"/><circle cx="33" cy="36" r="28" fill="#8f7bd6" opacity=".85"/><g class="swirl" fill="none" stroke="#e8dcff" stroke-width="2.5" stroke-linecap="round" opacity=".75"><path d="M18 40q6-18 24-12"/><path d="M48 34q-4 20-24 14"/></g><ellipse cx="23" cy="22" rx="7" ry="10" fill="#fff" opacity=".45" transform="rotate(35 23 22)"/>' },
+        owl: { name: 'Owl', w: 56, h: 84, svg: '<path d="M8 40q0-32 20-32t20 32v16q0 22-20 22T8 56z" fill="#8a6748"/><path d="M11 16L8 2l14 8zM45 16l3-14-14 8z" fill="#8a6748"/><ellipse cx="28" cy="58" rx="13" ry="17" fill="#d9bd93"/><g class="blink"><circle cx="19" cy="30" r="9" fill="#fff3c4"/><circle cx="37" cy="30" r="9" fill="#fff3c4"/><circle cx="19" cy="30" r="4" fill="#20140b"/><circle cx="37" cy="30" r="4" fill="#20140b"/></g><path d="M28 36l-4 6 4 5 4-5z" fill="#e09a3e"/><path d="M18 78h8M30 78h8" stroke="#e09a3e" stroke-width="5" stroke-linecap="round"/>' },
+        frame: { name: 'Framed picture', w: 74, h: 92, svg: '<rect x="3" y="3" width="68" height="86" rx="3" fill="#c79f45"/><rect x="10" y="10" width="54" height="72" fill="#9fd0e6"/><circle cx="48" cy="28" r="8" fill="#ffe08a"/><path d="M10 66l18-24 14 18 8-10 14 16v16H10z" fill="#5f8f6a"/><path d="M10 72q20-10 54 0v10H10z" fill="#3f6e4c"/>' },
+        lantern: { name: 'Lantern', w: 46, h: 98, svg: '<path d="M16 14q7-18 14 0" stroke="#2f3238" stroke-width="3" fill="none"/><path d="M8 26l15-13 15 13z" fill="#2f3238"/><rect x="10" y="26" width="26" height="58" fill="#ffd27a" opacity=".55"/><path class="flame" d="M23 46c8 11 6 20 0 20s-8-9 0-20z" fill="#ffb03a"/><path d="M10 26v58M36 26v58M23 26v14" stroke="#2f3238" stroke-width="3"/><rect x="6" y="84" width="34" height="11" rx="2" fill="#2f3238"/>' },
+        pumpkin: { name: 'Pumpkin', w: 76, h: 62, svg: '<path d="M36 14q0-12 10-12l1 5q-5 1-5 9z" fill="#5f7a3a"/><ellipse cx="22" cy="38" rx="19" ry="22" fill="#d9731f"/><ellipse cx="54" cy="38" rx="19" ry="22" fill="#d9731f"/><ellipse cx="38" cy="38" rx="20" ry="24" fill="#ec8a2e"/><path d="M38 16q-10 22 0 44M38 16q10 22 0 44" stroke="#c2661a" stroke-width="2" fill="none"/>' },
+        clock: { name: 'Mantel clock', w: 70, h: 80, svg: '<path d="M6 76V36a29 29 0 0 1 58 0v40z" fill="#5f3d29"/><rect x="2" y="73" width="66" height="7" rx="2" fill="#3d2618"/><circle cx="35" cy="39" r="23" fill="#f6efdd" stroke="#c79f45" stroke-width="3"/><path d="M35 20v4M35 54v4M16 39h4M50 39h4" stroke="#333" stroke-width="2"/><path class="hand hour" d="M35 39V27" stroke="#222" stroke-width="3" stroke-linecap="round"/><path class="hand minute" d="M35 39V22" stroke="#222" stroke-width="2" stroke-linecap="round"/>' }
+    };
+
+    // One click sets the wood, wall, wallpaper and whether spines or covers show
+    const THEMES = {
+        'Dark academia': { wood: 'walnut', wall: '#2e2420', paper: 'damask' },
+        'Midnight sky': { wood: 'metal', wall: '#1b2147', paper: 'moons' },
+        'Starry attic': { wood: 'oak', wall: '#3b2f63', paper: 'stars' },
+        'Cottage garden': { wood: 'white', wall: '#cfe0c6', paper: 'flowers' },
+        'Rose parlour': { wood: 'white', wall: '#e8c3c6', paper: 'hearts' },
+        'Reading conservatory': { wood: 'oak', wall: '#2f4b3c', paper: 'leaves' },
+        'Old bookshop': { wood: 'walnut', wall: '#7c4a32', paper: 'brick' },
+        'Lilac study': { wood: 'white', wall: '#cebff8', paper: 'trellis' }
     };
 
     const cases = document.getElementById('cases');
@@ -150,6 +171,15 @@
         return node;
     }
 
+    // the mantel clock tells the real time
+    function setClock(node) {
+        const now = new Date();
+        const turn = (selector, degrees) => node.querySelector(selector).setAttribute('transform', `rotate(${degrees} 35 39)`);
+        turn('.hour', (now.getHours() % 12) * 30 + now.getMinutes() / 2);
+        turn('.minute', now.getMinutes() * 6);
+    }
+    setInterval(() => document.querySelectorAll('.is-clock').forEach(setClock), 30000);
+
     function decorNode(type) {
         const decor = DECOR[type];
         const node = el('div', { className: 'item decor', title: decor.name });
@@ -157,6 +187,7 @@
         node.style.setProperty('--h', decor.h);
         node.innerHTML = `<svg viewBox="0 0 ${decor.w} ${decor.h}" aria-hidden="true">${decor.svg}</svg>`;
         node.classList.add(`is-${type}`);
+        if (type === 'clock') setClock(node);
         return node;
     }
 
@@ -329,6 +360,11 @@
         document.getElementById('view').value = theme.view;
         document.getElementById('wood').value = theme.wood;
         document.getElementById('wall').value = theme.wall;
+        // dark ink on a light wall, light ink on a dark one
+        const light = inkFor(theme.wall) === '#1c1a17';
+        document.documentElement.style.setProperty('--ink-wall', light ? 'rgba(45, 25, 60, 0.3)' : 'rgba(255, 244, 214, 0.24)');
+        const chosen = Object.keys(THEMES).find((n) => Object.entries(THEMES[n]).every(([k, v]) => theme[k] === v));
+        document.getElementById('theme').value = chosen || '';
 
         document.body.dataset.paper = theme.paper;
         document.getElementById('paper').value = theme.paper;
@@ -726,6 +762,15 @@
     });
 
     // ---- the room ----
+
+    const themes = document.getElementById('theme');
+    themes.replaceChildren(option('', 'Your own'), ...Object.keys(THEMES).map((name) => option(name, name)));
+    themes.onchange = () => {
+        if (!THEMES[themes.value]) return;
+        Object.assign(data.theme, THEMES[themes.value]);
+        render();
+        send('/bookcase/theme', 'PUT', data.theme);
+    };
 
     for (const key of ['view', 'wood', 'wall', 'paper']) {
         document.getElementById(key).onchange = (event) => {

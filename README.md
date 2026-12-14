@@ -358,8 +358,9 @@ Open **Book Tracker** on the homepage, then **Bookcase**, to see your shelves as
 | Stand, lean or stack a book, or turn its cover out | Select it, then use the bar at the bottom, or **Stand all…** for a shelf |
 | Sort a shelf | **Sort by…** author, title, colour or height |
 | Move books between shelves | Drag onto one of your own shelves. From a Goodreads or smart shelf the book is added, and also stays where it was |
-| Decorate | **Decorate…** (plant, lamp, sleeping cat, trailing ivy, bookend, candle), **Fairy lights** |
-| Change the look | **Wood** (oak, walnut, painted white, metal; per shelf too), **Wall** colour and **Paper** pattern, spines or covers |
+| Decorate | **Decorate…** (plant, lamp, sleeping cat, trailing ivy, bookend, candle, globe, cup of tea, hourglass, crystal ball, owl, framed picture, lantern, pumpkin, mantel clock), **Fairy lights** |
+| Pick a ready-made look | **Theme** (dark academia, midnight sky, cottage garden and more) |
+| Change the look | **Wood** (oak, walnut, painted white, metal; per shelf too), **Wall** colour and **Paper** pattern (its ink suits a light or dark wall), spines or covers |
 | Use your own spine picture | Select a book, then **Spine picture…** |
 | Keep favourites | Select a book, then **☆ Top 12**; the shelf is made for you |
 | Note something about a book | Select it, then **Details…**: review, quotes, lent to, signed, times read, spine colour |
