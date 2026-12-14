@@ -1,0 +1,597 @@
+// Draws the bookcase from /tracker/bookcase/data and saves every change back.
+// Book details are only ever written with textContent, never as HTML.
+(() => {
+    const ROW = 232;      // must match --row in bookcase.css
+    const HOLD_MS = 350;  // how long a finger rests before a book lifts
+    const DECOR = {
+        plant: { name: 'Plant', w: 62, h: 108, svg: '<path d="M14 66h34l-5 40H19z" fill="#b5603b"/><path d="M11 60h40v9H11z" fill="#cc7047"/><g fill="#4f8a52"><ellipse cx="31" cy="34" rx="8" ry="28"/><ellipse cx="17" cy="42" rx="7" ry="22" transform="rotate(-36 17 42)"/><ellipse cx="45" cy="42" rx="7" ry="22" transform="rotate(36 45 42)"/></g>' },
+        bookend: { name: 'Bookend', w: 40, h: 90, svg: '<path d="M4 2h10v76h24v10H4z" fill="#2f3238"/><path d="M6 4h3v72H6z" fill="#6c727c"/>' },
+        candle: { name: 'Candle', w: 34, h: 82, svg: '<path class="flame" d="M17 4c9 13 7 22 0 22S8 17 17 4z" fill="#ffc857"/><rect x="8" y="30" width="18" height="48" rx="3" fill="#f3ead8"/><path d="M17 24v8" stroke="#333" stroke-width="2"/><ellipse cx="17" cy="79" rx="15" ry="3" fill="#8d7441"/>' }
+    };
+
+    const cases = document.getElementById('cases');
+    const toolbar = document.getElementById('toolbar');
+    const status = document.getElementById('status');
+    let data;
+    let picked = null;   // { shelf, index }
+    let drag = null;
+    let saving = Promise.resolve();
+    let statusTimer;
+
+    const el = (tag, props = {}, ...children) => {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...children);
+        return node;
+    };
+    const option = (value, label) => el('option', { value, textContent: label });
+    const shelfById = (id) => data.shelves.find((s) => s.id === id);
+
+    function say(message, isError) {
+        clearTimeout(statusTimer);
+        status.textContent = message;
+        status.className = isError ? 'error' : '';
+        status.hidden = false;
+        statusTimer = setTimeout(() => { status.hidden = true; }, 4500);
+    }
+
+    async function api(path, method, body, type) {
+        const options = { method, headers: {} };
+        if (body !== undefined) {
+            options.headers['Content-Type'] = type || 'application/json';
+            options.body = type ? body : JSON.stringify(body);
+        }
+        const res = await fetch('/tracker' + path, options);
+        const result = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(result.error || 'That didn’t work.');
+        return result;
+    }
+
+    // Changes are sent one after another; a failure reloads what was really saved
+    function send(...args) {
+        saving = saving.then(() => api(...args)).catch(async (err) => {
+            say(err.message, true);
+            await load();
+        });
+        return saving;
+    }
+    const saveShelf = (shelf) => send(`/bookcase/shelves/${shelf.id}`, 'PUT', { items: shelf.items });
+
+    async function load() {
+        data = await api('/bookcase/data', 'GET');
+        picked = null;
+        render();
+    }
+
+    // ---- sizes, colours and names ----
+
+    const aspectOf = (book) => book.aspect || 1.5;
+    const size = (book) => {
+        const h = Math.round(Math.min(215, Math.max(160, 130 * aspectOf(book))));
+        const w = Math.round(book.pages ? Math.min(70, Math.max(20, 14 + book.pages / 20)) : 32);
+        return { w, h };
+    };
+    // Until a cover has been measured, the title picks a steady colour
+    const colourOf = (book) => {
+        if (book.colour) return book.colour;
+        let hash = 0;
+        for (const c of book.title) hash = (hash * 31 + c.charCodeAt(0)) % 360;
+        const f = (n) => {
+            const k = (n + hash / 30) % 12;
+            const v = 0.36 - 0.18 * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+            return Math.round(v * 255).toString(16).padStart(2, '0');
+        };
+        return `#${f(0)}${f(8)}${f(4)}`;
+    };
+    const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const inkFor = (hex) => {
+        const [r, g, b] = rgb(hex);
+        return r * 0.299 + g * 0.587 + b * 0.114 > 150 ? '#1c1a17' : '#fbf7ee';
+    };
+    const shortTitle = (book) => book.title.replace(/\s*\([^)]*\)\s*$/, '').split(':')[0].trim();
+    const surname = (book) => book.author.split(' ').pop();
+
+    // ---- drawing ----
+
+    function bookNode(book, stand) {
+        const { w, h } = size(book);
+        const node = el('div', { className: 'item book', title: `${book.title} — ${book.author}` });
+        const showFace = stand === 'face' || (stand === 'upright' && data.theme.view === 'covers');
+        const picture = (src) => el('img', { src, alt: '', draggable: false, referrerPolicy: 'no-referrer' });
+
+        if (showFace && book.cover) {
+            node.classList.add('face');
+            node.style.setProperty('--w', Math.round(h / aspectOf(book)));
+            node.append(picture(book.cover));
+        } else {
+            const colour = colourOf(book);
+            node.classList.add('spine');
+            node.style.setProperty('--w', w);
+            node.style.setProperty('--font', Math.max(9, Math.min(13, w * 0.4)));
+            if (w >= 34) node.classList.add('thick');
+            node.style.backgroundColor = colour;
+            node.style.color = inkFor(colour);
+            if (stand === 'pile') node.classList.add('piled');
+            if (stand === 'lean') node.classList.add('lean');
+            if (book.spine) {
+                const src = `/tracker/spines/${book.id}?v=${book.spine}`;
+                node.classList.add('pictured');
+                if (stand === 'pile') node.append(picture(src));
+                else node.style.backgroundImage = `url("${src}")`;
+            } else {
+                node.append(el('span', { className: 'title', textContent: shortTitle(book) }),
+                    el('span', { className: 'by', textContent: surname(book) }));
+            }
+        }
+        node.style.setProperty('--h', h);
+        return node;
+    }
+
+    function decorNode(type) {
+        const decor = DECOR[type];
+        const node = el('div', { className: 'item decor', title: decor.name });
+        node.style.setProperty('--w', decor.w);
+        node.style.setProperty('--h', decor.h);
+        node.innerHTML = `<svg viewBox="0 0 ${decor.w} ${decor.h}" aria-hidden="true">${decor.svg}</svg>`;
+        return node;
+    }
+
+    function itemNode(shelf, item, index) {
+        const node = item.decor ? decorNode(item.decor) : bookNode(data.books[item.book], item.o);
+        node.dataset.shelf = shelf.id;
+        node.dataset.index = index;
+        node.tabIndex = 0;
+        node.setAttribute('role', 'button');
+        node.setAttribute('aria-label', node.title);
+        if (picked && picked.shelf === shelf.id && picked.index === index) node.classList.add('picked');
+        return node;
+    }
+
+    // Neighbouring stacked books share one pile, until it would reach the shelf above
+    function slots(shelf) {
+        const result = [];
+        let pile = null;
+        let height = 0;
+        shelf.items.forEach((item, index) => {
+            const node = itemNode(shelf, item, index);
+            if (item.book && item.o === 'pile') {
+                const { w } = size(data.books[item.book]);
+                if (!pile || height + w > ROW - 8) {
+                    pile = el('div', { className: 'slot pile' });
+                    height = 0;
+                    result.push(pile);
+                }
+                pile.prepend(node);
+                height += w;
+            } else {
+                pile = null;
+                result.push(el('div', { className: 'slot' }, node));
+            }
+        });
+        return result;
+    }
+
+    function chooser(label, options, onPick) {
+        const select = el('select', { ariaLabel: label }, option('', label), ...options.map(([v, l]) => option(v, l)));
+        select.onchange = () => {
+            const value = select.value;
+            select.value = '';
+            if (value) onPick(value);
+        };
+        return select;
+    }
+
+    function shelfNode(shelf) {
+        const books = shelf.items.filter((i) => i.book).length;
+        const kind = { goodreads: 'from Goodreads', smart: 'smart shelf', custom: 'your shelf' }[shelf.kind];
+
+        const lights = el('button', { type: 'button', textContent: 'Fairy lights', ariaPressed: String(shelf.lights) });
+        lights.onclick = () => { shelf.lights = !shelf.lights; saveOptions(shelf); };
+        const hide = el('button', { type: 'button', textContent: 'Hide' });
+        hide.onclick = () => { shelf.hidden = true; saveOptions(shelf); };
+        const wood = el('select', { ariaLabel: 'Wood for this shelf' }, option('', 'Room wood'), option('oak', 'Oak'),
+            option('walnut', 'Walnut'), option('white', 'Painted white'), option('metal', 'Metal'));
+        wood.value = shelf.wood;
+        wood.onchange = () => { shelf.wood = wood.value; saveOptions(shelf); };
+
+        const head = el('div', { className: 'shelf-head' },
+            el('h2', {}, `${shelf.name} `, el('small', { textContent: `${books} · ${kind}` })),
+            chooser('Sort by…', [['author', 'Author'], ['title', 'Title'], ['colour', 'Colour'], ['height', 'Height']],
+                (by) => sortShelf(shelf, by)),
+            chooser('Stand all…', [['upright', 'Upright'], ['lean', 'Leaning'], ['pile', 'Stacked'], ['face', 'Covers out']],
+                (o) => { shelf.items.forEach((i) => { if (i.book) i.o = o; }); render(); saveShelf(shelf); }),
+            chooser('Decorate…', Object.entries(DECOR).map(([k, d]) => [k, d.name]),
+                (decor) => { shelf.items.push({ decor }); render(); saveShelf(shelf); }),
+            wood, lights, hide);
+
+        const row = el('div', { className: 'books' }, ...slots(shelf));
+        if (!shelf.items.length) {
+            row.append(el('div', {
+                className: 'empty-note',
+                textContent: shelf.kind === 'custom' ? 'Drag books here.' : 'No books on this shelf.'
+            }));
+        }
+        const box = el('div', { className: `case wood-${shelf.wood || data.theme.wood}` }, row);
+        if (shelf.lights) box.append(el('div', { className: 'lights' }));
+
+        const section = el('section', { className: 'shelf' }, head, box);
+        section.dataset.shelf = shelf.id;
+        return section;
+    }
+
+    function render() {
+        const { theme } = data;
+        document.documentElement.style.setProperty('--wall', theme.wall);
+        document.getElementById('view').value = theme.view;
+        document.getElementById('wood').value = theme.wood;
+        document.getElementById('wall').value = theme.wall;
+
+        cases.replaceChildren(...data.shelves.filter((s) => !s.hidden).map(shelfNode));
+        if (!data.shelves.length) {
+            cases.append(el('p', { textContent: 'No shelves yet. Use “Sync & manage” to bring in your books.' }));
+        }
+        document.getElementById('hidden-shelves').replaceChildren(...data.shelves.filter((s) => s.hidden).map((shelf) => {
+            const show = el('button', { type: 'button', textContent: `Show ${shelf.name}` });
+            show.onclick = () => { shelf.hidden = false; saveOptions(shelf); };
+            return show;
+        }));
+        renderToolbar();
+    }
+
+    function saveOptions(shelf) {
+        picked = null;
+        render();
+        send(`/bookcase/shelves/${shelf.id}/options`, 'PUT', { wood: shelf.wood, lights: shelf.lights, hidden: shelf.hidden });
+    }
+
+    // ---- sorting ----
+
+    function hue(book) {
+        const [r, g, b] = rgb(colourOf(book)).map((v) => v / 255);
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        if (max - min < 0.12) return 400 + max; // greys go after the colours, dark to light
+        const h = max === r ? (g - b) / (max - min) : max === g ? 2 + (b - r) / (max - min) : 4 + (r - g) / (max - min);
+        return (h * 60 + 360) % 360;
+    }
+
+    // Books are re-ordered among themselves; decorations stay where they stand
+    function sortShelf(shelf, by) {
+        const plain = (t) => t.replace(/^(the|a|an) /i, '');
+        const compare = {
+            author: (a, b) => surname(a).localeCompare(surname(b)) || a.author.localeCompare(b.author) || a.title.localeCompare(b.title),
+            title: (a, b) => plain(a.title).localeCompare(plain(b.title)),
+            colour: (a, b) => hue(a) - hue(b),
+            height: (a, b) => size(b).h - size(a).h || size(b).w - size(a).w
+        }[by];
+        const sorted = shelf.items.filter((i) => i.book).sort((a, b) => compare(data.books[a.book], data.books[b.book]));
+        shelf.items = shelf.items.map((i) => (i.decor ? i : sorted.shift()));
+        picked = null;
+        render();
+        saveShelf(shelf);
+    }
+
+    // ---- moving things ----
+
+    // Moves an item to a position, possibly on another shelf. `stand` changes how it stands.
+    function move(from, index, to, at, stand) {
+        const item = from.items[index];
+        if (from !== to) {
+            if (item.book && to.kind !== 'custom') {
+                say(to.kind === 'smart' ? 'Smart shelves fill themselves.' : 'Change Goodreads shelves on Goodreads, then Sync.', true);
+                return false;
+            }
+            if (item.book && to.items.some((i) => i.book === item.book)) {
+                say(`That book is already on ${to.name}.`, true);
+                return false;
+            }
+        } else if (index < at) {
+            at--;
+        }
+
+        // Taking a book off a Goodreads or smart shelf only adds it elsewhere
+        const keep = from !== to && item.book && from.kind !== 'custom';
+        if (!keep) from.items.splice(index, 1);
+        const moved = { ...item };
+        if (stand) moved.o = stand;
+        to.items.splice(at, 0, moved);
+        picked = { shelf: to.id, index: at };
+        render();
+
+        if (from !== to) {
+            if (item.book) {
+                send('/bookcase/move', 'POST', { book: item.book, from: from.id, to: to.id });
+                if (keep) say(`Added to ${to.name}. It stays on ${from.name} too.`);
+            }
+            saveShelf(from);
+        }
+        saveShelf(to);
+        return true;
+    }
+
+    // ---- the toolbar for the selected item ----
+
+    function current() {
+        const shelf = picked && shelfById(picked.shelf);
+        const item = shelf && shelf.items[picked.index];
+        return item ? { shelf, item, index: picked.index } : null;
+    }
+
+    function renderToolbar() {
+        const found = current();
+        toolbar.hidden = !found;
+        if (!found) return;
+        const { shelf, item } = found;
+        const book = item.book && data.books[item.book];
+
+        document.getElementById('picked').textContent = book ? book.title : DECOR[item.decor].name;
+        toolbar.querySelectorAll('.for-book').forEach((g) => { g.hidden = !book; });
+        toolbar.querySelectorAll('[data-stand]').forEach((b) => { b.ariaPressed = String(item.o === b.dataset.stand); });
+
+        const targets = data.shelves.filter((s) => s.kind === 'custom' && s !== shelf);
+        const select = document.getElementById('move-to');
+        select.replaceChildren(option('', targets.length ? 'Put on shelf…' : 'Add a shelf first'), ...targets.map((s) => option(s.id, s.name)));
+        document.getElementById('spine-remove').hidden = !(book && book.spine);
+
+        const remove = document.getElementById('remove');
+        remove.hidden = !!book && shelf.kind !== 'custom';
+        remove.textContent = book ? 'Take off shelf' : 'Remove';
+    }
+
+    function pick(node) {
+        const next = node && { shelf: Number(node.dataset.shelf), index: Number(node.dataset.index) };
+        picked = next && picked && next.shelf === picked.shelf && next.index === picked.index ? null : next;
+        cases.querySelectorAll('.picked').forEach((n) => n.classList.remove('picked'));
+        if (picked) node.classList.add('picked');
+        renderToolbar();
+    }
+
+    function step(direction) {
+        const found = current();
+        if (!found) return;
+        const { shelf, index } = found;
+        const to = index + direction;
+        if (to < 0 || to >= shelf.items.length) return;
+        move(shelf, index, shelf, direction > 0 ? to + 1 : to);
+        const node = cases.querySelector(`.item[data-shelf="${shelf.id}"][data-index="${to}"]`);
+        if (node) node.focus();
+    }
+
+    toolbar.querySelectorAll('[data-stand]').forEach((button) => {
+        button.onclick = () => {
+            const found = current();
+            if (!found) return;
+            found.item.o = button.dataset.stand;
+            render();
+            saveShelf(found.shelf);
+        };
+    });
+    document.getElementById('earlier').onclick = () => step(-1);
+    document.getElementById('later').onclick = () => step(1);
+    document.getElementById('close').onclick = () => pick(null);
+    document.getElementById('move-to').onchange = (event) => {
+        const found = current();
+        const to = shelfById(Number(event.target.value));
+        if (found && to) move(found.shelf, found.index, to, to.items.length);
+    };
+    document.getElementById('remove').onclick = () => {
+        const found = current();
+        if (!found) return;
+        const { shelf, item, index } = found;
+        shelf.items.splice(index, 1);
+        picked = null;
+        render();
+        if (item.book) send('/bookcase/move', 'POST', { book: item.book, from: shelf.id, to: 0 });
+        saveShelf(shelf);
+    };
+
+    // ---- spine pictures ----
+
+    const fileInput = document.getElementById('spine-file');
+    document.getElementById('spine-upload').onclick = () => fileInput.click();
+    fileInput.onchange = async () => {
+        const found = current();
+        const file = fileInput.files[0];
+        fileInput.value = '';
+        if (!found || !file) return;
+        try {
+            await api(`/books/${found.item.book}/spine`, 'PUT', file, file.type || 'image/jpeg');
+            data.books[found.item.book].spine = Date.now();
+            render();
+            say('Spine picture saved.');
+        } catch (err) {
+            say(err.message, true);
+        }
+    };
+    document.getElementById('spine-remove').onclick = () => {
+        const found = current();
+        if (!found) return;
+        data.books[found.item.book].spine = false;
+        render();
+        send(`/books/${found.item.book}/spine`, 'DELETE');
+    };
+
+    // ---- drag and drop, for mouse and touch ----
+
+    function startDrag() {
+        const { node, x, y } = drag;
+        const box = node.getBoundingClientRect();
+        const ghost = node.cloneNode(true);
+        ghost.classList.remove('lean', 'picked');
+        ghost.classList.add('ghost');
+        document.body.append(ghost);
+        drag.ghost = ghost;
+        drag.dx = Math.min(x - box.left, ghost.offsetWidth);
+        drag.dy = Math.min(y - box.top, ghost.offsetHeight);
+        node.classList.add('dragging');
+        pick(null);
+        follow(x, y);
+    }
+
+    function clearMarks() {
+        document.querySelectorAll('.drop-before, .drop-after, .drop-shelf').forEach((n) =>
+            n.classList.remove('drop-before', 'drop-after', 'drop-shelf'));
+    }
+
+    // Where the item would land: which shelf, which position, and whether on a pile
+    function target(x, y) {
+        const under = document.elementFromPoint(x, y);
+        const section = under && under.closest('.shelf');
+        if (!section) return null;
+        const shelf = shelfById(Number(section.dataset.shelf));
+        for (const slot of section.querySelectorAll('.slot')) {
+            const box = slot.getBoundingClientRect();
+            const items = [...slot.querySelectorAll('.item')];
+            const indexes = items.map((n) => Number(n.dataset.index));
+            if (y > box.bottom + 18) continue; // a row further down
+            if (slot.classList.contains('pile') && x >= box.left && x <= box.right && y >= box.top) {
+                return { section, shelf, at: Math.max(...indexes) + 1, mark: items[0], side: 'drop-after', stand: 'pile' };
+            }
+            if (x < box.left + box.width / 2 || y < box.top) {
+                return { section, shelf, at: Math.min(...indexes), mark: slot, side: 'drop-before' };
+            }
+        }
+        return { section, shelf, at: shelf.items.length };
+    }
+
+    function follow(x, y) {
+        drag.ghost.style.left = `${x - drag.dx}px`;
+        drag.ghost.style.top = `${y - drag.dy}px`;
+        clearMarks();
+        drag.to = target(x, y);
+        if (!drag.to) return;
+        if (drag.to.mark) drag.to.mark.classList.add(drag.to.side);
+        else drag.to.section.querySelector('.case').classList.add('drop-shelf');
+        if (y < 70) window.scrollBy(0, -14);
+        else if (y > window.innerHeight - 70) window.scrollBy(0, 14);
+    }
+
+    function endDrag(drop) {
+        if (!drag) return;
+        clearTimeout(drag.timer);
+        const { ghost, node, to, shelf, index } = drag;
+        drag = null;
+        if (!ghost) return;
+        ghost.remove();
+        node.classList.remove('dragging');
+        clearMarks();
+        if (!drop || !to) return;
+        const item = shelf.items[index];
+        // Dropping onto a pile stacks the book; dragging it out stands it up again
+        const stand = item.book ? (to.stand || (item.o === 'pile' ? 'upright' : undefined)) : undefined;
+        move(shelf, index, to.shelf, to.at, stand);
+    }
+
+    cases.addEventListener('pointerdown', (event) => {
+        const node = event.target.closest('.item');
+        if (!node || event.button !== 0) return;
+        const index = Number(node.dataset.index);
+        drag = { node, index, shelf: shelfById(Number(node.dataset.shelf)), x: event.clientX, y: event.clientY, touch: event.pointerType === 'touch' };
+        if (drag.touch) drag.timer = setTimeout(startDrag, HOLD_MS);
+    });
+    window.addEventListener('pointermove', (event) => {
+        if (!drag) return;
+        if (drag.ghost) return follow(event.clientX, event.clientY);
+        if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 7) return;
+        if (drag.touch) {
+            endDrag(false); // the finger is scrolling, not lifting a book
+        } else {
+            startDrag();
+            follow(event.clientX, event.clientY);
+        }
+    });
+    window.addEventListener('pointerup', () => {
+        if (!drag) return;
+        if (drag.ghost) return endDrag(true);
+        const { node } = drag;
+        endDrag(false);
+        pick(node);
+    });
+    window.addEventListener('pointercancel', () => endDrag(false));
+    // Stops the page scrolling under a book that is being dragged by finger
+    document.addEventListener('touchmove', (event) => { if (drag && drag.ghost) event.preventDefault(); }, { passive: false });
+    cases.addEventListener('contextmenu', (event) => { if (event.target.closest('.item')) event.preventDefault(); });
+    cases.addEventListener('keydown', (event) => {
+        const node = event.target.closest('.item');
+        if (!node) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            pick(node);
+        } else if (picked && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+            event.preventDefault();
+            step(event.key === 'ArrowLeft' ? -1 : 1);
+        } else if (event.key === 'Escape') {
+            pick(null);
+        }
+    });
+
+    // ---- the room ----
+
+    for (const key of ['view', 'wood', 'wall']) {
+        document.getElementById(key).onchange = (event) => {
+            data.theme[key] = event.target.value;
+            render();
+            send('/bookcase/theme', 'PUT', data.theme);
+        };
+    }
+    document.getElementById('new-shelf').onsubmit = async (event) => {
+        event.preventDefault();
+        const input = document.getElementById('new-name');
+        try {
+            await api('/bookcase/shelves', 'POST', { name: input.value });
+            input.value = '';
+            await load();
+            say('Shelf added at the bottom. Drag books onto it.');
+        } catch (err) {
+            say(err.message, true);
+        }
+    };
+
+    // ---- measuring covers, once per book, for spine colour and height ----
+
+    function measure(book) {
+        return new Promise((resolve) => {
+            const image = new Image();
+            image.crossOrigin = 'anonymous';
+            image.referrerPolicy = 'no-referrer';
+            image.onerror = () => resolve(null);
+            image.onload = () => {
+                try {
+                    const canvas = el('canvas', { width: 16, height: 24 });
+                    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                    ctx.drawImage(image, 0, 0, 16, 24);
+                    // the most common colour, grouping near shades together
+                    const groups = new Map();
+                    const pixels = ctx.getImageData(0, 0, 16, 24).data;
+                    for (let i = 0; i < pixels.length; i += 4) {
+                        const p = [pixels[i], pixels[i + 1], pixels[i + 2]];
+                        const key = p.map((v) => v >> 6).join();
+                        const group = groups.get(key) || { n: 0, sum: [0, 0, 0] };
+                        group.n++;
+                        p.forEach((v, k) => { group.sum[k] += v; });
+                        groups.set(key, group);
+                    }
+                    const top = [...groups.values()].sort((a, b) => b.n - a.n)[0];
+                    const colour = '#' + top.sum.map((v) => Math.round(v / top.n).toString(16).padStart(2, '0')).join('');
+                    const aspect = Math.round((image.naturalHeight / image.naturalWidth) * 100) / 100;
+                    resolve({ id: book.id, colour, aspect });
+                } catch {
+                    resolve(null);
+                }
+            };
+            image.src = book.cover;
+        });
+    }
+
+    async function measureCovers() {
+        const waiting = Object.values(data.books).filter((b) => b.cover && !b.colour);
+        for (let i = 0; i < waiting.length; i += 12) {
+            const looks = (await Promise.all(waiting.slice(i, i + 12).map(measure))).filter(Boolean);
+            if (!looks.length) continue;
+            for (const look of looks) Object.assign(data.books[look.id], look);
+            if (!drag) render();
+            await send('/bookcase/looks', 'POST', { books: looks });
+        }
+    }
+
+    load().then(measureCovers).catch((err) => say(err.message, true));
+})();

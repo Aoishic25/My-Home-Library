@@ -1,0 +1,46 @@
+// Unit tests for bookcase arrangements, themes and uploads. No database.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { ShelfError } = require('../lib/tracker/shelves');
+const { DEFAULT_THEME, cleanTheme, cleanItems, arrange, cleanLooks, imageType } = require('../lib/tracker/bookcase');
+
+test('cleanTheme keeps known values and defaults the rest', () => {
+    assert.deepEqual(cleanTheme({ wood: 'oak', wall: '#AABBCC', view: 'covers' }), { wood: 'oak', wall: '#AABBCC', view: 'covers' });
+    assert.deepEqual(cleanTheme({ wood: 'glass', wall: 'red;}', view: 1 }), DEFAULT_THEME);
+    assert.deepEqual(cleanTheme(), DEFAULT_THEME);
+});
+
+test('cleanItems drops unknown items and repeated books', () => {
+    assert.deepEqual(
+        cleanItems([{ book: 1, o: 'lean' }, { decor: 'plant' }, { book: 1 }, { book: 2, o: 'upside-down' },
+            { decor: 'dragon' }, { book: '3' }, null]),
+        [{ book: 1, o: 'lean' }, { decor: 'plant' }, { book: 2, o: 'upright' }]
+    );
+    assert.throws(() => cleanItems('nope'), ShelfError);
+    assert.throws(() => cleanItems(new Array(2001).fill({ decor: 'plant' })), ShelfError);
+});
+
+test('arrange keeps the saved order, drops books that left and appends new ones', () => {
+    const saved = [
+        { book_id: 3, decor: null, orientation: 'pile' },
+        { book_id: null, decor: 'candle', orientation: 'upright' },
+        { book_id: 9, decor: null, orientation: 'lean' },
+        { book_id: 1, decor: null, orientation: 'face' }
+    ];
+    assert.deepEqual(arrange(saved, [1, 2, 3]),
+        [{ book: 3, o: 'pile' }, { decor: 'candle' }, { book: 1, o: 'face' }, { book: 2, o: 'upright' }]);
+});
+
+test('cleanLooks accepts only a hex colour and a sensible shape', () => {
+    const good = { id: 1, colour: '#102030', aspect: 1.5 };
+    assert.deepEqual(cleanLooks([good, { id: 2, colour: 'blue', aspect: 1.5 }, { id: 3, colour: '#102030', aspect: 9 }]), [good]);
+});
+
+test('imageType recognises pictures by content, not by name', () => {
+    const pad = (bytes) => Buffer.concat([Buffer.from(bytes), Buffer.alloc(12)]);
+    assert.equal(imageType(pad([0xff, 0xd8, 0xff, 0xe0])), 'image/jpeg');
+    assert.equal(imageType(pad([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])), 'image/png');
+    assert.equal(imageType(Buffer.from('RIFF0000WEBPVP8 ')), 'image/webp');
+    assert.equal(imageType(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>')), null);
+    assert.equal(imageType('text'), null);
+});
