@@ -4,7 +4,10 @@
     const ROW = 232;      // must match --row in style11.css
     const HOLD_MS = 350;  // how long a finger rests before a book lifts
     const DECOR = {
-        plant: { name: 'Plant', w: 62, h: 108, svg: '<path d="M14 66h34l-5 40H19z" fill="#b5603b"/><path d="M11 60h40v9H11z" fill="#cc7047"/><g fill="#4f8a52"><ellipse cx="31" cy="34" rx="8" ry="28"/><ellipse cx="17" cy="42" rx="7" ry="22" transform="rotate(-36 17 42)"/><ellipse cx="45" cy="42" rx="7" ry="22" transform="rotate(36 45 42)"/></g>' },
+        plant: { name: 'Plant', w: 62, h: 108, svg: '<path d="M14 66h34l-5 40H19z" fill="#b5603b"/><path d="M11 60h40v9H11z" fill="#cc7047"/><g fill="#4f8a52"><g class="leaf"><ellipse cx="31" cy="34" rx="8" ry="28"/></g><g class="leaf late"><ellipse cx="17" cy="44" rx="7" ry="22" transform="rotate(-36 17 44)"/></g><g class="leaf later"><ellipse cx="45" cy="44" rx="7" ry="22" transform="rotate(36 45 44)"/></g></g>' },
+        lamp: { name: 'Lamp', w: 66, h: 132, svg: '<ellipse cx="33" cy="127" rx="20" ry="4" fill="#8d7441"/><path d="M31 56h4v70h-4z" fill="#b8975a"/><path d="M15 18h36l12 40H3z" fill="#f4d79a"/><path d="M15 18h36l2 6H13z" fill="#fff0c4"/><path class="bulb" d="M8 58h50l-4 7H12z" fill="#fff6cf"/>' },
+        cat: { name: 'Sleeping cat', w: 108, h: 58, svg: '<g class="breathe"><ellipse cx="58" cy="38" rx="40" ry="19" fill="#d08a4a"/><path d="M44 22q4 14 0 30M62 20q4 16 0 34M80 25q3 11 0 24" stroke="#a9672f" stroke-width="4" fill="none"/><circle cx="24" cy="36" r="17" fill="#d99657"/><path d="M11 26l1-16 12 10zM27 20l12-9-1 17z" fill="#d99657"/><path d="M15 36q4 3 8 0M28 36q4 3 8 0" stroke="#3b2414" stroke-width="1.6" fill="none"/><path d="M23 43l3 2 3-2" stroke="#3b2414" stroke-width="1.4" fill="none"/></g><path class="tail" d="M92 44q16 2 8 12-12 4-50 0" stroke="#c07b3d" stroke-width="7" stroke-linecap="round" fill="none"/>' },
+        ivy: { name: 'Trailing ivy', w: 70, h: 120, svg: '<path d="M18 34h30l-4 26H22z" fill="#7b5a8c"/><g class="vine" fill="#5f9c5a" stroke="#3f6e3c" stroke-width="1.5"><path d="M24 36Q4 40 8 118" fill="none"/><circle cx="8" cy="60" r="5"/><circle cx="12" cy="76" r="4"/><circle cx="6" cy="92" r="5"/><circle cx="10" cy="112" r="4"/></g><g class="vine late" fill="#6fae66" stroke="#3f6e3c" stroke-width="1.5"><path d="M42 36q24 6 16 64" fill="none"/><circle cx="56" cy="48" r="5"/><circle cx="62" cy="66" r="4"/><circle cx="56" cy="84" r="5"/><circle cx="58" cy="100" r="4"/></g><g fill="#5f9c5a"><circle cx="24" cy="30" r="8"/><circle cx="36" cy="24" r="10"/><circle cx="47" cy="31" r="8"/></g>' },
         bookend: { name: 'Bookend', w: 40, h: 90, svg: '<path d="M4 2h10v76h24v10H4z" fill="#2f3238"/><path d="M6 4h3v72H6z" fill="#6c727c"/>' },
         candle: { name: 'Candle', w: 34, h: 82, svg: '<path class="flame" d="M17 4c9 13 7 22 0 22S8 17 17 4z" fill="#ffc857"/><rect x="8" y="30" width="18" height="48" rx="3" fill="#f3ead8"/><path d="M17 24v8" stroke="#333" stroke-width="2"/><ellipse cx="17" cy="79" rx="15" ry="3" fill="#8d7441"/>' }
     };
@@ -108,6 +111,7 @@
             node.style.setProperty('--w', w);
             node.style.setProperty('--font', Math.max(9, Math.min(13, w * 0.4)));
             if (w >= 34) node.classList.add('thick');
+            node.classList.add(`binding-${(book.id * 7 + book.title.length) % 4}`);
             node.style.backgroundColor = colour;
             node.style.color = inkFor(colour);
             if (stand === 'pile') node.classList.add('piled');
@@ -132,6 +136,7 @@
         node.style.setProperty('--w', decor.w);
         node.style.setProperty('--h', decor.h);
         node.innerHTML = `<svg viewBox="0 0 ${decor.w} ${decor.h}" aria-hidden="true">${decor.svg}</svg>`;
+        node.classList.add(`is-${type}`);
         return node;
     }
 
@@ -139,6 +144,7 @@
         const node = item.decor ? decorNode(item.decor) : bookNode(data.books[item.book], item.o);
         node.dataset.shelf = shelf.id;
         node.dataset.index = index;
+        node.dataset.key = item.decor || item.book;
         node.tabIndex = 0;
         node.setAttribute('role', 'button');
         node.setAttribute('aria-label', node.title);
@@ -180,6 +186,60 @@
         return select;
     }
 
+    function fairyLights() {
+        const strand = el('div', { className: 'lights' });
+        const swags = 4;
+        const wire = Array.from({ length: swags }, (_, i) => `Q${i * 100 + 50} 34 ${i * 100 + 100} 4`).join('');
+        strand.innerHTML = `<svg viewBox="0 0 ${swags * 100} 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4${wire}"/></svg>`;
+        for (let i = 0; i < 28; i++) {
+            const at = (i + 0.5) / 28;
+            const t = (at * swags) % 1;
+            const bulb = el('i');
+            bulb.style.left = `${at * 100}%`;
+            bulb.style.top = `${4 + 60 * t * (1 - t)}px`;
+            bulb.style.animationDelay = `${-((i * 0.73) % 3)}s`;
+            strand.append(bulb);
+        }
+        return strand;
+    }
+
+    // ---- motion: items slide from where they were to where they are now ----
+
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function places() {
+        const found = new Map();
+        const seen = new Map();
+        cases.querySelectorAll('.item').forEach((node) => {
+            const shelf = node.dataset.shelf;
+            let key = `${shelf}:${node.dataset.key}`;
+            const n = seen.get(key) || 0; // two of the same decoration on one shelf
+            seen.set(key, n + 1);
+            key += `:${n}`;
+            const box = node.getBoundingClientRect();
+            found.set(key, { node, x: box.left + window.scrollX, y: box.bottom + window.scrollY, w: box.width });
+        });
+        return found;
+    }
+
+    function glide(before) {
+        if (still.matches) return;
+        let entering = 0;
+        for (const [key, now] of places()) {
+            const was = before.get(key);
+            if (!was) {
+                // new on the shelf, or the first time the page is drawn: drop into place
+                now.node.animate([{ translate: '0 -46px', opacity: 0 }, { translate: '0 0', opacity: 1 }],
+                    { duration: 420, delay: Math.min(entering++ * 18, 900), easing: 'cubic-bezier(.3, 1.5, .5, 1)', fill: 'backwards' });
+            } else if (Math.abs(was.x - now.x) > 1 || Math.abs(was.y - now.y) > 1) {
+                now.node.animate([{ translate: `${was.x - now.x}px ${was.y - now.y}px` }, { translate: '0 0' }],
+                    { duration: 480, easing: 'cubic-bezier(.25, 1.25, .4, 1)' });
+            } else if (Math.abs(was.w - now.w) > 1) {
+                now.node.animate([{ scale: '1 0.86' }, { scale: '1 1' }], { duration: 360, easing: 'cubic-bezier(.3, 1.7, .5, 1)' });
+            }
+        }
+    }
+
     function shelfNode(shelf) {
         const books = shelf.items.filter((i) => i.book).length;
         const kind = { goodreads: 'from Goodreads', smart: 'smart shelf', custom: 'your shelf' }[shelf.kind];
@@ -211,7 +271,7 @@
             }));
         }
         const box = el('div', { className: `case wood-${shelf.wood || data.theme.wood}` }, row);
-        if (shelf.lights) box.append(el('div', { className: 'lights' }));
+        if (shelf.lights) box.append(fairyLights());
 
         const section = el('section', { className: 'shelf' }, head, box);
         section.dataset.shelf = shelf.id;
@@ -225,6 +285,9 @@
         document.getElementById('wood').value = theme.wood;
         document.getElementById('wall').value = theme.wall;
 
+        document.body.dataset.paper = theme.paper;
+        document.getElementById('paper').value = theme.paper;
+        const before = places();
         cases.replaceChildren(...data.shelves.filter((s) => !s.hidden).map(shelfNode));
         if (!data.shelves.length) {
             cases.append(el('p', { textContent: 'No shelves yet. Use “Sync & manage” to bring in your books.' }));
@@ -235,6 +298,7 @@
             return show;
         }));
         renderToolbar();
+        glide(before);
     }
 
     function saveOptions(shelf) {
@@ -339,10 +403,27 @@
 
     function pick(node) {
         const next = node && { shelf: Number(node.dataset.shelf), index: Number(node.dataset.index) };
-        picked = next && picked && next.shelf === picked.shelf && next.index === picked.index ? null : next;
+        const again = next && picked && next.shelf === picked.shelf && next.index === picked.index;
+        // a second tap deselects, unless the first selected it without lifting it
+        const lifted = window.Pickup.isOpen();
+        picked = again && (lifted || node.classList.contains('decor')) ? null : next;
+        window.Pickup.close(true);
         cases.querySelectorAll('.picked').forEach((n) => n.classList.remove('picked'));
         if (picked) node.classList.add('picked');
         renderToolbar();
+        if (picked) lift(node);
+    }
+
+    function lift(node) {
+        const found = current();
+        if (!found || !found.item.book) return;
+        const book = data.books[found.item.book];
+        const colour = colourOf(book);
+        const { w, h } = size(book);
+        window.Pickup.show(book, {
+            colour, ink: inkFor(colour), aspect: aspectOf(book), thickness: w, height: h,
+            shelf: found.shelf.name, faceOut: node.classList.contains('face')
+        }, node, () => pick(null));
     }
 
     function step(direction) {
@@ -354,6 +435,12 @@
         move(shelf, index, shelf, direction > 0 ? to + 1 : to);
         const node = cases.querySelector(`.item[data-shelf="${shelf.id}"][data-index="${to}"]`);
         if (node) node.focus();
+    }
+
+    for (const type of ['click', 'change']) {
+        toolbar.addEventListener(type, (event) => {
+            if (event.target.closest('[data-stand], #earlier, #later, #remove, #move-to, #spine-remove, #spine-file')) window.Pickup.close(true);
+        }, true);
     }
 
     toolbar.querySelectorAll('[data-stand]').forEach((button) => {
@@ -454,6 +541,9 @@
     }
 
     function follow(x, y) {
+        const swing = drag.lastX === undefined ? 0 : Math.max(-16, Math.min(16, (x - drag.lastX) * 1.1));
+        drag.lastX = x;
+        drag.ghost.style.rotate = `${swing}deg`;
         drag.ghost.style.left = `${x - drag.dx}px`;
         drag.ghost.style.top = `${y - drag.dy}px`;
         clearMarks();
@@ -526,7 +616,7 @@
 
     // ---- the room ----
 
-    for (const key of ['view', 'wood', 'wall']) {
+    for (const key of ['view', 'wood', 'wall', 'paper']) {
         document.getElementById(key).onchange = (event) => {
             data.theme[key] = event.target.value;
             render();

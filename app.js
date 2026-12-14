@@ -46,7 +46,10 @@ if (process.env.SKIP_PHP_ADMIN !== 'true') {
 //Live reload is a development convenience only
 if (process.env.NODE_ENV !== 'production') {
     //Create livereload server
-    const liveReloadServer=livereload.createServer();
+    const liveReloadServer=livereload.createServer({
+        extraExts: ['hbs'],
+        host: process.env.LIVERELOAD_HOST || 'localhost' // Docker needs 0.0.0.0
+    });
     liveReloadServer.watch([
         path.join(__dirname,'views'),
         path.join(__dirname,'styles'),

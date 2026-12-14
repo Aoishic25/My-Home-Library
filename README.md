@@ -54,10 +54,11 @@ Sites/
 ├── package-lock.json
 ├── Dockerfile              # Builds the Node app image
 ├── docker-compose.yml      # App + MySQL + phpMyAdmin, wired together
+├── docker-compose.dev.yml  # Development: auto-update the running app
 ├── .env.example            # Template for the required .env values
 ├── docker/
 │   └── db/init/            # MySQL seed data (gitignored — see its own README)
-├── scripts/                # Browser scripts (bookcase.js)
+├── scripts/                # Browser scripts (bookcase.js, pickup.js)
 ├── assets/                 # Background images
 │   ├── bg1.jpg – bg5.jpg   # Used across existing pages
 │   ├── bg6.jpg             # Anime/Manga, Watchlist pages
@@ -222,6 +223,7 @@ To stop it: `Ctrl+C`, or from another terminal, `docker compose down`.
 
 | Want to... | Run |
 |---|---|
+| Update the running site as you save files | `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build --watch` |
 | Run in the background (no terminal tied up) | `docker compose up -d` |
 | Pick up code changes (app.js, views, styles, package.json) | `docker compose up --build` |
 | Reset the database back to the seed file | `docker compose down -v` then `docker compose up` |
@@ -351,12 +353,13 @@ Open **Book Tracker** on the homepage to see your shelves as a bookcase. Spines 
 
 | To | Do this |
 |---|---|
+| Look at a book | Tap it to lift it off the shelf in 3D. Drag to turn it, or **Turn over** for the back |
 | Arrange books | Drag them. On a phone, press and hold first |
 | Stand, lean or stack a book, or turn its cover out | Select it, then use the bar at the bottom, or **Stand all…** for a shelf |
 | Sort a shelf | **Sort by…** author, title, colour or height |
 | Move books between shelves | Drag onto one of your own shelves. From a Goodreads or smart shelf the book is added, and also stays where it was |
-| Decorate | **Decorate…** (plant, bookend, candle), **Fairy lights** |
-| Change the look | **Wood** (oak, walnut, painted white, metal; per shelf too), **Wall** colour, spines or covers |
+| Decorate | **Decorate…** (plant, lamp, sleeping cat, trailing ivy, bookend, candle), **Fairy lights** |
+| Change the look | **Wood** (oak, walnut, painted white, metal; per shelf too), **Wall** colour and **Paper** pattern, spines or covers |
 | Use your own spine picture | Select a book, then **Spine picture…** |
 
 Arrangements and looks are saved in the database, so they are the same on every device. Syncing and importing keep them.

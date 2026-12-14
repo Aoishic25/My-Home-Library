@@ -29,6 +29,15 @@
                 </select>
             </label>
             <label>Wall <input type="color" id="wall"></label>
+            <label>Paper
+                <select id="paper">
+                    <option value="plain">Plain</option>
+                    <option value="damask">Damask</option>
+                    <option value="stripes">Stripes</option>
+                    <option value="stars">Stars</option>
+                    <option value="brick">Brick</option>
+                </select>
+            </label>
             <form id="new-shelf">
                 <input type="text" id="new-name" maxlength="100" placeholder="New shelf name"
                     aria-label="New shelf name" required>
@@ -63,6 +72,7 @@
         <button type="button" id="close">Done</button>
     </div>
 
+    <script src="/pickup.js"></script>
     <script src="/bookcase.js"></script>
 </body>
 
