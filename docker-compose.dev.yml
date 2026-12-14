@@ -1,0 +1,18 @@
+# Development only: copies your edits into the running app and refreshes the browser.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build --watch
+services:
+  app:
+    environment:
+      NODE_ENV: development
+      LIVERELOAD_HOST: 0.0.0.0
+    ports:
+      - "127.0.0.1:35729:35729" # live reload
+    develop:
+      watch:
+        - { action: sync, path: ./views, target: /usr/src/app/views }
+        - { action: sync, path: ./styles, target: /usr/src/app/styles }
+        - { action: sync, path: ./assets, target: /usr/src/app/assets }
+        - { action: sync, path: ./scripts, target: /usr/src/app/scripts }
+        - { action: sync+restart, path: ./lib, target: /usr/src/app/lib }
+        - { action: sync+restart, path: ./app.js, target: /usr/src/app/app.js }
+        - { action: rebuild, path: ./package.json }

@@ -5,7 +5,8 @@ const { ShelfError } = require('../lib/tracker/shelves');
 const { DEFAULT_THEME, cleanTheme, cleanItems, arrange, cleanLooks, imageType } = require('../lib/tracker/bookcase');
 
 test('cleanTheme keeps known values and defaults the rest', () => {
-    assert.deepEqual(cleanTheme({ wood: 'oak', wall: '#AABBCC', view: 'covers' }), { wood: 'oak', wall: '#AABBCC', view: 'covers' });
+    assert.deepEqual(cleanTheme({ wood: 'oak', wall: '#AABBCC', view: 'covers', paper: 'brick' }),
+        { wood: 'oak', wall: '#AABBCC', view: 'covers', paper: 'brick' });
     assert.deepEqual(cleanTheme({ wood: 'glass', wall: 'red;}', view: 1 }), DEFAULT_THEME);
     assert.deepEqual(cleanTheme(), DEFAULT_THEME);
 });
