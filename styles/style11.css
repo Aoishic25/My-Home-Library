@@ -253,3 +253,24 @@ body[data-paper="brick"] { background-image: radial-gradient(ellipse at 50% 0, r
     .floater, .leaf, .vine, .breathe, .decor .tail, .lights i, .is-lamp::after, .is-candle::after { animation: none; }
     .item, .slot, .volume.loose, .pickup { transition: none; }
 }
+
+/* ---- Spines designed from the cover: a panel of art, then plain lettering ---- */
+.spine .title { white-space: normal; text-align: center; overflow-wrap: normal; max-width: 100%; }
+.spine .by[hidden] { display: none; }
+.spine.art { padding: 0 0 calc(6px * var(--s)); gap: 2px; }
+.spine.art::before, .spine.art::after { display: none; }
+.plate { flex: 0 0 22%; align-self: stretch; overflow: hidden; border-bottom: 2px solid var(--ink); }
+.plate img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.spine.art .title { font: bold calc(var(--font) * var(--s) * 1px) / 1.1 Georgia, 'Times New Roman', serif; font-style: normal; text-transform: none; letter-spacing: 0; }
+.spine.art .by { flex: none; max-height: 24%; font-size: calc(8.5px * var(--s)); }
+.spine.art.piled { padding: 0 calc(8px * var(--s)) 0 0; gap: 6px; }
+.spine.art.piled .plate { flex-basis: 16%; border-bottom: 0; border-right: 2px solid var(--ink); }
+.spine.art.piled .title { max-height: 100%; }
+.spine.art.piled .by { max-height: none; max-width: 28%; }
+/* light and shade round the spine */
+.spine.art, .spine-side.art { box-shadow: none; }
+.spine.art { background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.12) 22%, transparent 50%, rgba(0, 0, 0, 0.3)); }
+.spine.art.piled { background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.12) 22%, transparent 50%, rgba(0, 0, 0, 0.3)); }
+.spine-side.art { color: var(--ink); flex-direction: column; justify-content: flex-start; gap: 10px; }
+.spine-side.art .plate { width: 100%; }
+.spine-side.art > span { max-height: 70%; white-space: normal; text-align: center; }

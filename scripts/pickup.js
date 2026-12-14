@@ -44,6 +44,11 @@ window.Pickup = (() => {
         if (book.spine) {
             spine.textContent = '';
             spine.style.backgroundImage = `url("/tracker/spines/${book.id}?v=${book.spine}")`;
+        } else if (book.cover) {
+            const art = el('img', '');
+            Object.assign(art, { src: book.cover, alt: '', draggable: false, referrerPolicy: 'no-referrer' });
+            spine.classList.add('art');
+            spine.prepend(el('div', 'plate', art));
         }
         box.append(front, back, spine, el('div', 'side fore'), el('div', 'side head'), el('div', 'side tail'));
         return box;
