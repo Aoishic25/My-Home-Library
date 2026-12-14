@@ -18,6 +18,8 @@ body {
     width: 100%;
     padding: 1.2rem 2.5rem;
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 0.75rem;
     background: rgba(10, 20, 50, 0.45);
     backdrop-filter: blur(14px);
@@ -37,6 +39,10 @@ body {
     background: rgba(240, 248, 255, 0.07);
     cursor: pointer;
 }
+.import { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-left: auto; font-size: 0.8rem; }
+.import input { font: inherit; max-width: 16rem; }
+.notice[hidden], .no-cover[hidden] { display: none; }
+
 .navbar a:hover, .navbar button:hover, .shelves a:hover, .pager a:hover { background: rgba(170, 170, 170, 0.35); }
 .navbar button:disabled { opacity: 0.5; cursor: wait; }
 
