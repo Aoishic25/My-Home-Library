@@ -6,6 +6,7 @@ const exphbs = require('express-handlebars');
 const mysql = require('mysql2');
 const path=require('path');
 const { createSchema, qualified } = require('./lib/schema');
+const { createTracker } = require('./lib/tracker/routes');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -543,6 +544,9 @@ app.get('/global-search', (req, res) => {
     const q = req.query.q ? `?q=${encodeURIComponent(req.query.q.toString())}` : '';
     res.redirect(301, `/search${q}`);
 });
+
+// Book tracker (its own database; see lib/tracker)
+app.use('/tracker', createTracker({ pool: conn, schema, paginate }));
 
 app.listen(port, () => {
     console.log(`Server running on http://localhost:${port}`);

@@ -13,6 +13,7 @@ A personal web application for cataloguing and browsing a home library collectio
 - [Pages & Routes](#pages--routes)
 - [Getting Started](#getting-started)
 - [Testing](#testing)
+- [Book Tracker](#book-tracker)
 - [Features](#features)
 
 ---
@@ -149,6 +150,8 @@ Stores author information linked to the `shelf` database via foreign keys across
 | `/tables` | POST | Show tables in selected database |
 | `/form` | POST | Data entry form for selected table |
 | `/submit` | POST | Insert form data into database |
+| `/tracker` | GET | Book tracker: synced books by shelf (`?shelf=&page=`) |
+| `/tracker/sync` | POST | Pull your shelves from Goodreads |
 | `/search` | GET | Search every text column of every table (`?q=`) |
 | `/anime-manga` | GET | Anime & Manga browser (tabbed, 25 per page; `?tab=&apage=&mpage=`) |
 | `/watchlist` | GET | Watchlist — Shows & Movies (tabbed, 25 per page; `?tab=&spage=&mpage=`) |
@@ -294,6 +297,22 @@ Runs the unit tests in `test/` with Node's built-in test runner. There's nothing
 **What isn't:** the Express routes themselves and the queries they run need a live MySQL and aren't covered yet.
 
 **Adding tests:** put new `*.test.js` files in `test/`. To see a test do its job, break the code it guards and confirm it fails.
+
+---
+
+## Book Tracker
+
+Shows your Goodreads shelves inside the library, with covers, page counts and ratings. Books you also have in the `Shelf` tables are marked "In library".
+
+**Connect it**
+
+1. Sign in to Goodreads, open **My Books**, and copy the **RSS** link at the bottom of the page.
+2. Add it to `.env`, keeping the quotes: `GOODREADS_RSS_URL="https://www.goodreads.com/review/list_rss/..."`
+3. Run `docker compose up -d` (or restart `node app.js`), open the **Book Tracker** and press **Sync with Goodreads**.
+
+The link contains a private key: keep it in `.env` and never commit it.
+
+Syncing is one-way (Goodreads to here) and happens only when you press the button. Books you remove on Goodreads are removed here too. Data is stored in its own `tracker` database, created automatically, so existing installs don't need `docker compose down -v`.
 
 ---
 

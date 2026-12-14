@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Tracker</title>
+    <link rel="stylesheet" href="/style10.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/">Back</a>
+        {{#if configured}}
+        <form action="/tracker/sync" method="post" onsubmit="this.querySelector('button').disabled=true">
+            <button type="submit">Sync with Goodreads</button>
+        </form>
+        {{/if}}
+    </nav>
+
+    <main class="panel">
+        <h1>Book Tracker</h1>
+        {{#if error}}<p class="notice error" role="alert">{{error}}</p>{{/if}}
+        {{#if synced}}<p class="notice">Synced {{synced}} book(s) from Goodreads.</p>{{/if}}
+
+        {{#unless configured}}
+        <p class="notice">To connect Goodreads, open <em>My Books</em> on Goodreads, copy the <em>RSS</em> link at the bottom
+            of the page into <code>GOODREADS_RSS_URL</code> in your <code>.env</code> file, then restart the app.</p>
+        {{/unless}}
+
+        {{#if shelves.length}}
+        <div class="shelves">
+            <a href="/tracker" class="{{#if allActive}}active{{/if}}">All</a>
+            {{#each shelves}}
+            <a href="{{this.url}}" class="{{#if this.active}}active{{/if}}">{{this.name}} <small>{{this.total}}</small></a>
+            {{/each}}
+        </div>
+        {{/if}}
+
+        <ul class="books">
+            {{#each books}}
+            <li>
+                {{#if this.cover_url}}
+                <img src="{{this.cover_url}}" alt="" loading="lazy">
+                {{else}}
+                <div class="no-cover">{{this.title}}</div>
+                {{/if}}
+                <h2>{{this.title}}</h2>
+                <p>{{this.author}}</p>
+                <p class="meta">{{#if this.pages}}{{this.pages}} pages{{/if}} <span class="stars">{{this.stars}}</span></p>
+                {{#if this.library_table}}<p class="owned">In library: {{this.library_table}}</p>{{/if}}
+            </li>
+            {{else}}
+            <li class="empty">No books yet.{{#if configured}} Press &ldquo;Sync with Goodreads&rdquo;.{{/if}}</li>
+            {{/each}}
+        </ul>
+
+        {{#with pager}}
+        {{#if paged}}
+        <nav class="pager" aria-label="Book pages">
+            {{#if hasPrev}}<a href="{{prevUrl}}">&larr; Prev</a>{{else}}<span></span>{{/if}}
+            <span>Page {{page}} of {{pages}} &middot; {{total}} books</span>
+            {{#if hasNext}}<a href="{{nextUrl}}">Next &rarr;</a>{{else}}<span></span>{{/if}}
+        </nav>
+        {{/if}}
+        {{/with}}
+    </main>
+</body>
+</html>
