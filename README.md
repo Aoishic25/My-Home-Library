@@ -58,7 +58,7 @@ Sites/
 ├── .env.example            # Template for the required .env values
 ├── docker/
 │   └── db/init/            # MySQL seed data (gitignored — see its own README)
-├── scripts/                # Browser scripts (bookcase.js, pickup.js)
+├── scripts/                # Browser scripts (bookcase.js, pickup.js, autosync.js)
 ├── assets/                 # Background images
 │   ├── bg1.jpg – bg5.jpg   # Used across existing pages
 │   ├── bg6.jpg             # Anime/Manga, Watchlist pages
@@ -322,7 +322,7 @@ Your books are saved in the database, so you don't need to do this again for eve
 
 **Keep them up to date**
 
-Paste the link to your Goodreads **My Books** page on the tracker and press **Sync**. The link is remembered. Sync reads your public shelves through Goodreads' shelf widget and picks up new books, shelf moves and ratings.
+Paste the link to your Goodreads **My Books** page on the tracker and press **Sync**. The link is remembered, and from then on opening the tracker or the bookcase syncs by itself, at most once every 3 hours; press **Sync** to do it at once. Sync reads your public shelves through Goodreads' shelf widget and picks up new books, shelf moves and ratings.
 
 - Your Goodreads profile must be public.
 - The widget shows at most 100 books per shelf from each end, so up to 200. It gives no page counts or ISBNs; import the export to fill those in.
