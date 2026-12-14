@@ -57,6 +57,7 @@ Sites/
 ├── .env.example            # Template for the required .env values
 ├── docker/
 │   └── db/init/            # MySQL seed data (gitignored — see its own README)
+├── scripts/                # Browser scripts (bookcase.js)
 ├── assets/                 # Background images
 │   ├── bg1.jpg – bg5.jpg   # Used across existing pages
 │   ├── bg6.jpg             # Anime/Manga, Watchlist pages
@@ -346,7 +347,7 @@ Both are one-way (Goodreads to here). An import replaces the previous one, so bo
 
 ## Bookcase
 
-Open **Book Tracker** on the homepage to see your shelves as a bookcase. Spines take their colour from the cover, and their thickness from the page count.
+Open **Book Tracker** on the homepage to see your shelves as a bookcase. Spines take the main colour of the cover (the strongest colour, if the cover is mostly white), and their thickness from the page count.
 
 | To | Do this |
 |---|---|
