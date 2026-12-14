@@ -20,7 +20,7 @@ test('parseExport reads the book details', () => {
     const [book] = parseExport(csv('7,"Circe","Madeline   Miller","=""0316556343""","=""9780316556347""",5,4.23,393,2024/03/05,2024/01/02,"favorites, myth",read'));
     assert.deepEqual(book, {
         goodreadsId: '7', title: 'Circe', author: 'Madeline Miller', isbn: '9780316556347', pages: 393,
-        coverUrl: 'https://covers.openlibrary.org/b/isbn/9780316556347-M.jpg?default=false',
+        coverUrl: null,
         myRating: 5, avgRating: 4.23, dateRead: '2024-03-05', dateAdded: '2024-01-02',
         status: 'read', shelves: ['read', 'favorites', 'myth']
     });

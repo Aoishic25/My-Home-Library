@@ -9,6 +9,11 @@
 <body>
     <nav class="navbar">
         <a href="/">Back</a>
+        <form action="/tracker/sync" method="post" class="sync" onsubmit="this.querySelector('button').disabled=true">
+            <input type="text" name="profile" value="{{profile}}" required
+                   placeholder="Link to your Goodreads My Books page" aria-label="Goodreads profile link">
+            <button type="submit">Sync</button>
+        </form>
         <form id="import" class="import">
             <label for="csv">Goodreads export (CSV)</label>
             <input type="file" id="csv" accept=".csv,text/csv" required>
@@ -20,13 +25,12 @@
         <h1>Book Tracker</h1>
         {{#if error}}<p class="notice error" role="alert">{{error}}</p>{{/if}}
         {{#if notice}}<p class="notice">{{notice}}</p>{{/if}}
-        {{#if imported}}<p class="notice">Imported {{imported}} book(s) from Goodreads.</p>{{/if}}
         <p class="notice error" id="import-error" role="alert" hidden></p>
 
         {{#if allActive}}{{#unless books.length}}
         <p class="notice">To add your books, open <em>My Books</em> on the Goodreads website, choose <em>Import and export</em>,
-            then <em>Export Library</em>. Pick the downloaded file above and press <em>Import</em>. You only need to do this
-            again when you want to bring in changes.</p>
+            then <em>Export Library</em>. Pick the downloaded file above and press <em>Import</em>. After that, <em>Sync</em>
+            brings in new books and changes.</p>
         {{/unless}}{{/if}}
 
         <div class="shelves">
@@ -160,7 +164,7 @@
                 });
                 const result = await res.json().catch(() => ({}));
                 if (!res.ok) throw new Error(result.error || (res.status === 413 ? 'That file is too large.' : 'Import failed.'));
-                window.location.href = '/tracker?imported=' + result.imported;
+                window.location.href = '/tracker?' + new URLSearchParams({ notice: result.notice });
             } catch (err) {
                 error.textContent = err.message;
                 error.hidden = false;

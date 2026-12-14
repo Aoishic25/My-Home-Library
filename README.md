@@ -151,6 +151,7 @@ Stores author information linked to the `shelf` database via foreign keys across
 | `/form` | POST | Data entry form for selected table |
 | `/submit` | POST | Insert form data into database |
 | `/tracker` | GET | Book tracker: imported books by shelf (`?shelf=&page=`) |
+| `/tracker/sync` | POST | Pull new books and changes from your public Goodreads shelves |
 | `/tracker/import` | POST | Import a Goodreads library export (`text/csv` body) |
 | `/tracker/shelves` | POST | Add a shelf; `/:id/rename`, `/:id/delete`, `/:id/move` change one |
 | `/tracker/books/:bookId/shelves` | POST | Add a book to your shelf; `/:id/remove` takes it off |
@@ -311,9 +312,18 @@ Shows your Goodreads shelves inside the library, with covers, page counts and ra
 1. On the Goodreads website, open **My Books**, choose **Import and export**, then **Export Library**, and download the CSV file.
 2. Open the **Book Tracker**, choose the file and press **Import**.
 
-Your books are saved in the database, so you only need to import again to bring in changes from Goodreads. (Goodreads retired its RSS feeds in October 2026.)
+Your books are saved in the database, so you don't need to do this again for everyday changes.
 
-The app reads the file and doesn't keep a copy. Don't add it to the repo: it lists your whole library. Covers are loaded from [Open Library](https://openlibrary.org) by ISBN, so that site can see which books are on the page; books without a match show their title instead.
+**Keep them up to date**
+
+Paste the link to your Goodreads **My Books** page on the tracker and press **Sync**. The link is remembered. Sync reads your public shelves through Goodreads' shelf widget and picks up new books, shelf moves and ratings.
+
+- Your Goodreads profile must be public.
+- The widget shows at most 100 books per shelf from each end, so up to 200. It gives no page counts or ISBNs; import the export to fill those in.
+- Sync never deletes books, and a new custom shelf is only picked up by an import.
+- Goodreads doesn't offer the widget as an API, so it could stop working. (Its RSS feeds were retired in October 2026.)
+
+The app reads the file and doesn't keep a copy. Don't add it to the repo: it lists your whole library. Covers are Goodreads' own and arrive with **Sync**; after an import the app syncs automatically if it already knows your link.
 
 **Shelves**
 
@@ -321,13 +331,13 @@ Open **Manage shelves** to add, rename, reorder or delete shelves. There are thr
 
 | Kind | Filled by | What you can change here |
 |---|---|---|
-| Goodreads | Importing | Order only |
+| Goodreads | Syncing or importing | Order only |
 | Your own | The **Add** menu under each book | Name, order, books, or delete it |
 | Smart (✦) | A rule: reading status, Goodreads tag, minimum rating, "in library" (all must match) | Name, order, or delete it |
 
 Importing never changes your own or smart shelves, except that a book you remove on Goodreads leaves your shelves too. If Goodreads gains a shelf with the same name as one of yours, yours is renamed to "name (mine)".
 
-Importing is one-way (Goodreads to here) and replaces the previous import, so books missing from the file are removed. Data is stored in its own `tracker` database, created automatically, so existing installs don't need `docker compose down -v`.
+Both are one-way (Goodreads to here). An import replaces the previous one, so books missing from the file are removed. Data is stored in its own `tracker` database, created automatically, so existing installs don't need `docker compose down -v`.
 
 ---
 

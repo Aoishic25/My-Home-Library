@@ -39,7 +39,9 @@ body {
     background: rgba(240, 248, 255, 0.07);
     cursor: pointer;
 }
-.import { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-left: auto; font-size: 0.8rem; }
+.sync, .import { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; font-size: 0.8rem; }
+.sync { margin-left: auto; }
+.sync input { width: 19rem; max-width: 100%; padding: 0.45rem 0.9rem; border: 1px solid rgba(240, 248, 255, 0.45); border-radius: 30px; background: rgba(10, 20, 50, 0.6); color: aliceblue; font: inherit; }
 .import input { font: inherit; max-width: 16rem; }
 .notice[hidden], .no-cover[hidden] { display: none; }
 
