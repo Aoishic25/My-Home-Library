@@ -529,12 +529,14 @@
         }
     }
 
-    // The cat opens its eyes, stretches and yawns, then goes back to sleep
+    // The cat wakes, stretches, sits up and goes back to sleep; another tap starts again
     const naps = new WeakMap();
     function wake(node) {
         clearTimeout(naps.get(node));
+        node.classList.remove('awake');
+        void node.offsetWidth; // so the animation starts from the top
         node.classList.add('awake');
-        naps.set(node, setTimeout(() => node.classList.remove('awake'), 4000));
+        naps.set(node, setTimeout(() => node.classList.remove('awake'), 6400));
     }
 
     // The crystal ball picks a book from your "tbr" and "to-read" shelves
