@@ -436,6 +436,21 @@ main section.shelf { scroll-margin-top: 3.6rem; } /* clear of the search box whe
 /* on a phone it makes way for the selected item's buttons */
 @media (max-width: 600px) { body:has(#toolbar:not([hidden])) #jump-float { display: none; } }
 
+/* ---- The cat strolls to another spot on her shelf ---- */
+.is-cat.strolling .pose-curled, .is-cat.strolling .pose-stretch, .is-cat.strolling .pose-sit { display: none; }
+.is-cat.strolling .pose-walk { display: inline; }
+.is-cat.strolling.goes-right svg { transform: scaleX(-1); }
+.pose-walk .leg, .pose-walk .tail, .pose-walk .trunk, .pose-walk .walk-head { transform-box: view-box; }
+.is-cat.strolling .leg { animation: cat-step 0.42s ease-in-out infinite alternate; }
+.leg.nf { transform-origin: 43px 40px; }
+.leg.nb { transform-origin: 86px 40px; animation-delay: -0.42s; }
+.leg.ff { transform-origin: 52px 40px; animation-delay: -0.42s; }
+.leg.fb { transform-origin: 80px 40px; }
+.is-cat.strolling .trunk, .is-cat.strolling .walk-head { animation: cat-bob 0.21s ease-in-out infinite alternate; }
+.is-cat.strolling .pose-walk .tail { transform-origin: 90px 30px; animation: cat-tail 1s ease-in-out infinite alternate; }
+@keyframes cat-step { from { rotate: -22deg; } to { rotate: 22deg; } }
+@keyframes cat-bob { from { translate: 0 0; } to { translate: 0 -1.400px; } }
+
 /* ---- The window shows the real time of day; the tree and its lights; the quote frame ---- */
 .is-window { --sky-a: #5fb0ea; --sky-b: #cfeaff; --hill: #6aa86a; --hill2: #4f8f58; }
 body.dusk .is-window { --sky-a: #4f4392; --sky-b: #ff9f6b; --hill: #44645a; --hill2: #31504b; }
