@@ -64,16 +64,16 @@ window.Decor = (() => {
     // It has three poses: curled up asleep, stretching, and sitting up.
     // Only the first shows until a tap; style11.css plays the others.
     const FUR = '#857866', FUR_DARK = '#2b2522', FUR_EDGE = '#2a221d', RUST = '#a9815a', WHITE = '#f7f3ec', WHITE_EDGE = '#8d8479';
-    const catHead = (eyes, mouth = '') => `<path d="M13 33L14 13Q23 17 28 24ZM32 24Q37 16 46 13L47 33Z" fill="#6d5a47"/><path d="M14 13Q18 14 21 16L14.600 19ZM46 13Q42 14 39 16L45.400 19Z" fill="#2f261e"/><path d="M16 28L17 18Q22 21 24 25ZM36 25Q39 20 43 18L44 28Z" fill="#e0aaa0"/>`
+    const catHead = (eyes, mouth = '') => `<g transform="translate(30 56) scale(.86) translate(-30 -56)"><path d="M13 33L14 13Q23 17 28 24ZM32 24Q37 16 46 13L47 33Z" fill="#6d5a47"/><path d="M16 28L17 18Q22 21 24 25ZM36 25Q39 20 43 18L44 28Z" fill="#e0aaa0"/>`
         + `<path d="M10 40C10 28 19 22 30 22C41 22 50 28 50 40C50 50 42 56 30 56C18 56 10 50 10 40Z" fill="#8f7f6b"/><path d="M14 33C14 26 21 23 30 23C39 23 46 26 46 33C40 29 20 29 14 33Z" fill="#6a5b4c" opacity=".7"/>`
         // tabby marks: the M on the forehead, and dark lines running back from the eyes and across the cheeks
         + `<path d="M25 24L26 30M30 23V30.500M35 24L34 30M21 26L23 31M39 26L37 31" stroke="${FUR_DARK}" stroke-width="1.7" stroke-linecap="round" fill="none"/>`
         + `<path d="M17 40Q13 40 10.500 42M17 43Q14 44.500 11.500 47M43 40Q47 40 49.500 42M43 43Q46 44.500 48.500 47M14 36L11 34.500M46 36L49 34.500" stroke="${FUR_DARK}" stroke-width="1.500" stroke-linecap="round" fill="none"/>`
         // the white blaze down the nose, the muzzle and the chin
-        + `<path d="M28 29Q30 26 32 29L34 43H26Z" fill="${WHITE}"/><path d="M26.300 34Q25.500 39 26.600 43M33.700 34Q34.500 39 33.400 43" stroke="${FUR_DARK}" stroke-width=".9" stroke-linecap="round" fill="none"/>`
+        + `<path d="M28.600 31Q30 28 31.400 31L33 43H27Z" fill="${WHITE}"/><path d="M27 34Q26.500 39 27.200 43M33 34Q33.500 39 32.800 43" stroke="${FUR_DARK}" stroke-width=".9" stroke-linecap="round" fill="none"/>`
         + `<ellipse cx="25" cy="47.500" rx="7.500" ry="6" fill="${WHITE}"/><ellipse cx="35" cy="47.500" rx="7.500" ry="6" fill="${WHITE}"/><ellipse cx="30" cy="52" rx="7" ry="3.800" fill="${WHITE}"/>`
         + eyes + '<path d="M27.500 43H32.500L30 46.200Z" fill="#e0959a"/><path d="M30 46V48.500M30 48.500Q28 50.500 26 49M30 48.500Q32 50.500 34 49" stroke="#7a5a4a" stroke-width=".8" stroke-linecap="round" fill="none"/>'
-        + '<path d="M23 47L4 44M23 49.500L5 52M37 47L56 44M37 49.500L55 52" stroke="#fff" stroke-opacity=".8" stroke-width=".5" fill="none"/>' + mouth;
+        + '<path d="M23 47L4 44M23 49.500L5 52M37 47L56 44M37 49.500L55 52" stroke="#fff" stroke-opacity=".8" stroke-width=".5" fill="none"/>' + mouth + '</g>';
     const eyeLine = (d) => `<path d="${d}" stroke="${FUR_EDGE}" stroke-width="1.5" stroke-linecap="round" fill="none"/>`;
     const asleep = eyeLine('M18 39.500Q22 43.5 26 39.500M34 39.500Q38 43.5 42 39.5');
     const squeezed = eyeLine('M18 41Q22 36.5 26 41M34 41Q38 36.5 42 41');
@@ -96,10 +96,11 @@ window.Decor = (() => {
         + stripes('M46 18Q42 27 47 36M58 17Q56 25 61 32M70 18Q71 27 77 32M82 22Q85 30 91 34')
         + `<path d="M68 56C66 47 78 41 91 44C99 47 99 53 94 56Z" fill="${WHITE}"/><path d="M72 49Q82 44 92 47" stroke="#fff" stroke-opacity=".6" stroke-width="1" stroke-linecap="round" fill="none"/>`
         + '<path d="M36 23Q52 16 72 19" stroke="#fff" stroke-opacity=".2" stroke-width="3" stroke-linecap="round" fill="none"/></g>'
+        + '<path d="M22 36C32 19 62 15 82 20C95 24 101 33 101 45C96 31 72 25 42 27Z" fill="#17110d" opacity=".4"/>'
         + '<ellipse cx="34" cy="43" rx="21" ry="17" fill="#2a1a10" opacity=".25"/>'
         + `<g class="cat-head"><g class="eyes-shut">${catHead(asleep)}</g><g class="eyes-open" display="none">${catHead(open)}</g></g>`
         + `<ellipse cx="20" cy="53" rx="8" ry="4" fill="${WHITE}"/><ellipse cx="40" cy="53" rx="8" ry="4" fill="${WHITE}"/><path d="M17 52.500V56M21 52.500V56M39 52.500V56M43 52.500V56" stroke="#a79e93" stroke-width=".7" fill="none"/>`
-        + tail('M98 44C104 55 88 52 62 52', 'M69 52H61', 10) + '</g>';
+        + tail('M98 44C104 55 88 52 62 52', 'M64 52H61', 10) + '</g>';
 
     // front legs out along the shelf, rump and tail in the air
     const stretching = () => '<g class="pose-stretch" display="none">'
