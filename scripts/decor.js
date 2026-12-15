@@ -31,7 +31,7 @@ window.Decor = (() => {
     const ART = {
         plant: { name: 'Plant', w: 62, h: 108, svg: '<path d="M14 66h34l-5 40H19z" fill="#b5603b"/><path d="M11 60h40v9H11z" fill="#cc7047"/><g fill="#4f8a52"><g class="leaf"><ellipse cx="31" cy="34" rx="8" ry="28"/></g><g class="leaf late"><ellipse cx="17" cy="44" rx="7" ry="22" transform="rotate(-36 17 44)"/></g><g class="leaf later"><ellipse cx="45" cy="44" rx="7" ry="22" transform="rotate(36 45 44)"/></g></g>' },
         lamp: { name: 'Lamp', w: 66, h: 132, svg: '<ellipse cx="33" cy="127" rx="20" ry="4" fill="#8d7441"/><path d="M31 56h4v70h-4z" fill="#b8975a"/><path d="M15 18h36l12 40H3z" fill="#f4d79a"/><path d="M15 18h36l2 6H13z" fill="#fff0c4"/><path class="bulb" d="M8 58h50l-4 7H12z" fill="#fff6cf"/>' },
-        cat: { name: 'Sleeping cat', w: 108, h: 58, svg: '<g class="breathe"><ellipse cx="58" cy="38" rx="40" ry="19" fill="#d08a4a"/><path d="M44 22q4 14 0 30M62 20q4 16 0 34M80 25q3 11 0 24" stroke="#a9672f" stroke-width="4" fill="none"/><circle cx="24" cy="36" r="17" fill="#d99657"/><path d="M11 26l1-16 12 10zM27 20l12-9-1 17z" fill="#d99657"/><path d="M15 36q4 3 8 0M28 36q4 3 8 0" stroke="#3b2414" stroke-width="1.6" fill="none"/><path d="M23 43l3 2 3-2" stroke="#3b2414" stroke-width="1.4" fill="none"/></g><path class="tail" d="M92 44q16 2 8 12-12 4-50 0" stroke="#c07b3d" stroke-width="7" stroke-linecap="round" fill="none"/>' },
+        cat: { name: 'Sleeping cat', w: 108, h: 58, svg: '<g class="breathe"><ellipse cx="58" cy="38" rx="40" ry="19" fill="#d08a4a"/><path d="M44 22q4 14 0 30M62 20q4 16 0 34M80 25q3 11 0 24" stroke="#a9672f" stroke-width="4" fill="none"/><circle cx="24" cy="36" r="17" fill="#d99657"/><path d="M11 26l1-16 12 10zM27 20l12-9-1 17z" fill="#d99657"/><path d="M15 36q4 3 8 0M28 36q4 3 8 0" stroke="#3b2414" stroke-width="1.6" fill="none"/><path d="M23 43l3 2 3-2" stroke="#3b2414" stroke-width="1.4" fill="none"/></g><path class="tail" d="M92 44q16 2 8 9-12 3-50 0" stroke="#c07b3d" stroke-width="7" stroke-linecap="round" fill="none"/>' },
         ivy: { name: 'Trailing ivy', w: 70, h: 120, svg: trailingIvy() },
         bookend: { name: 'Bookend', w: 40, h: 90, svg: '<path d="M4 2h10v76h24v10H4z" fill="#2f3238"/><path d="M6 4h3v72H6z" fill="#6c727c"/>' },
         candle: { name: 'Candle', w: 34, h: 82, svg: '<path class="flame" d="M17 4c9 13 7 22 0 22S8 17 17 4z" fill="#ffc857"/><rect x="8" y="30" width="18" height="48" rx="3" fill="#f3ead8"/><path d="M17 24v8" stroke="#333" stroke-width="2"/><ellipse cx="17" cy="79" rx="15" ry="3" fill="#8d7441"/>' },
@@ -79,29 +79,47 @@ window.Decor = (() => {
         return Math.round(v + (to - v) * amount).toString(16).padStart(2, '0');
     }).join('');
 
-    // Replaces each flat fill with a gradient lit from the upper left
-    function shaded(type, svg) {
+    // Where each drawing meets the shelf, and the middle and half-width of what touches it
+    const FOOT = {
+        plant: [106, 31, 14], lamp: [131, 33, 20], cat: [57, 56, 44], ivy: [120, 31, 14], bookend: [88, 21, 18],
+        candle: [82, 17, 15], globe: [102, 34, 20], teacup: [66, 28, 26], hourglass: [92, 24, 20], orb: [78, 33, 24],
+        owl: [80.5, 28, 16], frame: [89, 37, 33], lantern: [95, 23, 17], pumpkin: [62, 38, 30], clock: [80, 35, 33]
+    };
+
+    // flames and lit glass give light, so they are not shaded
+    const LIT = ['ffc857', 'ffb03a', 'ffd27a', 'f4d79a'];
+
+    // One light for everything, above and to the left: round parts get a soft highlight
+    // there, the rest darken gently towards the lower right of the whole drawing
+    function shaded(type, svg, width, height) {
         const gradients = new Map();
-        const art = svg.replace(/fill="#([0-9a-f]{6}|[0-9a-f]{3})"/gi, (whole, code) => {
+        const art = svg.replace(/<(\w+)([^<>]*?)fill="#([0-9a-f]{6}|[0-9a-f]{3})"/gi, (whole, tag, attributes, code) => {
             const hex = (code.length === 3 ? code.replace(/./g, '$&$&') : code).toLowerCase();
-            if (hex === 'ffffff' || hex.startsWith('fff')) return whole; // highlights stay as they are
-            const id = `${type}-${hex}`;
-            gradients.set(id, `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2=".35">`
-                + `<stop offset="0" stop-color="${mix(hex, 0, 0.18)}"/><stop offset=".28" stop-color="${mix(hex, 255, 0.34)}"/>`
-                + `<stop offset=".55" stop-color="#${hex}"/><stop offset="1" stop-color="${mix(hex, 0, 0.48)}"/></linearGradient>`);
-            return `fill="url(#${id})"`;
+            if (LIT.includes(hex) || hex.startsWith('fff')) return whole; // highlights stay as they are
+            const round = tag === 'circle' || tag === 'ellipse';
+            const id = `${type}-${round ? 'round' : 'flat'}-${hex}`;
+            const stops = `<stop offset="0" stop-color="${mix(hex, 255, round ? 0.3 : 0.16)}"/>`
+                + `<stop offset=".5" stop-color="#${hex}"/><stop offset="1" stop-color="${mix(hex, 0, 0.34)}"/>`;
+            gradients.set(id, round
+                ? `<radialGradient id="${id}" cx=".35" cy=".3" r=".8">${stops}</radialGradient>`
+                : `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${width}" y2="${height * 0.7}">${stops}</linearGradient>`);
+            return `<${tag}${attributes}fill="url(#${id})"`;
         });
         return { defs: [...gradients.values()].join(''), art };
     }
 
     function draw(type) {
         const item = ART[type];
-        const [w, h] = SIZES[type];
-        const { defs, art } = shaded(type, (BEHIND[type] || '') + item.svg);
-        const shadow = `<ellipse cx="${item.w / 2}" cy="${item.h - 2}" rx="${item.w * 0.44}" ry="3.5" fill="#000" opacity=".38"/>`;
+        const w = SIZES[type][0];
+        const [bottom, middle, half] = FOOT[type];
+        const { defs, art } = shaded(type, (BEHIND[type] || '') + item.svg, item.w, bottom);
+        // one soft shadow where it stands, leaning away from the light
+        const soft = `<radialGradient id="${type}-shadow"><stop offset=".45" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`;
+        const shadow = `<ellipse cx="${middle + 2}" cy="${bottom - 0.5}" rx="${half * 1.3}" ry="3" fill="url(#${type}-shadow)"/>`;
         return {
-            name: item.name, w, h,
-            svg: `<svg viewBox="0 0 ${item.w} ${item.h}" aria-hidden="true"><defs>${defs}</defs>${shadow}${art}${DETAIL[type] || ''}</svg>`
+            // the box ends where the drawing touches, so it stands on the plank
+            name: item.name, w, h: Math.round(w * bottom / item.w),
+            svg: `<svg viewBox="0 0 ${item.w} ${bottom}" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs>${defs}${soft}</defs>${shadow}${art}${DETAIL[type] || ''}</svg>`
         };
     }
 
