@@ -427,3 +427,11 @@ body.night::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer
 #timer-pill.nudge { animation: nudge 0.5s ease-in-out 2; }
 @keyframes nudge { 50% { translate: 0 -10px; } }
 @media (max-width: 600px) { #timer-pill { bottom: 6.5rem; } }
+
+/* ---- Jump to a shelf ---- */
+.jump { max-width: 12rem; font-size: 0.8rem; }
+main section.shelf { scroll-margin-top: 3.6rem; } /* clear of the search box when it is showing */
+#jump-float { position: fixed; left: 0.8rem; bottom: 0.8rem; z-index: 25; background: rgba(12, 12, 28, 0.92); color: #fff; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5); }
+#jump-float[hidden] { display: none; }
+/* on a phone it makes way for the selected item's buttons */
+@media (max-width: 600px) { body:has(#toolbar:not([hidden])) #jump-float { display: none; } }
