@@ -380,7 +380,8 @@ Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are 
 | Look at a book | Tap it to lift it off the shelf in 3D. Drag to turn it, or **Turn over** for the back |
 | Arrange books | Drag them. On a phone, press and hold first |
 | Stand, lean or stack a book, or turn its cover out | Select it, then use the bar at the bottom, or **Stand all…** for a shelf |
-| Sort a shelf | **Sort by…** author, title, colour or height |
+| Sort a shelf | **Sort by…** original order (newest added first), author, title, colour or height. **Undo** puts it back |
+| Use it on a phone | **Room options** and each shelf’s **Options** show the controls |
 | Move books between shelves | Drag onto one of your own shelves. From a Goodreads or smart shelf the book is added, and also stays where it was |
 | Decorate | **Decorate…** (plant, lamp, sleeping cat, trailing ivy, bookend, candle, globe, cup of tea, hourglass, crystal ball, owl, framed picture, lantern, pumpkin, mantel clock), **Fairy lights** |
 | Pick a ready-made look | **Theme** (dark academia, midnight sky, cottage garden and more) |
