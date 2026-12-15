@@ -14,6 +14,11 @@
         <h1>Bookcase</h1>
         <a class="button" href="/tracker">Book Tracker</a>
         <a class="button" href="/tracker/stats">My Reading</a>
+        <div class="finder">
+            <input type="search" id="find" placeholder="Find a book" aria-label="Find a book by title or author"
+                autocomplete="off" enterkeyhint="search">
+            <span id="find-count" role="status" aria-live="polite"></span>
+        </div>
         <button type="button" id="room-options" class="more" aria-expanded="false">Room options</button>
         <div class="room">
             <label>Theme <select id="theme"></select></label>

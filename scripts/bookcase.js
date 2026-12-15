@@ -17,6 +17,10 @@
         'Lilac study': { wood: 'white', wall: '#cebff8', paper: 'trellis' }
     };
 
+    // the wood, wall and wallpaper in use, and whether a ready-made theme matches them
+    const look = () => ({ wood: data.theme.wood, wall: data.theme.wall, paper: data.theme.paper });
+    const themeName = () => Object.keys(THEMES).find((n) => Object.entries(THEMES[n]).every(([k, v]) => data.theme[k] === v));
+
     const cases = document.getElementById('cases');
     const toolbar = document.getElementById('toolbar');
     const status = document.getElementById('status');
@@ -361,8 +365,7 @@
         // dark ink on a light wall, light ink on a dark one
         const light = inkFor(theme.wall) === '#1c1a17';
         document.documentElement.style.setProperty('--ink-wall', light ? 'rgba(45, 25, 60, 0.3)' : 'rgba(255, 244, 214, 0.24)');
-        const chosen = Object.keys(THEMES).find((n) => Object.entries(THEMES[n]).every(([k, v]) => theme[k] === v));
-        document.getElementById('theme').value = chosen || '';
+        document.getElementById('theme').value = themeName() || '';
 
         document.body.dataset.paper = theme.paper;
         document.getElementById('paper').value = theme.paper;
@@ -827,6 +830,63 @@
         }
     });
 
+    // ---- find a book: type part of a title or author, press Enter for the next one ----
+
+    const finder = document.getElementById('find');
+    const found = document.getElementById('find-count');
+    const plain = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/æ/g, 'ae').replace(/œ/g, 'oe');
+    let at = 0;
+    let findTimer;
+
+    // Every place a matching book stands, in the order the shelves are shown
+    function matches(words) {
+        return data.shelves.flatMap((shelf) => shelf.items.flatMap((item, index) => {
+            const book = item.book && data.books[item.book];
+            if (!book) return [];
+            const text = plain(`${book.title} ${book.author}`);
+            return words.every((w) => text.includes(w)) ? [{ shelf, index }] : [];
+        }));
+    }
+
+    function find(step) {
+        clearTimeout(findTimer);
+        cases.querySelectorAll('.found').forEach((n) => n.classList.remove('found'));
+        const words = plain(finder.value).split(/\s+/).filter(Boolean);
+        if (finder.value.trim().length < 2) {
+            found.textContent = '';
+            return;
+        }
+        const all = matches(words);
+        const shown = all.filter((p) => !p.shelf.hidden);
+        if (!shown.length) {
+            found.textContent = all.length ? `On a hidden shelf: ${all[0].shelf.name}` : 'No match';
+            return;
+        }
+        at = (at + step + shown.length) % shown.length;
+        const { shelf, index } = shown[at];
+        const node = cases.querySelector(`.item[data-shelf="${shelf.id}"][data-index="${index}"]`);
+        found.textContent = `${at + 1} of ${shown.length}`;
+        if (!node) return;
+        node.classList.add('found');
+        node.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    finder.oninput = () => {
+        at = 0;
+        clearTimeout(findTimer);
+        findTimer = setTimeout(() => find(0), 300);
+    };
+    finder.onkeydown = (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            // the first Enter goes to the first match, the next ones move on
+            find(cases.querySelector('.found') ? (event.shiftKey ? -1 : 1) : 0);
+        } else if (event.key === 'Escape') {
+            finder.value = '';
+            find(0);
+        }
+    };
+
     // ---- the room ----
 
     const roomButton = document.getElementById('room-options');
@@ -837,8 +897,10 @@
     const themes = document.getElementById('theme');
     themes.replaceChildren(option('', 'Your own'), ...Object.keys(THEMES).map((name) => option(name, name)));
     themes.onchange = () => {
-        if (!THEMES[themes.value]) return;
-        Object.assign(data.theme, THEMES[themes.value]);
+        const picked = THEMES[themes.value] || data.theme.own;
+        if (!picked) return;
+        if (!themeName()) data.theme.own = look(); // put your own look aside first
+        Object.assign(data.theme, picked);
         render();
         send('/bookcase/theme', 'PUT', data.theme);
     };
@@ -846,6 +908,7 @@
     for (const key of ['view', 'wood', 'wall', 'paper']) {
         document.getElementById(key).onchange = (event) => {
             data.theme[key] = event.target.value;
+            if (key !== 'view') data.theme.own = look(); // this is now your own look
             render();
             send('/bookcase/theme', 'PUT', data.theme);
         };

@@ -77,6 +77,8 @@ My-Home-Library/
 ├── styles/                 # style1.css (homepage) to style12.css (My Reading)
 ├── assets/                 # Background images
 ├── test/                   # Unit tests (`npm test`)
+├── backup.cmd              # Double-click to save a copy of all your data
+├── restore.cmd             # Drag a backup onto it to put it back
 ├── Dockerfile              # Builds the Node app image
 ├── docker-compose.yml      # App + MySQL + phpMyAdmin, wired together
 ├── docker-compose.dev.yml  # Auto-update: copy saved files into the running app
@@ -307,6 +309,17 @@ node app.js
 
 ---
 
+## Backups
+
+Your data lives in a Docker volume, and `docker compose down -v` deletes it.
+
+- **Back up:** double-click `backup.cmd`. It saves every database to `backups\library-<date>.sql`.
+- **Restore:** drag one of those files onto `restore.cmd` and type `YES`. This replaces what is there now.
+
+Backups hold your personal library, so `backups/` is left out of git. Keep a copy somewhere else too.
+
+---
+
 ## Testing
 
 ```bash
@@ -388,6 +401,8 @@ Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are 
 | Change the look | **Wood** (oak, walnut, painted white, metal; per shelf too), **Wall** colour and **Paper** pattern (its ink suits a light or dark wall), spines or covers |
 | Use your own spine picture | Select a book, then **Spine picture…** |
 | Play with the decorations | Tap a lamp, candle or lantern to switch it off or on; tap the cat to wake it; tap the crystal ball to pick your next read from your **tbr** and **to-read** shelves |
+| Find a book | Type part of a title or author in **Find a book**; press **Enter** for the next match |
+| Go back to your look | Choose **Your own** under **Theme** to return to the wood, wall and wallpaper you last set yourself |
 | Keep favourites | Select a book, then **☆ Top 12**; the shelf is made for you |
 | Note something about a book | Select it, then **Details…**: review, quotes, lent to, signed, times read, spine colour |
 | Save a shelf as an image | **Save picture** above the shelf |
