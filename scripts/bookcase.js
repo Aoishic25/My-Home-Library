@@ -25,6 +25,8 @@
     let drag = null;
     let saving = Promise.resolve();
     let statusTimer;
+    const openShelves = new Set();  // on a phone, the shelves whose options are showing
+    const undone = new Map();       // shelf id -> arrangements to go back to
 
     const el = (tag, props = {}, ...children) => {
         const node = Object.assign(document.createElement(tag), props);
@@ -313,12 +315,33 @@
         wood.value = shelf.wood;
         wood.onchange = () => { shelf.wood = wood.value; saveOptions(shelf); };
 
+        const tools = el('div', { className: 'shelf-tools' });
+        const more = el('button', { type: 'button', className: 'more', textContent: 'Options', ariaExpanded: String(openShelves.has(shelf.id)) });
+        more.onclick = () => {
+            const open = !openShelves.delete(shelf.id);
+            if (open) openShelves.add(shelf.id);
+            more.ariaExpanded = String(open);
+            more.closest('section').classList.toggle('open', open);
+        };
+        // offered only while the shelf is still as the sort or "Stand all" left it
+        const steps = undone.get(shelf.id) || [];
+        const undo = el('button', { type: 'button', className: 'undo', textContent: 'Undo',
+            hidden: !steps.length || steps[steps.length - 1].after !== JSON.stringify(shelf.items) });
+        undo.onclick = () => {
+            shelf.items = JSON.parse(steps.pop().before);
+            picked = null;
+            render();
+            saveShelf(shelf);
+        };
+
         const head = el('div', { className: 'shelf-head' },
             el('h2', {}, `${shelf.name} `, el('small', { textContent: `${books} · ${kind}` })),
-            chooser('Sort by…', [['author', 'Author'], ['title', 'Title'], ['colour', 'Colour'], ['height', 'Height']],
+            undo, more, tools);
+        tools.append(
+            chooser('Sort by…', [['original', 'Original order'], ['author', 'Author'], ['title', 'Title'], ['colour', 'Colour'], ['height', 'Height']],
                 (by) => sortShelf(shelf, by)),
             chooser('Stand all…', [['upright', 'Upright'], ['lean', 'Leaning'], ['pile', 'Stacked'], ['face', 'Covers out']],
-                (o) => { shelf.items.forEach((i) => { if (i.book) i.o = o; }); render(); saveShelf(shelf); }),
+                (o) => rearrange(shelf, () => shelf.items.forEach((i) => { if (i.book) i.o = o; }))),
             chooser('Decorate…', Object.entries(DECOR).map(([k, d]) => [k, d.name]),
                 (decor) => { shelf.items.push({ decor }); render(); saveShelf(shelf); }),
             wood, lights, hide, picture);
@@ -333,7 +356,7 @@
         const box = el('div', { className: `case wood-${shelf.wood || data.theme.wood}` }, row);
         if (shelf.lights) box.append(fairyLights());
 
-        const section = el('section', { className: 'shelf' }, head, box);
+        const section = el('section', { className: openShelves.has(shelf.id) ? 'shelf open' : 'shelf' }, head, box);
         section.dataset.shelf = shelf.id;
         return section;
     }
@@ -384,20 +407,33 @@
         return (h * 60 + 360) % 360;
     }
 
+    // Changes a whole shelf at once, remembering how it was so that it can be undone
+    function rearrange(shelf, change) {
+        const before = JSON.stringify(shelf.items);
+        change();
+        const after = JSON.stringify(shelf.items);
+        if (after === before) return;
+        if (!undone.has(shelf.id)) undone.set(shelf.id, []);
+        undone.get(shelf.id).push({ before, after });
+        picked = null;
+        render();
+        saveShelf(shelf);
+    }
+
     // Books are re-ordered among themselves; decorations stay where they stand
     function sortShelf(shelf, by) {
         const plain = (t) => t.replace(/^(the|a|an) /i, '');
+        const added = new Map(shelf.original.map((id, i) => [id, i]));
+        const place = (book) => (added.has(book.id) ? added.get(book.id) : added.size);
         const compare = {
+            original: (a, b) => place(a) - place(b),
             author: (a, b) => surname(a).localeCompare(surname(b)) || a.author.localeCompare(b.author) || a.title.localeCompare(b.title),
             title: (a, b) => plain(a.title).localeCompare(plain(b.title)),
             colour: (a, b) => hue(a) - hue(b),
             height: (a, b) => size(b).h - size(a).h || size(b).w - size(a).w
         }[by];
         const sorted = shelf.items.filter((i) => i.book).sort((a, b) => compare(data.books[a.book], data.books[b.book]));
-        shelf.items = shelf.items.map((i) => (i.decor ? i : sorted.shift()));
-        picked = null;
-        render();
-        saveShelf(shelf);
+        rearrange(shelf, () => { shelf.items = shelf.items.map((i) => (i.decor ? i : sorted.shift())); });
     }
 
     // ---- moving things ----
@@ -754,6 +790,11 @@
     });
 
     // ---- the room ----
+
+    const roomButton = document.getElementById('room-options');
+    roomButton.onclick = () => {
+        roomButton.ariaExpanded = String(roomButton.closest('header').classList.toggle('open'));
+    };
 
     const themes = document.getElementById('theme');
     themes.replaceChildren(option('', 'Your own'), ...Object.keys(THEMES).map((name) => option(name, name)));
