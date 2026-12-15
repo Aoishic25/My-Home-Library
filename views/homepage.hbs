@@ -12,7 +12,7 @@
     <h1>{{welcomeMessage}}</h1>
     <div class="container">
         <button id="btn1" onclick="openPhpMyAdmin()">{{createDB}}</button>
-        <button id="btn2" onclick="openlocalhost()">{{addDatabutton}}</button>
+        <button id="btn2" onclick="openAddData()">{{addDatabutton}}</button>
         <button id="btn3" onclick="openSearch()">Search</button>
         <button id="btn7" onclick="openBookTracker()">Book Tracker</button>
         <button id="btn4" onclick="openAnimeManga()">Anime & Manga</button>
@@ -21,11 +21,11 @@
     </div>
     <script>
         function openPhpMyAdmin() {
-            window.open("http://localhost:8000/", "_blank");
+            window.open(`http://${window.location.hostname}:8000/`, "_blank"); // the computer the site came from
         }
 
-        function openlocalhost() {
-            window.location.href = "http://localhost:3000/index";
+        function openAddData() {
+            window.location.href = "/index";
         }
 
         function openSearch() {
@@ -33,18 +33,18 @@
         }
 
         function openAnimeManga() {
-            window.location.href = "http://localhost:3000/anime-manga";
+            window.location.href = "/anime-manga";
         }
 
         function openWatchlist() {
-            window.location.href = "http://localhost:3000/watchlist";
+            window.location.href = "/watchlist";
         }
 
         function openNames() {
-            window.location.href = "http://localhost:3000/names";
+            window.location.href = "/names";
         }
         function openBookTracker() {
-            window.location.href = "http://localhost:3000/tracker";
+            window.location.href = "/tracker";
         }
     </script>
 </body>
