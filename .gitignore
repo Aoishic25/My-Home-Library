@@ -4,3 +4,4 @@ phpmyadmin/
 .DS_Store
 docker/db/init/*.sql
 .history/
+backups/

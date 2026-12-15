@@ -390,3 +390,14 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 #next-read h2 { font-size: 1.1rem; margin-bottom: 0.2rem; }
 #next-read p { opacity: 0.8; font-size: 0.85rem; }
 #next-read div { display: flex; justify-content: center; gap: 0.6rem; margin-top: 1rem; }
+
+/* ---- Find a book ---- */
+.finder { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; }
+.finder input { width: 13rem; max-width: 55vw; padding: 0.35rem 0.8rem; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px; background: rgba(0, 0, 0, 0.35); color: #fff; font: inherit; }
+.finder span { opacity: 0.85; white-space: nowrap; }
+/* while searching, the box stays on screen as the page moves to the book */
+.finder:has(input:not(:placeholder-shown)) { position: fixed; top: 0.6rem; right: 0.8rem; z-index: 20; padding: 0.4rem 0.7rem; border-radius: 12px; background: rgba(12, 12, 28, 0.92); color: #fff; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5); }
+.top:has(#find:not(:placeholder-shown)) { backdrop-filter: none; -webkit-backdrop-filter: none; } /* or the box would be fixed to the header */
+.item.found { z-index: 4; outline: 3px solid #ffe08a; outline-offset: 2px; box-shadow: 0 0 22px 8px rgba(255, 214, 102, 0.85); animation: found 0.9s ease-in-out 3; }
+@keyframes found { 50% { translate: 0 -14px; } }
+@media (prefers-reduced-motion: reduce) { .item.found { animation: none; } }

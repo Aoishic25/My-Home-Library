@@ -11,6 +11,12 @@ test('cleanTheme keeps known values and defaults the rest', () => {
     assert.deepEqual(cleanTheme(), DEFAULT_THEME);
 });
 
+test('cleanTheme keeps your own look beside the theme in use', () => {
+    const own = { wood: 'oak', wall: '#bb5c5d', paper: 'leaves' };
+    assert.deepEqual(cleanTheme({ own: { ...own, extra: 1 } }).own, own);
+    assert.equal('own' in cleanTheme({ own: { ...own, wall: 'red' } }), false);
+});
+
 test('cleanItems drops unknown items and repeated books', () => {
     assert.deepEqual(
         cleanItems([{ book: 1, o: 'lean' }, { decor: 'plant' }, { book: 1 }, { book: 2, o: 'upside-down' },
