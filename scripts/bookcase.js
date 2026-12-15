@@ -219,6 +219,7 @@
     const watcher = new ResizeObserver((entries) => entries.forEach((e) => e.target.isConnected && shine(e.target)));
 
     // what tapping a decoration does, besides selecting it
+    let strollMs = 0; // how long items take to slide while the cat walks
     const LIGHTS = ['lamp', 'candle', 'lantern', 'tree'];
     const WEATHER = ['snow', 'rain'];
     const HINTS = {
@@ -316,7 +317,7 @@
                     { duration: 420, delay: Math.min(entering++ * 18, 900), easing: 'cubic-bezier(.3, 1.5, .5, 1)', fill: 'backwards' });
             } else if (Math.abs(was.x - now.x) > 1 || Math.abs(was.y - now.y) > 1) {
                 now.node.animate([{ translate: `${was.x - now.x}px ${was.y - now.y}px` }, { translate: '0 0' }],
-                    { duration: 480, easing: 'cubic-bezier(.25, 1.25, .4, 1)' });
+                    { duration: strollMs || 480, easing: strollMs ? 'ease-in-out' : 'cubic-bezier(.25, 1.25, .4, 1)' });
             } else if (Math.abs(was.w - now.w) > 1) {
                 now.node.animate([{ scale: '1 0.86' }, { scale: '1 1' }], { duration: 360, easing: 'cubic-bezier(.3, 1.7, .5, 1)' });
             }
@@ -585,7 +586,7 @@
             shine(node.closest('.case'));
             saveShelf(shelf);
         } else if (item.decor === 'cat') {
-            wake(node);
+            if (!node.classList.contains('strolling')) wake(node);
         } else if (item.decor === 'orb') {
             askTheBall();
         } else if (item.decor === 'hourglass') {
@@ -616,6 +617,51 @@
         node.classList.add('awake');
         naps.set(node, setTimeout(() => node.classList.remove('awake'), 6400));
     }
+
+    // Now and then the cat wakes, walks to another spot on her shelf and curls up there
+    const catStays = () => localStorage.getItem('catWanders') === 'no';
+    const onScreen = (node) => {
+        const r = node.getBoundingClientRect();
+        return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+    };
+    function wander() {
+        const cats = [...cases.querySelectorAll('.is-cat')].filter(onScreen);
+        const busy = drag || picked || document.querySelector('dialog[open]') || document.activeElement === document.getElementById('find')
+            || cases.querySelector('.is-cat.awake, .is-cat.strolling');
+        if (!cats.length || busy || document.hidden || still.matches || catStays()) return;
+        const node = cats[Math.floor(Math.random() * cats.length)];
+        const shelf = shelfById(Number(node.dataset.shelf));
+        const from = Number(node.dataset.index);
+        const others = shelf.items.filter((_, i) => i !== from);
+        const pile = (i) => Boolean(others[i] && others[i].book && others[i].o === 'pile');
+        // anywhere on the shelf except where she is, and never in the middle of a pile of books
+        const spots = [];
+        for (let at = 0; at <= others.length; at++) if (at !== from && !(pile(at - 1) && pile(at))) spots.push(at);
+        if (!spots.length) return;
+        const at = spots[Math.floor(Math.random() * spots.length)];
+        const was = node.getBoundingClientRect().left;
+        const [cat] = shelf.items.splice(from, 1);
+        shelf.items.splice(at, 0, cat);
+        strollMs = 3000;
+        render(); // every item slides to its new place, slowly
+        strollMs = 0;
+        const now = cases.querySelector(`.item[data-shelf="${shelf.id}"][data-index="${at}"]`);
+        if (!now) return;
+        now.classList.add('strolling');
+        now.classList.toggle('goes-right', now.getBoundingClientRect().left > was);
+        setTimeout(() => {
+            now.classList.remove('strolling', 'goes-right');
+            wake(now); // a stretch and a yawn, and back to sleep
+        }, 3050);
+    }
+    function wanderLater(first) {
+        setTimeout(() => { wander(); wanderLater(false); }, (first ? 20000 : 45000) + Math.random() * 60000);
+    }
+    wanderLater(true);
+    document.addEventListener('cat-wander', wander);
+    const catChoice = document.getElementById('cat-wanders');
+    catChoice.value = catStays() ? 'no' : 'yes';
+    catChoice.onchange = () => localStorage.setItem('catWanders', catChoice.value);
 
     // The crystal ball picks a book from your "tbr" and "to-read" shelves
     const oracle = document.getElementById('next-read');
