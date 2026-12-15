@@ -1,37 +1,49 @@
 // The shelf decorations: line art, given light, shade and a shadow to stand in.
 // `box` is the drawing's own coordinates; `w` and `h` are its size beside the books.
 window.Decor = (() => {
-    // one pointed, lobed leaf with its midrib, hanging from 0,0
-    const leaf = (x, y, turn, size, colour) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn}) scale(${size})">`
-        + `<path d="M0 0C-3-2-8 0-7 4q-3 3 1 5q1 4 6 6q5-2 6-6q4-2 1-5c1-4-4-6-7-4z" fill="${colour}"/>`
-        + '<path d="M0 1v12M0 6l-4-2M0 8l4-2" stroke="#d8efc4" stroke-opacity=".55" stroke-width=".6" fill="none"/></g>';
+    // one lobed ivy leaf with its veins, hanging from 0,0
+    const GREENS = ['#2f5c33', '#417a40', '#5a9450', '#76aa5c'];
+    const leaf = (x, y, turn, size, shade) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${Math.round(turn)}) scale(${size.toFixed(2)})">`
+        + `<path d="M0 1C-2-1-6-1-7 2C-7 4-6 5-8 7C-6 8-4 8-4 9C-3 11-1 12 0 15C1 12 3 11 4 9C4 8 6 8 8 7C6 5 7 4 7 2C6-1 2-1 0 1Z" fill="${GREENS[shade]}"/>`
+        + '<path d="M0 1V12M0 5L-5 4M0 5L5 4M0 8L-4 8M0 8L4 8" stroke="#c4dca6" stroke-opacity=".28" stroke-width=".4" fill="none"/></g>';
 
-    // a stem along a curve, with leaves to either side that get smaller towards the tip
-    function strand(curve, count, late) {
+    // a runner along a curve, its leaves turned out to either side and smaller towards the tip
+    function runner(curve, count, late) {
         const [a, b, c, d] = curve;
         const at = (t, i) => (1 - t) ** 3 * a[i] + 3 * (1 - t) ** 2 * t * b[i] + 3 * (1 - t) * t * t * c[i] + t ** 3 * d[i];
         const leaves = Array.from({ length: count }, (_, n) => {
-            const t = (n + 1) / count;
+            const t = (n + 0.7) / count;
             const side = n % 2 ? 1 : -1;
-            return leaf(at(t, 0), at(t, 1), side * (35 + (n * 17) % 30), (0.75 - t * 0.28).toFixed(2), ['#4f8a4b', '#6da85f', '#3f7440'][n % 3]);
+            return leaf(at(t, 0), at(t, 1), side * (48 + (n * 23) % 34), 0.72 - t * 0.3, 1 + (n * 2) % 3);
         }).join('');
-        return `<g class="vine${late ? ' late' : ''}"><path d="M${a}C${b} ${c} ${d}" fill="none" stroke="#3f6e3c" stroke-width="1.2"/>${leaves}</g>`;
+        return `<g class="vine${late ? ' late' : ''}"><path d="M${a}C${b} ${c} ${d}" fill="none" stroke="#4d6b33" stroke-width="1"/>${leaves}</g>`;
     }
 
+    // leaves crowded over the pot: darker ones behind, lighter ones in front
+    const crown = (count, rx, ry, cy, size, shade) => Array.from({ length: count }, (_, n) => {
+        const angle = n * 2.39996; // the golden angle spreads them without rows
+        const reach = Math.sqrt((n + 0.5) / count);
+        return leaf(35 + Math.cos(angle) * reach * rx, cy + Math.sin(angle) * reach * ry - 5,
+            Math.cos(angle) * 70 + (n * 37) % 40 - 20, size + (n % 3) * 0.08, shade + n % 2);
+    }).join('');
+
     function trailingIvy() {
-        const crown = [[20, 31, 70], [27, 24, 150], [35, 21, 185], [43, 24, 215], [49, 31, 290], [29, 30, 130], [40, 29, 235], [34, 27, 175]]
-            .map(([x, y, turn], n) => leaf(x, y, turn, 0.85, ['#4f8a4b', '#6da85f', '#3f7440'][n % 3])).join('');
-        return strand([[24, 34], [2, 34], [14, 78], [8, 114]], 11)
-            + '<path d="M18 34h30l-4 26H22z" fill="#b5653a"/><path d="M16 32h34v6H16z" fill="#c8774a"/>'
-            + strand([[43, 35], [68, 36], [50, 70], [59, 102]], 9, true)
-            + strand([[30, 36], [20, 44], [32, 54], [27, 68]], 4, true)
-            + crown;
+        return crown(13, 23, 14, 47, 0.9, 0)
+            // a broad terracotta planter on a low foot
+            + '<path d="M21 120C22 115 25 112 27 109H43C45 112 48 115 49 120Z" fill="#a95b36"/>'
+            + '<path d="M14 65H56C57 89 50 107 43 111H27C20 107 13 89 14 65Z" fill="#c4734a"/>'
+            + '<rect x="11" y="60" width="48" height="8" rx="3" fill="#d08256"/>'
+            + '<path d="M16 80Q35 87 54 80M18 85Q35 92 52 85" stroke="#8f4a2c" stroke-width="1" fill="none"/>'
+            + crown(10, 20, 9, 56, 0.76, 2)
+            + runner([[18, 61], [1, 62], [13, 92], [7, 112]], 10)
+            + runner([[52, 61], [70, 63], [57, 86], [64, 108]], 8, true)
+            + runner([[29, 62], [23, 74], [35, 82], [28, 98]], 5, true);
     }
 
     const ART = {
         plant: { name: 'Plant', w: 62, h: 108, svg: '<path d="M14 66h34l-5 40H19z" fill="#b5603b"/><path d="M11 60h40v9H11z" fill="#cc7047"/><g fill="#4f8a52"><g class="leaf"><ellipse cx="31" cy="34" rx="8" ry="28"/></g><g class="leaf late"><ellipse cx="17" cy="44" rx="7" ry="22" transform="rotate(-36 17 44)"/></g><g class="leaf later"><ellipse cx="45" cy="44" rx="7" ry="22" transform="rotate(36 45 44)"/></g></g>' },
         lamp: { name: 'Lamp', w: 66, h: 132, svg: '<ellipse cx="33" cy="127" rx="20" ry="4" fill="#8d7441"/><path d="M31 56h4v70h-4z" fill="#b8975a"/><path d="M15 18h36l12 40H3z" fill="#f4d79a"/><path d="M15 18h36l2 6H13z" fill="#fff0c4"/><path class="bulb" d="M8 58h50l-4 7H12z" fill="#fff6cf"/>' },
-        cat: { name: 'Sleeping cat', w: 108, h: 58, svg: '<g class="breathe"><ellipse cx="58" cy="38" rx="40" ry="19" fill="#d08a4a"/><path d="M44 22q4 14 0 30M62 20q4 16 0 34M80 25q3 11 0 24" stroke="#a9672f" stroke-width="4" fill="none"/><circle cx="24" cy="36" r="17" fill="#d99657"/><path d="M11 26l1-16 12 10zM27 20l12-9-1 17z" fill="#d99657"/><path d="M15 36q4 3 8 0M28 36q4 3 8 0" stroke="#3b2414" stroke-width="1.6" fill="none"/><path d="M23 43l3 2 3-2" stroke="#3b2414" stroke-width="1.4" fill="none"/></g><path class="tail" d="M92 44q16 2 8 9-12 3-50 0" stroke="#c07b3d" stroke-width="7" stroke-linecap="round" fill="none"/>' },
+        cat: { name: 'Sleeping cat', w: 108, h: 58, svg: '<g class="breathe"><path d="M20 55C14 34 34 17 60 17C86 17 102 33 101 45C100 53 94 56 84 56H26Z" fill="#dd924e"/><path d="M50 18Q46 27 51 34M65 17Q63 28 70 35M80 21Q80 30 88 36" stroke="#b56d2f" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M36 23Q52 16 72 19" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M70 55C67 41 79 31 92 37" stroke="#a9652c" stroke-width="1.3" stroke-linecap="round" fill="none"/></g><ellipse cx="34" cy="43" rx="21" ry="17" fill="#5a2d10" opacity=".22"/><path d="M13 33L14 13Q23 17 28 24ZM32 24Q37 16 46 13L47 33Z" fill="#d68945"/><path d="M16 28L17 18Q22 21 24 25ZM36 25Q39 20 43 18L44 28Z" fill="#eeab9b"/><path d="M11 40C11 28 20 22 30 22C40 22 49 28 49 40C49 50 41 55 30 55C19 55 11 50 11 40Z" fill="#e59d59"/><path d="M26 24L27 30M30 23V31M34 24L33 30" stroke="#b56d2f" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M13 39L19 41M13 44L19 44M47 39L41 41M47 44L41 44" stroke="#b56d2f" stroke-width="1.5" stroke-linecap="round" fill="none"/><ellipse cx="26.5" cy="46.5" rx="5.5" ry="4.5" fill="#f8e3c6"/><ellipse cx="33.5" cy="46.5" rx="5.5" ry="4.5" fill="#f8e3c6"/><path d="M18 39.500Q22 43.5 26 39.500M34 39.500Q38 43.5 42 39.5" stroke="#3f2410" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M27.5 43H32.500L30 46Z" fill="#c4625a"/><path d="M30 46V48M30 48Q28 50 26 48.500M30 48Q32 50 34 48.5" stroke="#8a4a2a" stroke-width=".8" stroke-linecap="round" fill="none"/><path d="M23 46L6 43M23 48.500L7 50M37 46L54 43M37 48.500L53 50" stroke="#fff" stroke-opacity=".75" stroke-width=".5" fill="none"/><ellipse cx="20" cy="53" rx="8" ry="4" fill="#f3d3ac"/><ellipse cx="40" cy="53" rx="8" ry="4" fill="#f3d3ac"/><path d="M17 52.500V56M21 52.500V56M39 52.500V56M43 52.500V56" stroke="#b9845a" stroke-width=".7" fill="none"/><path d="M98 44C104 55 88 52 62 52" stroke="#a9632a" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M98 44C104 55 88 52 62 52" stroke="#d68945" stroke-width="7.6" stroke-linecap="round" fill="none"/><path d="M68 52H61" stroke="#f3d3ac" stroke-width="7.6" stroke-linecap="round" fill="none"/>' },
         ivy: { name: 'Trailing ivy', w: 70, h: 120, svg: trailingIvy() },
         bookend: { name: 'Bookend', w: 40, h: 90, svg: '<path d="M4 2h10v76h24v10H4z" fill="#2f3238"/><path d="M6 4h3v72H6z" fill="#6c727c"/>' },
         candle: { name: 'Candle', w: 34, h: 82, svg: '<path class="flame" d="M17 4c9 13 7 22 0 22S8 17 17 4z" fill="#ffc857"/><rect x="8" y="30" width="18" height="48" rx="3" fill="#f3ead8"/><path d="M17 24v8" stroke="#333" stroke-width="2"/><ellipse cx="17" cy="79" rx="15" ry="3" fill="#8d7441"/>' },
@@ -56,7 +68,6 @@ window.Decor = (() => {
     // fine detail drawn over the shaded shapes
     const DETAIL = {
         plant: '<ellipse cx="31" cy="66" rx="17" ry="3" fill="#3d2a1c"/><path d="M12 63h38" stroke="#fff" stroke-opacity=".3"/><g stroke="#cfe8c0" stroke-opacity=".5" fill="none" stroke-width=".8"><g class="leaf"><path d="M31 60V9"/></g><g class="leaf late"><path d="M29 62L6 29"/></g><g class="leaf later"><path d="M33 62l23-33"/></g></g>',
-        cat: '<g class="breathe"><path d="M14 25l1-9 6 6zM29 19l7-6-1 9z" fill="#f0b3a0"/><ellipse cx="62" cy="47" rx="22" ry="8" fill="#f2d3ab" opacity=".55"/><ellipse cx="24" cy="43" rx="8" ry="5" fill="#f6e0c2"/><path d="M21 40h6l-3 3z" fill="#c9675c"/><path d="M17 43L2 40M17 45L3 47M31 43l15-3M31 45l14 2" stroke="#fff" stroke-opacity=".8" stroke-width=".6"/><ellipse cx="33" cy="53" rx="9" ry="4" fill="#e8b47c"/></g>',
         globe: '<g fill="none" stroke="#fff" stroke-opacity=".28" stroke-width=".7"><ellipse cx="32" cy="44" rx="13" ry="27"/><path d="M5 44h54M10 30h44M10 58h44M32 17v54"/></g><circle cx="52" cy="14" r="2.5" fill="#e8cd7c"/><circle cx="20" cy="74" r="2.5" fill="#e8cd7c"/>',
         teacup: '<ellipse cx="28" cy="32" rx="20" ry="3.5" fill="#f4ece0"/><ellipse cx="28" cy="32.5" rx="17" ry="2.5" fill="#a4571f"/><path d="M13 37q1 16 9 21" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/><path d="M10 43h36" stroke="#c79f45" stroke-width=".8"/>',
         hourglass: '<path d="M6 10v74M42 10v74" stroke="#a9813f" stroke-width="3"/><path d="M15 14q-1 16 7 27M22 53q-7 12-7 25" stroke="#fff" stroke-width="1.6" fill="none" opacity=".75"/><path d="M4 4h40M4 86h40" stroke="#fff" stroke-opacity=".35"/>',
@@ -71,9 +82,6 @@ window.Decor = (() => {
         bookend: '<path d="M14 80h24" stroke="#fff" stroke-opacity=".3"/><circle cx="9" cy="72" r="2" fill="#9aa1ab"/>'
     };
 
-    // the ivy trails from a pot, so it needs something to stand on
-    const BEHIND = { ivy: '<path d="M18 60h30v5H18z" fill="#8a5d3c"/><path d="M22 65h4l-3 55h-4zM40 65h4l3 55h-4z" fill="#6b4528"/>' };
-
     const mix = (hex, to, amount) => '#' + [0, 2, 4].map((i) => {
         const v = parseInt(hex.slice(i, i + 2), 16);
         return Math.round(v + (to - v) * amount).toString(16).padStart(2, '0');
@@ -81,7 +89,7 @@ window.Decor = (() => {
 
     // Where each drawing meets the shelf, and the middle and half-width of what touches it
     const FOOT = {
-        plant: [106, 31, 14], lamp: [131, 33, 20], cat: [57, 56, 44], ivy: [120, 31, 14], bookend: [88, 21, 18],
+        plant: [106, 31, 14], lamp: [131, 33, 20], cat: [57, 56, 44], ivy: [120, 35, 14], bookend: [88, 21, 18],
         candle: [82, 17, 15], globe: [102, 34, 20], teacup: [66, 28, 26], hourglass: [92, 24, 20], orb: [78, 33, 24],
         owl: [80.5, 28, 16], frame: [89, 37, 33], lantern: [95, 23, 17], pumpkin: [62, 38, 30], clock: [80, 35, 33]
     };
@@ -112,7 +120,7 @@ window.Decor = (() => {
         const item = ART[type];
         const w = SIZES[type][0];
         const [bottom, middle, half] = FOOT[type];
-        const { defs, art } = shaded(type, (BEHIND[type] || '') + item.svg, item.w, bottom);
+        const { defs, art } = shaded(type, item.svg, item.w, bottom);
         // one soft shadow where it stands, leaning away from the light
         const soft = `<radialGradient id="${type}-shadow"><stop offset=".45" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`;
         const shadow = `<ellipse cx="${middle + 2}" cy="${bottom - 0.5}" rx="${half * 1.3}" ry="3" fill="url(#${type}-shadow)"/>`;

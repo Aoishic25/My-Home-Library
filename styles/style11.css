@@ -244,10 +244,7 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 .leaf.later { animation-delay: -3s; }
 @keyframes sway { from { rotate: -4deg; } to { rotate: 4deg; } }
 .breathe { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 3.4s ease-in-out infinite; }
-@keyframes breathe { 50% { scale: 1.02 1.07; } }
-.decor .tail { transform-box: view-box; }
-.decor .tail { transform-origin: 92px 44px; animation: flick 6s ease-in-out infinite; }
-@keyframes flick { 0%, 70%, 100% { rotate: 0deg; } 78% { rotate: -12deg; } 86% { rotate: 5deg; } }
+@keyframes breathe { 50% { scale: 1.015 1.04; } }
 .is-cat { align-self: flex-start; }
 
 .lights { height: 40px; background: none; animation: none; }
@@ -258,7 +255,7 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 @keyframes twinkle { to { opacity: 0.45; box-shadow: 0 0 4px 1px rgba(255, 205, 90, 0.4), 0 8px 22px 8px rgba(255, 176, 60, 0.1); } }
 
 @media (prefers-reduced-motion: reduce) {
-    .floater, .leaf, .vine, .breathe, .decor .tail, .lights i, .is-lamp::after, .is-candle::after { animation: none; }
+    .floater, .leaf, .vine, .breathe, .lights i, .is-lamp::after, .is-candle::after { animation: none; }
     .item, .slot, .volume.loose, .pickup { transition: none; }
 }
 
