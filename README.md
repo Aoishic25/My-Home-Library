@@ -387,6 +387,7 @@ Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are 
 | Pick a ready-made look | **Theme** (dark academia, midnight sky, cottage garden and more) |
 | Change the look | **Wood** (oak, walnut, painted white, metal; per shelf too), **Wall** colour and **Paper** pattern (its ink suits a light or dark wall), spines or covers |
 | Use your own spine picture | Select a book, then **Spine picture…** |
+| Play with the decorations | Tap a lamp, candle or lantern to switch it off or on; tap the cat to wake it; tap the crystal ball to pick your next read from your **tbr** and **to-read** shelves |
 | Keep favourites | Select a book, then **☆ Top 12**; the shelf is made for you |
 | Note something about a book | Select it, then **Details…**: review, quotes, lent to, signed, times read, spine colour |
 | Save a shelf as an image | **Save picture** above the shelf |

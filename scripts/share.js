@@ -108,6 +108,16 @@ window.ShelfPicture = (() => {
                 copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
                 copy.setAttribute('width', w);
                 copy.setAttribute('height', h);
+                // the picture has no stylesheet, so carry over what is hidden or switched off
+                const twins = copy.querySelectorAll('*');
+                svg.querySelectorAll('*').forEach((part, i) => {
+                    const shown = getComputedStyle(part);
+                    if (shown.display === 'none') twins[i].setAttribute('display', 'none');
+                    if (node.classList.contains('off') && part.matches('.shade, .glass')) {
+                        twins[i].style.fill = shown.fill;
+                        twins[i].style.opacity = shown.opacity;
+                    }
+                });
                 const image = await load(`data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`);
                 if (image) ctx.drawImage(image, 0, 0, w, h);
             } else if (node.classList.contains('face')) {

@@ -21,6 +21,12 @@ test('cleanItems drops unknown items and repeated books', () => {
     assert.throws(() => cleanItems(new Array(2001).fill({ decor: 'plant' })), ShelfError);
 });
 
+test('a switched-off light is remembered, and only lights can be switched off', () => {
+    assert.deepEqual(cleanItems([{ decor: 'lamp', o: 'off' }, { decor: 'plant', o: 'off' }, { decor: 'candle', o: 'on' }]),
+        [{ decor: 'lamp', o: 'off' }, { decor: 'plant' }, { decor: 'candle' }]);
+    assert.deepEqual(arrange([{ book_id: null, decor: 'lantern', orientation: 'off' }], []), [{ decor: 'lantern', o: 'off' }]);
+});
+
 test('arrange keeps the saved order, drops books that left and appends new ones', () => {
     const saved = [
         { book_id: 3, decor: null, orientation: 'pile' },

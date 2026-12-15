@@ -166,9 +166,16 @@
     }
     setInterval(() => document.querySelectorAll('.is-clock').forEach(setClock), 30000);
 
+    // what tapping a decoration does, besides selecting it
+    const LIGHTS = ['lamp', 'candle', 'lantern'];
+    const HINTS = {
+        lamp: 'tap to switch the light', candle: 'tap to light or snuff it', lantern: 'tap to light or snuff it',
+        cat: 'tap to wake it', orb: 'tap to pick your next read'
+    };
+
     function decorNode(type) {
         const decor = DECOR[type];
-        const node = el('div', { className: 'item decor', title: decor.name });
+        const node = el('div', { className: 'item decor', title: HINTS[type] ? `${decor.name}: ${HINTS[type]}` : decor.name });
         node.style.setProperty('--w', decor.w);
         node.style.setProperty('--h', decor.h);
         node.innerHTML = decor.svg;
@@ -179,6 +186,7 @@
 
     function itemNode(shelf, item, index) {
         const node = item.decor ? decorNode(item.decor) : bookNode(data.books[item.book], item.o);
+        if (item.decor && item.o === 'off') node.classList.add('off');
         node.dataset.shelf = shelf.id;
         node.dataset.index = index;
         node.dataset.key = item.decor || item.book;
@@ -441,7 +449,7 @@
         const keep = from !== to && item.book && from.kind !== 'custom';
         if (!keep) from.items.splice(index, 1);
         const moved = { ...item };
-        if (stand) moved.o = stand;
+        if (stand && moved.book) moved.o = stand; // a decoration keeps its light as it was
         to.items.splice(at, 0, moved);
         picked = { shelf: to.id, index: at };
         render();
@@ -503,6 +511,51 @@
         renderToolbar();
         if (picked) lift(node);
     }
+
+    // A tap on a decoration: its own action, as well as selecting it
+    function tap(node) {
+        pick(node);
+        const shelf = shelfById(Number(node.dataset.shelf));
+        const item = shelf.items[Number(node.dataset.index)];
+        if (!item || !item.decor) return;
+        if (LIGHTS.includes(item.decor)) {
+            if (node.classList.toggle('off')) item.o = 'off';
+            else delete item.o;
+            saveShelf(shelf);
+        } else if (item.decor === 'cat') {
+            wake(node);
+        } else if (item.decor === 'orb') {
+            askTheBall();
+        }
+    }
+
+    // The cat opens its eyes, stretches and yawns, then goes back to sleep
+    const naps = new WeakMap();
+    function wake(node) {
+        clearTimeout(naps.get(node));
+        node.classList.add('awake');
+        naps.set(node, setTimeout(() => node.classList.remove('awake'), 4000));
+    }
+
+    // The crystal ball picks a book from your "tbr" and "to-read" shelves
+    const oracle = document.getElementById('next-read');
+    let foretold = 0;
+    function askTheBall() {
+        const waiting = [...new Set(data.shelves.filter((s) => /^(tbr|to-read)$/i.test(s.name))
+            .flatMap((s) => s.items.filter((i) => i.book).map((i) => i.book)))];
+        if (!waiting.length) return say('Put some books on a “tbr” or “to-read” shelf, then ask again.');
+        const choices = waiting.length > 1 ? waiting.filter((id) => id !== foretold) : waiting;
+        foretold = choices[Math.floor(Math.random() * choices.length)];
+        const book = data.books[foretold];
+        document.getElementById('next-title').textContent = book.title;
+        document.getElementById('next-author').textContent = book.author;
+        const cover = document.getElementById('next-cover');
+        cover.hidden = !book.cover;
+        if (book.cover) cover.src = book.cover;
+        if (!oracle.open) oracle.showModal();
+    }
+    document.getElementById('next-again').onclick = askTheBall;
+    document.getElementById('next-close').onclick = () => oracle.close();
 
     function lift(node) {
         const found = current();
@@ -752,7 +805,7 @@
         if (drag.ghost) return endDrag(true);
         const { node } = drag;
         endDrag(false);
-        pick(node);
+        tap(node);
     });
     window.addEventListener('pointercancel', () => endDrag(false));
     // Stops the page scrolling under a book that is being dragged by finger
@@ -763,7 +816,7 @@
         if (!node) return;
         if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            pick(node);
+            tap(node);
         } else if (picked && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
             event.preventDefault();
             step(event.key === 'ArrowLeft' ? -1 : 1);
