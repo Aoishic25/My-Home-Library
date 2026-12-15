@@ -314,3 +314,6 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 .is-lantern::after, .is-orb::after { content: ''; position: absolute; left: 50%; top: 52%; width: 300%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(circle, rgba(255, 190, 90, 0.45), transparent 65%); animation: glow 2.4s ease-in-out infinite alternate; }
 .is-orb::after { top: 42%; background: radial-gradient(circle, rgba(170, 130, 255, 0.45), transparent 65%); animation-duration: 3.6s; }
 @media (prefers-reduced-motion: reduce) { .steam, .grain, .swirl, .blink, .is-lantern::after, .is-orb::after { animation: none; } }
+
+/* decorations stand in the light, not flat on the wall */
+.decor svg { filter: drop-shadow(4px 1px 3px rgba(0, 0, 0, 0.45)); }

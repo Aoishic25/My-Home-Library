@@ -69,6 +69,7 @@ My-Home-Library/
 ├── views/                  # Handlebars templates, one per page
 ├── scripts/                # Browser scripts
 │   ├── bookcase.js         # Draws the bookcase; drag, sort, decorate
+│   ├── decor.js            # The shelf decorations
 │   ├── pickup.js           # The 3D book you lift off a shelf
 │   ├── share.js            # Saves a shelf as a picture
 │   ├── stats.js            # The My Reading page
