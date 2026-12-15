@@ -248,9 +248,6 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 .decor .tail { transform-box: view-box; }
 .decor .tail { transform-origin: 92px 44px; animation: flick 6s ease-in-out infinite; }
 @keyframes flick { 0%, 70%, 100% { rotate: 0deg; } 78% { rotate: -12deg; } 86% { rotate: 5deg; } }
-.is-lamp, .is-candle { isolation: auto; }
-.is-lamp::after, .is-candle::after { content: ''; position: absolute; left: 50%; top: 34%; width: 320%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(circle, rgba(255, 196, 96, 0.5), rgba(255, 160, 60, 0.18) 35%, transparent 70%); animation: glow 3s ease-in-out infinite alternate; }
-.is-candle::after { top: 14%; width: 420%; animation-duration: 0.9s; }
 .is-cat { align-self: flex-start; }
 
 .lights { height: 40px; background: none; animation: none; }
@@ -310,13 +307,7 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 @keyframes swirl { to { rotate: 360deg; } }
 .blink { transform-box: fill-box; transform-origin: center; animation: blink 5s infinite; }
 @keyframes blink { 0%, 92%, 100% { scale: 1 1; } 95% { scale: 1 0.1; } }
-.is-lantern, .is-orb { isolation: auto; }
-.is-lantern::after, .is-orb::after { content: ''; position: absolute; left: 50%; top: 52%; width: 300%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(circle, rgba(255, 190, 90, 0.45), transparent 65%); animation: glow 2.4s ease-in-out infinite alternate; }
-.is-orb::after { top: 42%; background: radial-gradient(circle, rgba(170, 130, 255, 0.45), transparent 65%); animation-duration: 3.6s; }
 @media (prefers-reduced-motion: reduce) { .steam, .grain, .swirl, .blink, .is-lantern::after, .is-orb::after { animation: none; } }
-
-/* decorations stand in the light, not flat on the wall */
-.decor svg { filter: drop-shadow(4px 1px 3px rgba(0, 0, 0, 0.45)); }
 
 /* ---- Page header, as on the other pages ---- */
 .top { gap: 1rem; padding: 1.2rem 2.5rem; background: rgba(12, 12, 28, 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
@@ -336,3 +327,13 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
     .shelf.open .shelf-tools { display: flex; }
     .more[aria-expanded="true"] { background: rgba(255, 255, 255, 0.22); }
 }
+
+/* ---- Light from lamps and flames falls on the wall behind, never over what stands in front ---- */
+.books { isolation: isolate; }
+.slot:has(> .decor) { perspective: none; }
+.is-lamp, .is-candle, .is-lantern, .is-orb { --lit: 30%; --spread: 170%; --glow: rgba(255, 200, 120, 0.3); }
+.is-candle { --lit: 16%; --spread: 260%; }
+.is-lantern { --lit: 58%; --spread: 210%; }
+.is-orb { --lit: 40%; --spread: 150%; --glow: rgba(180, 145, 255, 0.24); }
+.is-lamp::after, .is-candle::after, .is-lantern::after, .is-orb::after { content: ''; position: absolute; left: 50%; top: var(--lit); width: var(--spread); aspect-ratio: 1; translate: -50% -50%; z-index: -1; pointer-events: none; background: radial-gradient(closest-side, var(--glow), transparent); animation: glow 3s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .is-lamp::after, .is-candle::after, .is-lantern::after, .is-orb::after { animation: none; } }
