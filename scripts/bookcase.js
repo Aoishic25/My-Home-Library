@@ -355,7 +355,7 @@
         const before = places();
         cases.replaceChildren(...data.shelves.filter((s) => !s.hidden).map(shelfNode));
         if (!data.shelves.length) {
-            cases.append(el('p', { textContent: 'No shelves yet. Use “Sync & manage” to bring in your books.' }));
+            cases.append(el('p', { textContent: 'No shelves yet. Open “Book Tracker” to bring in your books.' }));
         }
         document.getElementById('hidden-shelves').replaceChildren(...data.shelves.filter((s) => s.hidden).map((shelf) => {
             const show = el('button', { type: 'button', textContent: `Show ${shelf.name}` });
@@ -643,6 +643,13 @@
         node.classList.add('dragging');
         pick(null);
         follow(x, y);
+        // keeps scrolling while the book is held near the top or bottom of the window
+        drag.scroller = setInterval(() => {
+            const by = drag.py < 70 ? -14 : drag.py > window.innerHeight - 70 ? 14 : 0;
+            if (!by) return;
+            window.scrollBy(0, by);
+            follow(drag.px, drag.py);
+        }, 30);
     }
 
     function clearMarks() {
@@ -674,6 +681,8 @@
     function follow(x, y) {
         const swing = drag.lastX === undefined ? 0 : Math.max(-16, Math.min(16, (x - drag.lastX) * 1.1));
         drag.lastX = x;
+        drag.px = x;
+        drag.py = y;
         drag.ghost.style.rotate = `${swing}deg`;
         drag.ghost.style.left = `${x - drag.dx}px`;
         drag.ghost.style.top = `${y - drag.dy}px`;
@@ -682,13 +691,12 @@
         if (!drag.to) return;
         if (drag.to.mark) drag.to.mark.classList.add(drag.to.side);
         else drag.to.section.querySelector('.case').classList.add('drop-shelf');
-        if (y < 70) window.scrollBy(0, -14);
-        else if (y > window.innerHeight - 70) window.scrollBy(0, 14);
     }
 
     function endDrag(drop) {
         if (!drag) return;
         clearTimeout(drag.timer);
+        clearInterval(drag.scroller);
         const { ghost, node, to, shelf, index } = drag;
         drag = null;
         if (!ghost) return;
