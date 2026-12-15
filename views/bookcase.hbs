@@ -14,6 +14,7 @@
         <h1>Bookcase</h1>
         <a class="button" href="/tracker">Book Tracker</a>
         <a class="button" href="/tracker/stats">My Reading</a>
+        <select id="jump" class="jump" aria-label="Jump to a shelf"></select>
         <div class="finder">
             <input type="search" id="find" placeholder="Find a book" aria-label="Find a book by title or author"
                 autocomplete="off" enterkeyhint="search">
@@ -66,6 +67,7 @@
             </form>
         </div>
     </header>
+    <select id="jump-float" class="jump" aria-label="Jump to a shelf" hidden></select>
 
     <p id="status" role="status" aria-live="polite" hidden></p>
     <main id="cases"></main>

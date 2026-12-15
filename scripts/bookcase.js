@@ -421,6 +421,7 @@
         const before = places();
         cases.replaceChildren(...data.shelves.filter((s) => !s.hidden).map(shelfNode));
         window.ReadingTimer.paint();
+        listShelves();
         if (!data.shelves.length) {
             cases.append(el('p', { textContent: 'No shelves yet. Open “Book Tracker” to bring in your books.' }));
         }
@@ -882,6 +883,33 @@
             pick(null);
         }
     });
+
+    // ---- jump to a shelf: from the header, or from the corner once that has scrolled away ----
+
+    const jumps = [...document.querySelectorAll('.jump')];
+    const floating = document.getElementById('jump-float');
+
+    function listShelves() {
+        const shelves = data.shelves.filter((s) => !s.hidden);
+        for (const list of jumps) {
+            list.replaceChildren(option('', 'Jump to…'),
+                ...(list === floating ? [option('top', '↑ Top of the page')] : []),
+                ...shelves.map((s) => option(s.id, `${s.name} (${s.items.filter((i) => i.book).length})`)));
+        }
+    }
+
+    for (const list of jumps) {
+        list.onchange = () => {
+            const target = list.value;
+            list.value = '';
+            list.blur();
+            if (target === 'top') return window.scrollTo({ top: 0, behavior: 'smooth' });
+            const section = cases.querySelector(`section[data-shelf="${target}"]`);
+            if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+    }
+    new IntersectionObserver(([header]) => { floating.hidden = header.isIntersecting; })
+        .observe(document.querySelector('header'));
 
     // ---- find a book: type part of a title or author, press Enter for the next one ----
 
