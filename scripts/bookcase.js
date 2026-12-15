@@ -634,7 +634,8 @@
         const cats = manual ? all : all.filter(onScreen);
         if (!cats.length) return;
         if (drag || document.querySelector('dialog[open]') || document.activeElement === document.getElementById('find')) return why('Close whatever is open first, then try again.');
-        if (cases.querySelector('.is-cat.awake, .is-cat.strolling')) return why('She is already up to something. Try again in a moment.');
+        if (cases.querySelector('.is-cat.strolling')) return why('She is already on her way somewhere.');
+        if (!manual && cases.querySelector('.is-cat.awake')) return;
         const node = cats[Math.floor(Math.random() * cats.length)];
         const shelf = shelfById(Number(node.dataset.shelf));
         const from = Number(node.dataset.index);
@@ -649,7 +650,6 @@
         if (!spots.length) return why('She has nowhere to go: her shelf needs at least one other item.');
         if (manual && !onScreen(node)) node.scrollIntoView({ block: 'center' });
         const at = spots[Math.floor(Math.random() * spots.length)];
-        const was = node.getBoundingClientRect().left;
         const [cat] = shelf.items.splice(from, 1);
         shelf.items.splice(at, 0, cat);
         strollMs = 3000;
@@ -658,7 +658,10 @@
         const now = cases.querySelector(`.item[data-shelf="${shelf.id}"][data-index="${at}"]`);
         if (!now) return;
         now.classList.add('strolling');
-        now.classList.toggle('goes-right', now.getBoundingClientRect().left > was);
+        // the slide starts at (where she was - where she is now): a negative sideways offset means she is going right
+        const slide = now.getAnimations().map((a) => (a.effect ? a.effect.getKeyframes()[0].translate : null)).find((t) => typeof t === 'string');
+        const sideways = slide ? parseFloat(slide) : (at > from ? -1 : 1);
+        now.classList.toggle('goes-right', sideways < 0);
         setTimeout(() => {
             now.classList.remove('strolling', 'goes-right');
             wake(now); // a stretch and a yawn, and back to sleep
