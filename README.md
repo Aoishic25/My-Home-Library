@@ -310,6 +310,12 @@ node app.js
 
 ---
 
+## On your phone
+
+With the site running, connect the phone to the same Wi-Fi as the computer (or connect the computer to the phone's hotspot), and open `http://<computer address>:3000`. `ipconfig` shows the computer's **IPv4 Address**. The site has no login, so only do this on a network you trust.
+
+---
+
 ## Backups
 
 Your data lives in a Docker volume, and `docker compose down -v` deletes it.
