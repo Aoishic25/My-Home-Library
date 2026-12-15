@@ -167,6 +167,10 @@ window.ShelfPicture = (() => {
                     const shown = getComputedStyle(part);
                     if (shown.display === 'none') twins[i].setAttribute('display', 'none');
                     if (shown.visibility === 'hidden') twins[i].setAttribute('visibility', 'hidden');
+                    if (part.hasAttribute('style')) {
+                        twins[i].style.fill = shown.fill;
+                        twins[i].style.stopColor = shown.stopColor;
+                    }
                     if (node.classList.contains('off') && part.matches('.shade, .glass')) {
                         twins[i].style.fill = shown.fill;
                         twins[i].style.opacity = shown.opacity;

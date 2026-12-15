@@ -64,7 +64,7 @@ window.Decor = (() => {
     // It has three poses: curled up asleep, stretching, and sitting up.
     // Only the first shows until a tap; style11.css plays the others.
     const FUR = '#857866', FUR_DARK = '#2b2522', FUR_EDGE = '#2a221d', RUST = '#a9815a', WHITE = '#f7f3ec', WHITE_EDGE = '#8d8479';
-    const catHead = (eyes, mouth = '') => `<g transform="translate(30 56) scale(.86) translate(-30 -56)"><path d="M13 33L14 13Q23 17 28 24ZM32 24Q37 16 46 13L47 33Z" fill="#6d5a47"/><path d="M16 28L17 18Q22 21 24 25ZM36 25Q39 20 43 18L44 28Z" fill="#e0aaa0"/>`
+    const catHead = (eyes, mouth = '') => `<path d="M13 33L14 13Q23 17 28 24ZM32 24Q37 16 46 13L47 33Z" fill="#6d5a47"/><path d="M16 28L17 18Q22 21 24 25ZM36 25Q39 20 43 18L44 28Z" fill="#e0aaa0"/>`
         + `<path d="M10 40C10 28 19 22 30 22C41 22 50 28 50 40C50 50 42 56 30 56C18 56 10 50 10 40Z" fill="#8f7f6b"/><path d="M14 33C14 26 21 23 30 23C39 23 46 26 46 33C40 29 20 29 14 33Z" fill="#6a5b4c" opacity=".7"/>`
         // tabby marks: the M on the forehead, and dark lines running back from the eyes and across the cheeks
         + `<path d="M25 24L26 30M30 23V30.500M35 24L34 30M21 26L23 31M39 26L37 31" stroke="${FUR_DARK}" stroke-width="1.7" stroke-linecap="round" fill="none"/>`
@@ -73,7 +73,7 @@ window.Decor = (() => {
         + `<path d="M28.600 31Q30 28 31.400 31L33 43H27Z" fill="${WHITE}"/><path d="M27 34Q26.500 39 27.200 43M33 34Q33.500 39 32.800 43" stroke="${FUR_DARK}" stroke-width=".9" stroke-linecap="round" fill="none"/>`
         + `<ellipse cx="25" cy="47.500" rx="7.500" ry="6" fill="${WHITE}"/><ellipse cx="35" cy="47.500" rx="7.500" ry="6" fill="${WHITE}"/><ellipse cx="30" cy="52" rx="7" ry="3.800" fill="${WHITE}"/>`
         + eyes + '<path d="M27.500 43H32.500L30 46.200Z" fill="#e0959a"/><path d="M30 46V48.500M30 48.500Q28 50.500 26 49M30 48.500Q32 50.500 34 49" stroke="#7a5a4a" stroke-width=".8" stroke-linecap="round" fill="none"/>'
-        + '<path d="M23 47L4 44M23 49.500L5 52M37 47L56 44M37 49.500L55 52" stroke="#fff" stroke-opacity=".8" stroke-width=".5" fill="none"/>' + mouth + '</g>';
+        + '<path d="M23 47L4 44M23 49.500L5 52M37 47L56 44M37 49.500L55 52" stroke="#fff" stroke-opacity=".8" stroke-width=".5" fill="none"/>' + mouth;
     const eyeLine = (d) => `<path d="${d}" stroke="${FUR_EDGE}" stroke-width="1.5" stroke-linecap="round" fill="none"/>`;
     const asleep = eyeLine('M18 39.500Q22 43.5 26 39.500M34 39.500Q38 43.5 42 39.5');
     const squeezed = eyeLine('M18 41Q22 36.5 26 41M34 41Q38 36.5 42 41');
@@ -121,6 +121,49 @@ window.Decor = (() => {
         + white('M49 40V52', 8) + white('M59 40V52', 8) + paw(49, 54) + paw(59, 54) + paw(34, 54) + paw(74, 54)
         + `<g transform="translate(24 -23)"><g class="sit-head">${catHead(`<g class="sit-eyes">${open}</g>`)}</g></g></g>`;
 
+    // ---- the window: the sky, hills and weather follow the time of day (style11.css sets the colours) ----
+    const SKY = (n) => [...Array(n).keys()];
+    const flakes = SKY(14).map((i) => `<circle class="flake" cx="${15 + (i * 37) % 50}" cy="8" r="${i % 3 ? 1 : 1.5}" fill="#ffffff"/>`).join('');
+    const drops = SKY(16).map((i) => `<path class="drop" d="M${16 + (i * 29) % 50} 8l-2 6" stroke="#c4d8f2" stroke-width=".9" stroke-linecap="round" fill="none"/>`).join('');
+    const stars = [[20, 17], [33, 24], [58, 16], [47, 38], [24, 40], [60, 32], [38, 14]]
+        .map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 2 ? 0.8 : 1.2}" fill="#ffffff"/>`).join('');
+    const sky = (css) => `style="fill:var(${css})"`;
+    const windowArt = () => '<defs><linearGradient id="win-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-a)"/><stop offset="1" style="stop-color:var(--sky-b)"/></linearGradient><clipPath id="win-glass"><rect x="13" y="11" width="54" height="76"/></clipPath></defs>'
+        + '<rect x="6" y="4" width="68" height="90" rx="4" fill="#efe6d0"/><rect x="13" y="11" width="54" height="76" fill="url(#win-sky)"/>'
+        + '<g clip-path="url(#win-glass)">'
+        + `<g class="stars">${stars}</g><circle class="sun" cx="52" cy="30" r="7" fill="#fff0a0"/>`
+        + '<path class="moon" d="M50 22a8 8 0 1 0 6.500 12.500a6.500 6.500 0 0 1-6.500-12.500z" fill="#fffbe6"/>'
+        + '<g class="clouds" fill="#ffffff"><ellipse cx="28" cy="27" rx="9" ry="3.500"/><ellipse cx="34" cy="24.500" rx="6" ry="3.500"/><ellipse cx="55" cy="46" rx="8" ry="3"/><ellipse cx="60" cy="44" rx="5" ry="3"/></g>'
+        + `<path d="M13 70Q30 58 46 68T67 62V87H13Z" ${sky('--hill')}/><path d="M13 78Q26 70 40 77T67 74V87H13Z" ${sky('--hill2')}/>`
+        + `<g ${sky('--hill2')}><path d="M20 76l3-9 3 9ZM26 77l2.500-7 2.500 7ZM54 74l3-10 3 10Z"/></g>`
+        + '<path class="snowcover" d="M13 70Q30 58 46 68T67 62V66Q52 71 42 66Q28 61 13 74ZM13 80Q26 72 40 79T67 76V80Q52 77 40 82Q26 76 13 84Z" fill="#ffffff"/>'
+        + `<g class="snow">${flakes}</g><g class="rain">${drops}</g></g>`
+        + '<rect x="39" y="11" width="2.400" height="76" fill="#efe6d0"/><rect x="13" y="47" width="54" height="2.400" fill="#efe6d0"/><rect x="12" y="10" width="56" height="78" fill="none" stroke="#c9bb98" stroke-width="1.600"/>'
+        + '<path d="M10 9H25C22 30 25 60 18 88H10Z" fill="#a3333f"/><path d="M70 9H55C58 30 55 60 62 88H70Z" fill="#a3333f"/>'
+        + '<path d="M16 12C15 35 17 60 14 86M20 12C19 35 21 60 17 86M64 12C65 35 63 60 66 86M60 12C61 35 59 60 63 86" stroke="#6e1f29" stroke-width=".8" fill="none"/>'
+        + '<circle cx="19" cy="58" r="2.200" fill="#c79f45"/><circle cx="61" cy="58" r="2.200" fill="#c79f45"/>'
+        + '<rect x="3" y="5" width="74" height="3.500" rx="1.700" fill="#b8975a"/><circle cx="3.500" cy="6.700" r="2.600" fill="#c79f45"/><circle cx="76.500" cy="6.700" r="2.600" fill="#c79f45"/>'
+        + '<rect x="2" y="88" width="76" height="6" rx="2" fill="#e4d8bd"/><rect x="10" y="94" width="6" height="8" fill="#cdbf9f"/><rect x="64" y="94" width="6" height="8" fill="#cdbf9f"/>';
+
+    // ---- a Christmas tree whose lights twinkle, and a rack of stockings ----
+    const bulb = (x, y, colour) => `<circle class="tree-bulb" cx="${x}" cy="${y}" r="1.500" style="fill:${colour}"/>`;
+    const treeArt = () => '<rect x="27" y="82" width="8" height="8" fill="#5b3a22"/><path d="M18 88H44L42 98H20Z" fill="#9b2f2f"/><rect x="16" y="86" width="30" height="4" rx="1" fill="#b83a3a"/>'
+        + '<path d="M31 12L45 40H17Z" fill="#2f7d4a"/><path d="M31 26L51 60H11Z" fill="#368a52"/><path d="M31 44L57 84H5Z" fill="#2a6e3f"/>'
+        + '<path d="M19 37Q31 43 43 37M15 56Q31 64 47 56M11 76Q31 86 51 76" stroke="#e8c25a" stroke-width="1.600" fill="none"/>'
+        + '<circle cx="24" cy="50" r="2.600" fill="#d6333a"/><circle cx="38" cy="51" r="2.600" fill="#e8b83a"/><circle cx="30" cy="68" r="2.800" fill="#3a6fd6"/><circle cx="17" cy="80" r="2.600" fill="#d6333a"/><circle cx="46" cy="78" r="2.600" fill="#e8b83a"/><circle cx="31" cy="34" r="2" fill="#d6333a"/>'
+        + [[26, 30, '#ff7b7b'], [36, 34, '#ffe27a'], [20, 52, '#7be0ff'], [43, 55, '#ff7b7b'], [31, 58, '#ffe27a'], [13, 70, '#7bff9b'], [26, 74, '#7be0ff'], [38, 72, '#ff7b7b'], [50, 83, '#ffe27a'], [31, 82, '#7bff9b'], [11, 84, '#7be0ff']].map(([x, y, c]) => bulb(x, y, c)).join('')
+        + '<path class="tree-star" d="M31 2L33.200 8L39.500 8.200L34.500 12L36.300 18L31 14.500L25.700 18L27.500 12L22.500 8.200L28.800 8Z" fill="#fff0a0"/>';
+
+    const stocking = (cx, top, colour, band) => `<g class="stock"><path d="M${cx} ${top - 2}V${top}" stroke="#c79f45" stroke-width="1.200"/>`
+        + `<path d="M${cx - 5} ${top}H${cx + 5}V${top + 20}C${cx + 5} ${top + 23} ${cx + 7} ${top + 25} ${cx + 10} ${top + 26}C${cx + 15} ${top + 28} ${cx + 14} ${top + 35} ${cx + 8} ${top + 35}C${cx} ${top + 35} ${cx - 5} ${top + 30} ${cx - 5} ${top + 20}Z" fill="${colour}"/>`
+        + `<path d="M${cx - 5} ${top + 12}H${cx + 5}M${cx - 5} ${top + 16}H${cx + 5}" stroke="${band}" stroke-width="1.800"/>`
+        + `<ellipse cx="${cx + 10}" cy="${top + 31}" rx="3.500" ry="3" fill="${band}"/><rect x="${cx - 6.500}" y="${top - 1}" width="13" height="6" rx="3" fill="#ffffff"/></g>`;
+    const stockingsArt = () => '<rect x="3" y="95" width="16" height="4" rx="1.500" fill="#6b4528"/><rect x="41" y="95" width="16" height="4" rx="1.500" fill="#6b4528"/>'
+        + '<rect x="8" y="12" width="4" height="84" fill="#8a5a34"/><rect x="48" y="12" width="4" height="84" fill="#8a5a34"/>'
+        + '<rect x="5" y="9" width="50" height="5" rx="2.500" fill="#b83232"/><path d="M10 11.500H50" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 4"/>'
+        + '<circle cx="10" cy="9" r="3" fill="#c79f45"/><circle cx="50" cy="9" r="3" fill="#c79f45"/>'
+        + stocking(17, 17, '#c4323a', '#ffffff') + stocking(32, 17, '#2f7d4a', '#e8c25a') + stocking(46, 17, '#ffffff', '#c4323a');
+
     const ART = {
         plant: { name: 'Plant', w: 62, h: 108, svg: plant() },
         lamp: { name: 'Lamp', w: 66, h: 132, svg: '<rect x="17" y="123" width="32" height="8" rx="3" fill="#a8854a"/><path d="M27 124C12 117 10 97 22 85C27 80 29 74 29 68H37C37 74 39 80 44 85C56 97 54 117 39 124Z" fill="#3f7f8c"/><path d="M21 92Q15 105 24 117" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M15 103Q33 110 51 103" stroke="#d9b96a" stroke-width="1.5" fill="none"/><rect x="30" y="56" width="6" height="13" fill="#b8975a"/><ellipse class="bulb" cx="33" cy="61" rx="26" ry="3.5" fill="#fff6cf"/><path class="shade" d="M17 16H49L61 60Q33 66 5 60Z" fill="#f4d79a"/><path d="M41 16H49L61 60Q54 62 48 62Z" fill="#8a5a20" opacity=".22"/><path d="M19 17L10 60M26 17L21 62M33 17V63M40 17L45 62M47 17L56 60" stroke="#b88a42" stroke-opacity=".4" fill="none"/><path d="M17 16H49" stroke="#b8894a" stroke-width="3" stroke-linecap="round"/><path d="M5 60Q33 66 61 60" stroke="#b8894a" stroke-width="3" fill="none"/><path d="M33 15V10" stroke="#b8975a" stroke-width="2"/><circle cx="33" cy="9" r="3" fill="#b8975a"/>' },
@@ -136,11 +179,15 @@ window.Decor = (() => {
         frame: { name: 'Framed picture', w: 74, h: 92, svg: '<rect x="2" y="2" width="70" height="87" rx="3" fill="#c79f45"/><rect x="6" y="6" width="62" height="79" fill="#8d6a2c"/><rect x="9" y="9" width="56" height="73" fill="#f1e7d3"/><rect x="15" y="15" width="44" height="61" fill="#a8d3ea"/><circle cx="46" cy="28" r="6" fill="#ffe08a"/><path d="M20 28Q23 24 27 27Q31 25 33 29H20Z" fill="#fff"/><path d="M15 52L28 34L36 45L45 36L59 53V60H15Z" fill="#7f9bb3"/><path d="M28 34L32.5 40L29 39L27 41L24 39.6Z" fill="#fff"/><path d="M15 55Q27 46 40 55T59 53V64H15Z" fill="#5f8f6a"/><path d="M15 62H59V69H15Z" fill="#6fa6c0"/><path d="M20 65H32M40 66.5H52" stroke="#fff" stroke-opacity=".6"/><path d="M15 70Q30 63 44 70T59 68V76H15Z" fill="#3f6e4c"/><path d="M22 70L25 62L28 70ZM50 70L53 60L56 70Z" fill="#2c5238"/><path d="M15 15H36L15 50Z" fill="#fff" opacity=".12"/><rect x="4" y="4" width="66" height="83" fill="none" stroke="#fff0b8" stroke-opacity=".6"/><g fill="#e8cd7c"><circle cx="6" cy="6" r="2.6"/><circle cx="68" cy="6" r="2.6"/><circle cx="6" cy="85" r="2.6"/><circle cx="68" cy="85" r="2.6"/></g>' },
         lantern: { name: 'Lantern', w: 46, h: 98, svg: '<circle cx="23" cy="8" r="6" stroke="#4a5058" stroke-width="2.4" fill="none"/><rect class="glass" x="11" y="30" width="24" height="54" fill="#ffd27a" opacity=".45"/><rect x="18.5" y="63" width="9" height="20" rx="1" fill="#f3e6c8"/><path d="M23 63V59" stroke="#3a2a1a" stroke-width="1.2"/><g class="flame"><path d="M23 43C28.5 50 28 61 23 61C18 61 17.5 51 23 43Z" fill="#ffb03a"/><path d="M23 50C25.8 54 25.5 59.5 23 59.5C20.5 59.5 20.2 54.5 23 50Z" fill="#ffd27a"/></g><path d="M15 34V76" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/><rect x="8" y="30" width="4" height="54" fill="#353a41"/><rect x="34" y="30" width="4" height="54" fill="#353a41"/><path d="M12 40Q23 30 34 40" stroke="#353a41" stroke-width="1.4" fill="none"/><path d="M17 17Q23 9 29 17Z" fill="#4a5058"/><path d="M6 28Q11 18 23 15Q35 18 40 28Z" fill="#454b53"/><rect x="5" y="27" width="36" height="4.5" rx="1" fill="#353a41"/><rect x="7" y="83" width="32" height="5" fill="#454b53"/><rect x="4" y="87.5" width="38" height="7.5" rx="2" fill="#353a41"/><path d="M7 29H39M7 89H39" stroke="#fff" stroke-opacity=".25"/>' },
         pumpkin: { name: 'Pumpkin', w: 76, h: 62, svg: '<g stroke="#a9520f" stroke-width=".8"><ellipse cx="17" cy="40" rx="14" ry="20" fill="#cf6a1b"/><ellipse cx="59" cy="40" rx="14" ry="20" fill="#cf6a1b"/><ellipse cx="26" cy="39" rx="15" ry="22.5" fill="#e07c23"/><ellipse cx="50" cy="39" rx="15" ry="22.5" fill="#e07c23"/><ellipse cx="38" cy="39" rx="14" ry="23" fill="#ee8d2f"/></g><ellipse cx="33" cy="28" rx="3.5" ry="8" fill="#fff" opacity=".22" transform="rotate(18 33 28)"/><path d="M34 18C34 10 37 5 44 3L46.5 8C42.5 9 41 12 42 18Z" fill="#74803a"/><path d="M42 17C48 8 58 10 63 17C56 22 48 22 42 17Z" fill="#5d8a3a"/><path d="M43 17Q52 14 60 17" stroke="#cfe8b8" stroke-opacity=".5" stroke-width=".7" fill="none"/><path d="M34 17C26 12 24 19 29 19C32 19 31 15 28 16" stroke="#6d8a36" stroke-width="1" fill="none"/>' },
-        clock: { name: 'Mantel clock', w: 70, h: 80, svg: '<rect x="33.5" y="4" width="3" height="5" fill="#a9813f"/><circle cx="35" cy="3.5" r="3" fill="#c79f45"/><path d="M7 71V36a28 28 0 0 1 56 0v35z" fill="#6b442c"/><path d="M11 70V37a24 24 0 0 1 48 0v33" stroke="#8f6340" stroke-width="1.5" fill="none"/><circle cx="35" cy="39" r="21" fill="#c79f45"/><circle cx="35" cy="39" r="18" fill="#f8f1df"/><path d="M35 23V26M35 52V55M19 39H22M48 39H51" stroke="#2b2b2b" stroke-width="1.8"/><path d="M43 25.1L42 26.9M48.9 31L47.1 32M48.9 47L47.1 46M43 52.9L42 51.1M27 52.9L28 51.1M21.1 47L22.9 46M21.1 31L22.9 32M27 25.1L28 26.9" stroke="#555" stroke-width=".9"/><path class="hand hour" d="M35 39V29" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><path class="hand minute" d="M35 39V25" stroke="#222" stroke-width="1.6" stroke-linecap="round"/><circle cx="35" cy="39" r="2" fill="#c79f45"/><path d="M22 34Q26 25 36 23" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M20 65H50" stroke="#c79f45" stroke-width="1.5"/><rect x="2" y="69" width="66" height="7" rx="2" fill="#4a2e1d"/><path d="M5 71H65" stroke="#fff" stroke-opacity=".2"/><ellipse cx="11" cy="77.5" rx="5" ry="2.5" fill="#a9813f"/><ellipse cx="59" cy="77.5" rx="5" ry="2.5" fill="#a9813f"/>' }
+        clock: { name: 'Mantel clock', w: 70, h: 80, svg: '<rect x="33.5" y="4" width="3" height="5" fill="#a9813f"/><circle cx="35" cy="3.5" r="3" fill="#c79f45"/><path d="M7 71V36a28 28 0 0 1 56 0v35z" fill="#6b442c"/><path d="M11 70V37a24 24 0 0 1 48 0v33" stroke="#8f6340" stroke-width="1.5" fill="none"/><circle cx="35" cy="39" r="21" fill="#c79f45"/><circle cx="35" cy="39" r="18" fill="#f8f1df"/><path d="M35 23V26M35 52V55M19 39H22M48 39H51" stroke="#2b2b2b" stroke-width="1.8"/><path d="M43 25.1L42 26.9M48.9 31L47.1 32M48.9 47L47.1 46M43 52.9L42 51.1M27 52.9L28 51.1M21.1 47L22.9 46M21.1 31L22.9 32M27 25.1L28 26.9" stroke="#555" stroke-width=".9"/><path class="hand hour" d="M35 39V29" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><path class="hand minute" d="M35 39V25" stroke="#222" stroke-width="1.6" stroke-linecap="round"/><circle cx="35" cy="39" r="2" fill="#c79f45"/><path d="M22 34Q26 25 36 23" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M20 65H50" stroke="#c79f45" stroke-width="1.5"/><rect x="2" y="69" width="66" height="7" rx="2" fill="#4a2e1d"/><path d="M5 71H65" stroke="#fff" stroke-opacity=".2"/><ellipse cx="11" cy="77.5" rx="5" ry="2.5" fill="#a9813f"/><ellipse cx="59" cy="77.5" rx="5" ry="2.5" fill="#a9813f"/>' },
+        window: { name: 'Window', w: 80, h: 102, svg: windowArt() },
+        tree: { name: 'Christmas tree', w: 62, h: 98, svg: treeArt() },
+        stockings: { name: 'Stockings', w: 60, h: 100, svg: stockingsArt() }
     };
 
     // size on the shelf, next to books 160 to 215 tall
     const SIZES = {
+        window: [150, 195], tree: [120, 194], stockings: [112, 187],
         plant: [112, 195], lamp: [107, 214], cat: [190, 102], ivy: [120, 206], bookend: [70, 158],
         candle: [58, 140], globe: [128, 192], teacup: [95, 105], hourglass: [80, 157], orb: [116, 140],
         owl: [106, 159], frame: [140, 174], lantern: [86, 183], pumpkin: [150, 122], clock: [135, 154]
@@ -153,6 +200,7 @@ window.Decor = (() => {
 
     // Where each drawing meets the shelf, and the middle and half-width of what touches it
     const FOOT = {
+        window: [102, 40, 34], tree: [98, 31, 26], stockings: [100, 30, 28],
         plant: [106, 31, 16], lamp: [131, 33, 17], cat: [57, 56, 44], ivy: [120, 35, 14], bookend: [88, 21, 18],
         candle: [82, 17, 15], globe: [102, 34, 20], teacup: [66, 28, 26], hourglass: [92, 24, 20], orb: [78, 33, 22],
         owl: [80.5, 28, 22], frame: [89, 37, 33], lantern: [95, 23, 17], pumpkin: [62, 38, 30], clock: [80, 35, 33]

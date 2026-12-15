@@ -175,7 +175,9 @@
     const isNight = () => data.theme.light === 'night'
         || (data.theme.light === 'auto' && (new Date().getHours() >= 18 || new Date().getHours() < 7));
     function daylight() {
+        const hour = new Date().getHours();
         document.body.classList.toggle('night', isNight());
+        document.body.classList.toggle('dusk', data.theme.light === 'auto' && (hour === 17 || hour === 7));
     }
     setInterval(() => data && daylight(), 60000);
 
@@ -184,7 +186,9 @@
         lamp: { at: 0.3, reach: 1.25, warm: '255, 190, 100' },
         candle: { at: 0.2, reach: 1.7, warm: '255, 170, 80' },
         lantern: { at: 0.55, reach: 1.3, warm: '255, 175, 85' },
-        orb: { at: 0.45, reach: 1.2, warm: '170, 140, 255' }
+        orb: { at: 0.45, reach: 1.2, warm: '170, 140, 255' },
+        tree: { at: 0.5, reach: 0.95, warm: '255, 190, 130' },
+        window: { at: 0.4, reach: 0.9, warm: '150, 180, 255' }
     };
 
     function shine(box) {
@@ -215,8 +219,10 @@
     const watcher = new ResizeObserver((entries) => entries.forEach((e) => e.target.isConnected && shine(e.target)));
 
     // what tapping a decoration does, besides selecting it
-    const LIGHTS = ['lamp', 'candle', 'lantern'];
+    const LIGHTS = ['lamp', 'candle', 'lantern', 'tree'];
+    const WEATHER = ['snow', 'rain'];
     const HINTS = {
+        window: 'tap to change the weather', tree: 'tap to switch the tree lights', frame: 'tap for a quote from your books',
         lamp: 'tap to switch the light', candle: 'tap to light or snuff it', lantern: 'tap to light or snuff it',
         cat: 'tap to wake it', orb: 'tap to pick your next read', hourglass: 'tap to time your reading'
     };
@@ -235,6 +241,7 @@
     function itemNode(shelf, item, index) {
         const node = item.decor ? decorNode(item.decor) : bookNode(data.books[item.book], item.o);
         if (item.decor && item.o === 'off') node.classList.add('off');
+        if (item.decor && WEATHER.includes(item.o)) node.classList.add(`weather-${item.o}`);
         node.dataset.shelf = shelf.id;
         node.dataset.index = index;
         node.dataset.key = item.decor || item.book;
@@ -583,6 +590,20 @@
             askTheBall();
         } else if (item.decor === 'hourglass') {
             window.ReadingTimer.open(data);
+        } else if (item.decor === 'window') {
+            // clear, then snow, then rain, then clear again
+            const next = { undefined: 'snow', snow: 'rain', rain: undefined }[item.o];
+            node.classList.remove('weather-snow', 'weather-rain');
+            if (next) {
+                item.o = next;
+                node.classList.add(`weather-${next}`);
+            } else {
+                delete item.o;
+            }
+            shine(node.closest('.case'));
+            saveShelf(shelf);
+        } else if (item.decor === 'frame') {
+            quoteFromFrame();
         }
     }
 
@@ -613,6 +634,24 @@
         if (book.cover) cover.src = book.cover;
         if (!oracle.open) oracle.showModal();
     }
+    // The picture frame shows a quote you saved with one of your books
+    const quoteBox = document.getElementById('quote-box');
+    async function quoteFromFrame() {
+        let quotes = [];
+        try {
+            quotes = (await api('/quotes', 'GET')).quotes;
+        } catch (err) {
+            return say(err.message, true);
+        }
+        const lines = quotes.flatMap((q) => q.quotes.split(/\n\s*\n/).filter((l) => l.trim()).map((text) => ({ text: text.trim(), title: q.title, author: q.author })));
+        if (!lines.length) return say('No quotes yet. Open a book’s details, add a quote, then tap the frame again.');
+        const pick = lines[Math.floor(Math.random() * lines.length)];
+        document.getElementById('quote-text').textContent = pick.text;
+        document.getElementById('quote-from').textContent = `${pick.title} — ${pick.author}`;
+        if (!quoteBox.open) quoteBox.showModal();
+    }
+    document.getElementById('quote-again').onclick = quoteFromFrame;
+    document.getElementById('quote-close').onclick = () => quoteBox.close();
     document.getElementById('next-again').onclick = askTheBall;
     document.getElementById('next-close').onclick = () => oracle.close();
 
