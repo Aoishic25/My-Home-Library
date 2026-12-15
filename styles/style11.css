@@ -435,3 +435,39 @@ main section.shelf { scroll-margin-top: 3.6rem; } /* clear of the search box whe
 #jump-float[hidden] { display: none; }
 /* on a phone it makes way for the selected item's buttons */
 @media (max-width: 600px) { body:has(#toolbar:not([hidden])) #jump-float { display: none; } }
+
+/* ---- The window shows the real time of day; the tree and its lights; the quote frame ---- */
+.is-window { --sky-a: #5fb0ea; --sky-b: #cfeaff; --hill: #6aa86a; --hill2: #4f8f58; }
+body.dusk .is-window { --sky-a: #4f4392; --sky-b: #ff9f6b; --hill: #44645a; --hill2: #31504b; }
+body.night .is-window { --sky-a: #070b24; --sky-b: #27306a; --hill: #17233a; --hill2: #101a2c; }
+.is-window .moon, .is-window .stars { display: none; }
+body.night .is-window .moon, body.night .is-window .stars { display: inline; }
+body.night .is-window .sun { display: none; }
+body.dusk .is-window .sun { translate: 0 30px; }
+body.night .is-window .clouds { opacity: 0.12; }
+.is-window .stars circle { animation: glow 2.6s ease-in-out infinite alternate; }
+.is-window .snow, .is-window .rain, .is-window .snowcover { display: none; }
+.is-window.weather-snow .snow, .is-window.weather-snow .snowcover, .is-window.weather-rain .rain { display: inline; }
+.is-window.weather-rain .sun, .is-window.weather-rain .moon { opacity: 0.35; }
+.flake { animation: snowfall 5s linear infinite; }
+.flake:nth-child(3n) { animation-duration: 7s; animation-delay: -3s; }
+.flake:nth-child(3n+1) { animation-duration: 4s; animation-delay: -1.500s; }
+.flake:nth-child(5n) { animation-delay: -4.500s; }
+.drop { animation: rainfall 0.8s linear infinite; }
+.drop:nth-child(2n) { animation-duration: 0.65s; animation-delay: -0.3s; }
+.drop:nth-child(3n) { animation-delay: -0.5s; }
+@keyframes snowfall { to { translate: 6px 86px; } }
+@keyframes rainfall { to { translate: -8px 86px; } }
+.tree-bulb { animation: twinkle 1.400s ease-in-out infinite alternate; }
+.tree-bulb:nth-of-type(2n) { animation-duration: 1.900s; animation-delay: -0.700s; }
+.tree-bulb:nth-of-type(3n) { animation-duration: 1.100s; animation-delay: -0.400s; }
+.tree-star { animation: glow 2s ease-in-out infinite alternate; }
+.decor.off .tree-bulb, .decor.off .tree-star { display: none; }
+.stock { transform-box: fill-box; transform-origin: 50% 0; animation: sway 3.600s ease-in-out infinite alternate; }
+.stock:nth-child(odd) { animation-duration: 4.400s; animation-delay: -1.500s; }
+#quote-box { position: fixed; inset: 0; height: fit-content; margin: auto; width: min(380px, 92vw); max-height: 92vh; padding: 1.5rem; border: 1px solid rgba(255, 214, 120, 0.5); border-radius: 16px; background: #2a2118; color: #f4f1ea; text-align: center; box-shadow: 0 0 40px rgba(255, 190, 90, 0.35); }
+#quote-box::backdrop { background: rgba(10, 8, 6, 0.7); }
+#quote-box blockquote { font-family: Georgia, serif; font-size: 1.1rem; line-height: 1.5; white-space: pre-line; }
+#quote-box p { margin-top: 0.8rem; font-size: 0.85rem; opacity: 0.75; }
+#quote-box div { display: flex; justify-content: center; gap: 0.6rem; margin-top: 1rem; }
+@media (prefers-reduced-motion: reduce) { .flake, .drop, .tree-bulb, .tree-star, .stock, .is-window .stars circle { animation: none; } }

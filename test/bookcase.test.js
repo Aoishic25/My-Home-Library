@@ -33,6 +33,11 @@ test('a switched-off light is remembered, and only lights can be switched off', 
     assert.deepEqual(arrange([{ book_id: null, decor: 'lantern', orientation: 'off' }], []), [{ decor: 'lantern', o: 'off' }]);
 });
 
+test('a window remembers its weather, and the tree its lights', () => {
+    assert.deepEqual(cleanItems([{ decor: 'window', o: 'snow' }, { decor: 'window', o: 'hail' }, { decor: 'tree', o: 'off' }, { decor: 'stockings', o: 'off' }]),
+        [{ decor: 'window', o: 'snow' }, { decor: 'window' }, { decor: 'tree', o: 'off' }, { decor: 'stockings' }]);
+});
+
 test('arrange keeps the saved order, drops books that left and appends new ones', () => {
     const saved = [
         { book_id: 3, decor: null, orientation: 'pile' },
