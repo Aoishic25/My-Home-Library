@@ -55,9 +55,32 @@
             : `${count} of ${target} books, ${target - count} to go.${pace}`;
     }
 
+    const length = (minutes) => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`);
+
+    function readingTime() {
+        const total = (list) => list.reduce((sum, s) => sum + s.minutes, 0);
+        const day = (ago) => new Date(Date.now() - ago * 86400000).toLocaleDateString('en-CA');
+        const all = data.sessions;
+        const parts = [`${length(total(all))} in ${data.year}`];
+        if (data.year === new Date().getFullYear()) {
+            parts.unshift(`${length(total(all.filter((s) => s.day === day(0))))} today`,
+                `${length(total(all.filter((s) => s.day > day(7))))} in the last 7 days`);
+        }
+        $('time-text').textContent = all.length ? parts.join(' · ') : `No sessions timed in ${data.year} yet.`;
+        $('sessions').replaceChildren(...all.slice(0, 10).map((s) => {
+            const remove = Object.assign(el('button', 'remove', '✕'), { type: 'button', title: 'Remove this session' });
+            remove.onclick = () => {
+                if (!confirm(`Remove this ${s.minutes}-minute session?`)) return;
+                api(`/sessions/${s.id}`, { method: 'DELETE' }).then(() => load(data.year)).catch(fail);
+            };
+            return el('li', 'session', el('span', '', `${s.day} — ${length(s.minutes)}${s.title ? `, ${s.title}` : ''}`), remove);
+        }));
+    }
+
     function draw() {
         $('year').replaceChildren(...data.years.map((y) => new Option(y, y, false, y === data.year)));
         goal();
+        readingTime();
 
         const tile = (value, label) => el('div', 'tile', el('strong', '', String(value)), el('span', '', label));
         $('tiles').replaceChildren(

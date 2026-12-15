@@ -50,3 +50,9 @@ blockquote { font-family: Georgia, serif; font-size: 1.15rem; line-height: 1.5; 
 @media (max-width: 600px) { .top { padding: 1rem 1.2rem; } }
 .top label { margin-left: auto; }
 .card h2 { color: #8fe8c8; letter-spacing: 0.05em; text-shadow: 0 0 16px rgba(70, 220, 170, 0.55); }
+
+/* ---- Reading time ---- */
+#sessions { margin-top: 0.8rem; }
+.session { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; padding-top: 0.4rem; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.session button { flex: none; padding: 0.1rem 0.5rem; }
+#time-hint a { color: inherit; }

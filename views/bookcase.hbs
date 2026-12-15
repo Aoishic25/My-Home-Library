@@ -126,9 +126,40 @@
         </div>
     </dialog>
 
+    <dialog id="timer-start" class="timer-box" aria-labelledby="timer-heading">
+        <h2 id="timer-heading">Reading timer</h2>
+        <label>Reading <select id="timer-for"></select></label>
+        <div>
+            <button type="button" data-minutes="15">15 min</button>
+            <button type="button" data-minutes="20">20 min</button>
+            <button type="button" data-minutes="30">30 min</button>
+            <button type="button" data-minutes="45">45 min</button>
+        </div>
+        <form id="timer-custom">
+            <input type="number" id="timer-minutes" min="1" max="600" placeholder="Other" aria-label="Minutes" required>
+            <button type="submit">Start</button>
+        </form>
+        <button type="button" id="timer-cancel">Cancel</button>
+    </dialog>
+
+    <dialog id="timer-done" class="timer-box" aria-labelledby="timer-done-title">
+        <h2 id="timer-done-title"></h2>
+        <p id="timer-done-text"></p>
+        <div><button type="button" id="timer-done-close">Close</button></div>
+    </dialog>
+
+    <aside id="timer-pill" aria-label="Reading timer" hidden>
+        <strong id="timer-time"></strong>
+        <span id="timer-book"></span>
+        <button type="button" id="timer-pause">Pause</button>
+        <button type="button" id="timer-stop">Stop and save</button>
+        <button type="button" id="timer-discard" aria-label="Discard the timer">✕</button>
+    </aside>
+
     <script src="/pickup.js"></script>
     <script src="/share.js"></script>
     <script src="/decor.js"></script>
+    <script src="/timer.js"></script>
     <script src="/bookcase.js"></script>
     <script src="/autosync.js"></script>
 </body>

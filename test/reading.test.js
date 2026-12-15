@@ -45,3 +45,11 @@ test('cleanDetails trims and limits what is saved', () => {
     assert.deepEqual([lent.due, lent.colour, lent.reads], ['2026-01-01', '#aabbcc', 0]);
     assert.equal(cleanDetails({ note: 'a'.repeat(9000) }).note.length, 4000);
 });
+
+test('cleanSession needs some minutes and a real day', () => {
+    const { cleanSession } = require('../lib/tracker/reading');
+    assert.deepEqual(cleanSession({ book: 4, minutes: 20.7, day: '2026-12-15' }), { book: 4, minutes: 20, day: '2026-12-15' });
+    assert.deepEqual(cleanSession({ book: 'x', minutes: 9999, day: '2026-12-15' }), { book: null, minutes: 600, day: '2026-12-15' });
+    assert.equal(cleanSession({ minutes: 0, day: '2026-12-15' }), null);
+    assert.equal(cleanSession({ minutes: 20, day: '2026-02-30' }), null);
+});

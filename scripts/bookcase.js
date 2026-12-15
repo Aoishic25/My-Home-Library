@@ -218,7 +218,7 @@
     const LIGHTS = ['lamp', 'candle', 'lantern'];
     const HINTS = {
         lamp: 'tap to switch the light', candle: 'tap to light or snuff it', lantern: 'tap to light or snuff it',
-        cat: 'tap to wake it', orb: 'tap to pick your next read'
+        cat: 'tap to wake it', orb: 'tap to pick your next read', hourglass: 'tap to time your reading'
     };
 
     function decorNode(type) {
@@ -420,6 +420,7 @@
         document.getElementById('paper').value = theme.paper;
         const before = places();
         cases.replaceChildren(...data.shelves.filter((s) => !s.hidden).map(shelfNode));
+        window.ReadingTimer.paint();
         if (!data.shelves.length) {
             cases.append(el('p', { textContent: 'No shelves yet. Open “Book Tracker” to bring in your books.' }));
         }
@@ -579,6 +580,8 @@
             wake(node);
         } else if (item.decor === 'orb') {
             askTheBall();
+        } else if (item.decor === 'hourglass') {
+            window.ReadingTimer.open(data);
         }
     }
 
