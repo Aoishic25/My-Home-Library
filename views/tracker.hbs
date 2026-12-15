@@ -9,6 +9,7 @@
 <body>
     <nav class="navbar">
         <a href="/">Back</a>
+        <h1>Book Tracker</h1>
         <a href="/tracker/bookcase">Bookcase</a>
         <a href="/tracker/stats">My Reading</a>
         <form action="/tracker/sync" method="post" class="sync" onsubmit="this.querySelector('button').disabled=true">
@@ -24,7 +25,6 @@
     </nav>
 
     <main class="panel">
-        <h1>Book Tracker</h1>
         {{#if error}}<p class="notice error" role="alert">{{error}}</p>{{/if}}
         {{#if notice}}<p class="notice">{{notice}}</p>{{/if}}
         <p class="notice error" id="import-error" role="alert" hidden></p>
