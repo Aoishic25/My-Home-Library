@@ -401,3 +401,11 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 .item.found { z-index: 4; outline: 3px solid #ffe08a; outline-offset: 2px; box-shadow: 0 0 22px 8px rgba(255, 214, 102, 0.85); animation: found 0.9s ease-in-out 3; }
 @keyframes found { 50% { translate: 0 -14px; } }
 @media (prefers-reduced-motion: reduce) { .item.found { animation: none; } }
+
+/* ---- Day and night: shine() in bookcase.js thins the veil around every light ---- */
+.veil, .warm { position: absolute; inset: 0; z-index: 2; pointer-events: none; display: none; }
+.veil { background: rgba(8, 10, 36, 0.66); mask-composite: intersect; }
+.warm { mix-blend-mode: soft-light; }
+body.night .veil, body.night .warm { display: block; }
+/* the wall around the cases darkens with them */
+body.night::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: rgba(8, 10, 36, 0.55); }
