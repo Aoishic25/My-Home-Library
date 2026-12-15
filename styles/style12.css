@@ -50,9 +50,3 @@ blockquote { font-family: Georgia, serif; font-size: 1.15rem; line-height: 1.5; 
 @media (max-width: 600px) { .top { padding: 1rem 1.2rem; } }
 .top label { margin-left: auto; }
 .card h2 { color: #8fe8c8; letter-spacing: 0.05em; text-shadow: 0 0 16px rgba(70, 220, 170, 0.55); }
-main section:nth-of-type(1) h2 { color: #8fe8c8; text-shadow: 0 0 16px rgba(70, 220, 170, 0.6); }
-main section:nth-of-type(3) h2 { color: #7fd0ff; text-shadow: 0 0 16px rgba(50, 160, 255, 0.6); }
-main section:nth-of-type(4) h2 { color: #ffb3e1; text-shadow: 0 0 16px rgba(255, 90, 190, 0.6); }
-main section:nth-of-type(5) h2 { color: #ffc08a; text-shadow: 0 0 16px rgba(255, 140, 50, 0.6); }
-main section:nth-of-type(6) h2 { color: #ff9e9e; text-shadow: 0 0 16px rgba(255, 90, 90, 0.6); }
-main section:nth-of-type(7) h2 { color: #c9b0ff; text-shadow: 0 0 16px rgba(150, 110, 255, 0.7); }
