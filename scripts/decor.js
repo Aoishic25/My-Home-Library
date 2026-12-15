@@ -60,10 +60,55 @@ window.Decor = (() => {
         + `<g class="leaf">${blade(28, 52, 18, 17, 8, '#55995a')}${blade(35, 53, 47, 24, 8, '#4f9255')}</g>`
         + '<path d="M11 66H51V70Q51 72 49 72H13Q11 72 11 70Z" fill="#cf7650"/><path d="M12 67H50" stroke="#fff" stroke-opacity=".3"/>';
 
+    // The cat has three poses: curled up asleep, stretching, and sitting up.
+    // Only the first shows until a tap; style11.css plays the others.
+    const catHead = (eyes, mouth = '') => '<path d="M13 33L14 13Q23 17 28 24ZM32 24Q37 16 46 13L47 33Z" fill="#d68945"/><path d="M16 28L17 18Q22 21 24 25ZM36 25Q39 20 43 18L44 28Z" fill="#eeab9b"/>'
+        + '<path d="M11 40C11 28 20 22 30 22C40 22 49 28 49 40C49 50 41 55 30 55C19 55 11 50 11 40Z" fill="#e59d59"/>'
+        + '<path d="M26 24L27 30M30 23V31M34 24L33 30" stroke="#b56d2f" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M13 39L19 41M13 44L19 44M47 39L41 41M47 44L41 44" stroke="#b56d2f" stroke-width="1.5" stroke-linecap="round" fill="none"/>'
+        + '<ellipse cx="26.5" cy="46.5" rx="5.5" ry="4.5" fill="#f8e3c6"/><ellipse cx="33.5" cy="46.5" rx="5.5" ry="4.5" fill="#f8e3c6"/>'
+        + eyes + '<path d="M27.5 43H32.500L30 46Z" fill="#c4625a"/><path d="M30 46V48M30 48Q28 50 26 48.500M30 48Q32 50 34 48.5" stroke="#8a4a2a" stroke-width=".8" stroke-linecap="round" fill="none"/>'
+        + '<path d="M23 46L6 43M23 48.500L7 50M37 46L54 43M37 48.500L53 50" stroke="#fff" stroke-opacity=".75" stroke-width=".5" fill="none"/>' + mouth;
+    const eyeLine = (d) => `<path d="${d}" stroke="#3f2410" stroke-width="1.5" stroke-linecap="round" fill="none"/>`;
+    const asleep = eyeLine('M18 39.500Q22 43.5 26 39.500M34 39.500Q38 43.5 42 39.5');
+    const squeezed = eyeLine('M18 41Q22 36.5 26 41M34 41Q38 36.5 42 41');
+    const open = '<ellipse cx="22" cy="40" rx="4" ry="4.6" fill="#a7c957"/><ellipse cx="38" cy="40" rx="4" ry="4.6" fill="#a7c957"/><ellipse cx="22" cy="40" rx="1.3" ry="3.8" fill="#1d1209"/><ellipse cx="38" cy="40" rx="1.3" ry="3.8" fill="#1d1209"/><circle cx="20.6" cy="38" r="1.1" fill="#fff"/><circle cx="36.6" cy="38" r="1.1" fill="#fff"/>';
+    const yawn = '<g class="yawn"><path d="M25.5 47Q30 44.5 34.5 47Q35.5 56 30 57Q24.5 56 25.5 47Z" fill="#6e2a20"/><ellipse cx="30" cy="54" rx="2.8" ry="2.2" fill="#e8847c"/><path d="M26.8 47L27.8 49.8L29 46.3ZM31 46.3L32.2 49.8L33.2 47Z" fill="#fff"/></g>';
+
+    // a leg or tail: a darker edge with the fur colour inside it
+    const limb = (d, wide, fill = '#d68945') => `<path d="${d}" stroke="#a9632a" stroke-width="${wide}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${fill}" stroke-width="${wide - 2.4}" stroke-linecap="round" fill="none"/>`;
+    const paw = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="3.4" fill="#f3d3ac"/><path d="M${x - 2} ${y}v3M${x + 2} ${y}v3" stroke="#b9845a" stroke-width=".7"/>`;
+    const stripes = (d) => `<path d="${d}" stroke="#b56d2f" stroke-width="3.4" stroke-linecap="round" fill="none"/>`;
+
+    const curled = () => '<g class="pose-curled"><g class="breathe"><path d="M20 55C14 34 34 17 60 17C86 17 102 33 101 45C100 53 94 56 84 56H26Z" fill="#dd924e"/>'
+        + stripes('M50 18Q46 27 51 34M65 17Q63 28 70 35M80 21Q80 30 88 36')
+        + '<path d="M36 23Q52 16 72 19" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M70 55C67 41 79 31 92 37" stroke="#a9652c" stroke-width="1.3" stroke-linecap="round" fill="none"/></g>'
+        + '<ellipse cx="34" cy="43" rx="21" ry="17" fill="#5a2d10" opacity=".22"/>'
+        + `<g class="cat-head"><g class="eyes-shut">${catHead(asleep)}</g><g class="eyes-open" display="none">${catHead(open)}</g></g>`
+        + '<ellipse cx="20" cy="53" rx="8" ry="4" fill="#f3d3ac"/><ellipse cx="40" cy="53" rx="8" ry="4" fill="#f3d3ac"/><path d="M17 52.500V56M21 52.500V56M39 52.500V56M43 52.500V56" stroke="#b9845a" stroke-width=".7" fill="none"/>'
+        + limb('M98 44C104 55 88 52 62 52', 10) + '<path d="M68 52H61" stroke="#f3d3ac" stroke-width="7.6" stroke-linecap="round" fill="none"/></g>';
+
+    // front legs out along the shelf, rump and tail in the air
+    const stretching = () => '<g class="pose-stretch" display="none">'
+        + `<g class="tail">${limb('M88 20C101 16 103 0 96 -7C92 -11 86 -8 89 -3', 9)}</g>`
+        + limb('M76 28C82 38 76 45 72 52', 10, '#b9742f') + limb('M44 44C36 50 28 51 18 51', 8, '#b9742f')
+        + '<path d="M24 42C30 31 46 34 58 26C68 17 76 10 86 13C97 17 98 30 92 38C88 44 80 41 72 42C62 44 52 52 36 54C25 55 19 49 24 42Z" fill="#dd924e"/>'
+        + stripes('M52 31Q55 37 59 40M64 22Q66 31 72 36M77 15Q77 24 84 29')
+        + limb('M86 29C94 40 90 46 86 53', 12) + paw(72, 54) + paw(86, 54)
+        + limb('M36 47C28 54 20 54 11 54', 9) + paw(10, 54)
+        + `<g transform="translate(-3 -5)">${catHead(squeezed, yawn)}</g></g>`;
+
+    const sitting = () => '<g class="pose-sit" display="none">'
+        + `<g class="tail">${limb('M70 51C86 55 99 47 95 34C93 28 87 29 88 34', 9)}</g>`
+        + '<path d="M36 55C32 36 40 25 54 25C68 25 76 36 72 55Z" fill="#dd924e"/><ellipse cx="54" cy="42" rx="9" ry="12" fill="#f3d3ac"/>'
+        + '<ellipse cx="39" cy="46" rx="9.5" ry="10" fill="#d68945"/><ellipse cx="69" cy="46" rx="9.5" ry="10" fill="#d68945"/>'
+        + stripes('M34 41L41 43M34 48L40 48M74 41L67 43M74 48L68 48')
+        + limb('M49 40V52', 8) + limb('M59 40V52', 8) + paw(49, 54) + paw(59, 54) + paw(34, 54) + paw(74, 54)
+        + `<g transform="translate(24 -23)"><g class="sit-head">${catHead(`<g class="sit-eyes">${open}</g>`)}</g></g></g>`;
+
     const ART = {
         plant: { name: 'Plant', w: 62, h: 108, svg: plant() },
         lamp: { name: 'Lamp', w: 66, h: 132, svg: '<rect x="17" y="123" width="32" height="8" rx="3" fill="#a8854a"/><path d="M27 124C12 117 10 97 22 85C27 80 29 74 29 68H37C37 74 39 80 44 85C56 97 54 117 39 124Z" fill="#3f7f8c"/><path d="M21 92Q15 105 24 117" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M15 103Q33 110 51 103" stroke="#d9b96a" stroke-width="1.5" fill="none"/><rect x="30" y="56" width="6" height="13" fill="#b8975a"/><ellipse class="bulb" cx="33" cy="61" rx="26" ry="3.5" fill="#fff6cf"/><path class="shade" d="M17 16H49L61 60Q33 66 5 60Z" fill="#f4d79a"/><path d="M41 16H49L61 60Q54 62 48 62Z" fill="#8a5a20" opacity=".22"/><path d="M19 17L10 60M26 17L21 62M33 17V63M40 17L45 62M47 17L56 60" stroke="#b88a42" stroke-opacity=".4" fill="none"/><path d="M17 16H49" stroke="#b8894a" stroke-width="3" stroke-linecap="round"/><path d="M5 60Q33 66 61 60" stroke="#b8894a" stroke-width="3" fill="none"/><path d="M33 15V10" stroke="#b8975a" stroke-width="2"/><circle cx="33" cy="9" r="3" fill="#b8975a"/>' },
-        cat: { name: 'Sleeping cat', w: 108, h: 58, svg: '<g class="breathe"><path d="M20 55C14 34 34 17 60 17C86 17 102 33 101 45C100 53 94 56 84 56H26Z" fill="#dd924e"/><path d="M50 18Q46 27 51 34M65 17Q63 28 70 35M80 21Q80 30 88 36" stroke="#b56d2f" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M36 23Q52 16 72 19" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M70 55C67 41 79 31 92 37" stroke="#a9652c" stroke-width="1.3" stroke-linecap="round" fill="none"/></g><ellipse cx="34" cy="43" rx="21" ry="17" fill="#5a2d10" opacity=".22"/><g class="cat-head"><path d="M13 33L14 13Q23 17 28 24ZM32 24Q37 16 46 13L47 33Z" fill="#d68945"/><path d="M16 28L17 18Q22 21 24 25ZM36 25Q39 20 43 18L44 28Z" fill="#eeab9b"/><path d="M11 40C11 28 20 22 30 22C40 22 49 28 49 40C49 50 41 55 30 55C19 55 11 50 11 40Z" fill="#e59d59"/><path d="M26 24L27 30M30 23V31M34 24L33 30" stroke="#b56d2f" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M13 39L19 41M13 44L19 44M47 39L41 41M47 44L41 44" stroke="#b56d2f" stroke-width="1.5" stroke-linecap="round" fill="none"/><ellipse cx="26.5" cy="46.5" rx="5.5" ry="4.5" fill="#f8e3c6"/><ellipse cx="33.5" cy="46.5" rx="5.5" ry="4.5" fill="#f8e3c6"/><path class="eyes-shut" d="M18 39.500Q22 43.5 26 39.500M34 39.500Q38 43.5 42 39.5" stroke="#3f2410" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M27.5 43H32.500L30 46Z" fill="#c4625a"/><path d="M30 46V48M30 48Q28 50 26 48.500M30 48Q32 50 34 48.5" stroke="#8a4a2a" stroke-width=".8" stroke-linecap="round" fill="none"/><path d="M23 46L6 43M23 48.500L7 50M37 46L54 43M37 48.500L53 50" stroke="#fff" stroke-opacity=".75" stroke-width=".5" fill="none"/><g class="eyes-open" display="none"><ellipse cx="22" cy="40" rx="4" ry="4.6" fill="#a7c957"/><ellipse cx="38" cy="40" rx="4" ry="4.6" fill="#a7c957"/><ellipse cx="22" cy="40" rx="1.3" ry="3.8" fill="#1d1209"/><ellipse cx="38" cy="40" rx="1.3" ry="3.8" fill="#1d1209"/><circle cx="20.6" cy="38" r="1.1" fill="#fff"/><circle cx="36.6" cy="38" r="1.1" fill="#fff"/></g><ellipse class="yawn" display="none" cx="30" cy="49.5" rx="2.8" ry="3.2" fill="#7a3524"/></g><ellipse cx="20" cy="53" rx="8" ry="4" fill="#f3d3ac"/><ellipse cx="40" cy="53" rx="8" ry="4" fill="#f3d3ac"/><path d="M17 52.500V56M21 52.500V56M39 52.500V56M43 52.500V56" stroke="#b9845a" stroke-width=".7" fill="none"/><path d="M98 44C104 55 88 52 62 52" stroke="#a9632a" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M98 44C104 55 88 52 62 52" stroke="#d68945" stroke-width="7.6" stroke-linecap="round" fill="none"/><path d="M68 52H61" stroke="#f3d3ac" stroke-width="7.6" stroke-linecap="round" fill="none"/>' },
+        cat: { name: 'Sleeping cat', w: 108, h: 58, svg: curled() + stretching() + sitting() },
         ivy: { name: 'Trailing ivy', w: 70, h: 120, svg: trailingIvy() },
         bookend: { name: 'Bookend', w: 40, h: 90, svg: '<path d="M7 82V9Q7 5 12 6C28 12 35 42 35 82Z" fill="#d8d3ca"/><path d="M10 20Q18 30 14 40T24 62Q27 70 25 80M7 58Q13 62 12 72M18 14Q22 24 31 34" stroke="#8d8a86" stroke-opacity=".65" stroke-width=".8" fill="none"/><path d="M10 9V80" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><circle cx="21" cy="56" r="8" fill="#b8975a"/><circle cx="21" cy="56" r="5" fill="#8d6a32"/><path d="M21 52L22.5 55L26 56L22.5 57L21 60L19.5 57L16 56L19.5 55Z" fill="#e8cd7c"/><rect x="2" y="81" width="36" height="7" rx="1.5" fill="#b8975a"/><path d="M4 83H36" stroke="#fff" stroke-opacity=".35"/>' },
         candle: { name: 'Candle', w: 34, h: 82, svg: '<path d="M2 75Q3 82 17 82Q31 82 32 75Z" fill="#8f6628"/><ellipse cx="17" cy="75" rx="15" ry="3.6" fill="#c0924a"/><path d="M28 74C35 73 34 65 27 68" stroke="#a87d36" stroke-width="2" fill="none"/><path d="M10 33Q17 30 24 33V74Q17 77 10 74Z" fill="#efe3c8"/><ellipse cx="17" cy="33" rx="7" ry="2.3" fill="#fff0d0"/><path d="M10 33Q9 41 11.5 45Q13.8 46 13 40V34.5ZM20.5 34.5V50Q22 53.5 23.5 50L24 33Z" fill="#faf2df"/><rect x="11" y="71" width="12" height="5" rx="1" fill="#a87d36"/><path d="M17 33Q16.4 29 17.4 25" stroke="#3a2a1a" stroke-width="1.4" fill="none"/><g class="flame"><path d="M17 5C24 14 23.5 27 17 28C10.5 27 10 16 17 5Z" fill="#ffb03a"/><path d="M17 13C21 19 20.5 26.5 17 26.5C13.5 26.5 13 20 17 13Z" fill="#ffd27a"/><ellipse cx="17" cy="23" rx="1.8" ry="3" fill="#fff6cf"/></g>' },

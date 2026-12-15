@@ -340,15 +340,49 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 .decor.off .flame, .decor.off .bulb { display: none; }
 .is-lamp.off .shade { fill: #bfae8c; }
 .is-lantern.off .glass { fill: #9fb4c4; opacity: 0.22; }
-.cat-head { transition: translate 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
-.is-cat.awake .eyes-shut { display: none; }
-.is-cat.awake .eyes-open { display: inline; }
-.is-cat.awake .cat-head { translate: 0 -5px; }
-.is-cat.awake .breathe { animation: stretch 1.5s ease-in-out; }
-.is-cat.awake .yawn { display: inline; transform-box: fill-box; transform-origin: center; animation: yawn 1.6s ease-in-out 0.5s both; }
-@keyframes stretch { 45% { scale: 1.03 1.16; } }
-@keyframes yawn { 0%, 100% { scale: 0; } 45%, 65% { scale: 1; } }
-@media (prefers-reduced-motion: reduce) { .cat-head { transition: none; } .is-cat.awake .breathe, .is-cat.awake .yawn { animation: none; } }
+/* a tap plays 6.4s: eyes open and head up, a long stretch and yawn, sitting up, then back to sleep */
+.is-cat.awake .eyes-open { display: inline; animation: cat-eyes-open 6.4s linear both; }
+.is-cat.awake .eyes-shut { animation: cat-eyes-shut 6.4s linear both; }
+.is-cat.awake .cat-head { animation: cat-lift 6.4s ease-out both; }
+.is-cat.awake .pose-stretch, .is-cat.awake .pose-sit { display: inline; }
+.is-cat.awake .pose-curled { animation: cat-curled 6.4s linear both; }
+.is-cat.awake .pose-stretch { transform-box: view-box; transform-origin: 54px 57px; animation: cat-stretch 6.4s ease-in-out both; }
+.is-cat.awake .pose-stretch .tail { transform-box: view-box; transform-origin: 88px 20px; animation: cat-tail 0.8s ease-in-out infinite alternate; }
+.is-cat.awake .yawn { transform-box: view-box; transform-origin: 30px 46px; animation: cat-yawn 6.4s ease-in-out both; }
+.is-cat.awake .pose-sit { transform-box: view-box; transform-origin: 54px 57px; animation: cat-sit 6.4s ease-in-out both; }
+.is-cat.awake .pose-sit .tail { transform-box: view-box; transform-origin: 70px 51px; animation: cat-tail 0.6s ease-in-out infinite alternate; }
+.is-cat.awake .sit-head { transform-box: view-box; transform-origin: 30px 52px; animation: cat-tilt 6.4s ease-in-out both; }
+.is-cat.awake .sit-eyes { transform-box: view-box; transform-origin: 30px 40px; animation: cat-blink 6.4s linear both; }
+@keyframes cat-eyes-open { 0%, 3% { opacity: 0; } 5%, 91% { opacity: 1; } 93%, 100% { opacity: 0; } }
+@keyframes cat-eyes-shut { 0%, 3% { opacity: 1; } 5%, 91% { opacity: 0; } 93%, 100% { opacity: 1; } }
+@keyframes cat-lift { 0% { translate: 0 0; } 8%, 90% { translate: 0 -9px; } 97%, 100% { translate: 0 0; } }
+@keyframes cat-curled { 0%, 13.9% { visibility: visible; } 14%, 87.9% { visibility: hidden; } 88%, 100% { visibility: visible; } }
+@keyframes cat-stretch {
+    0%, 13.9% { visibility: hidden; scale: 1 0.7; }
+    14% { visibility: visible; scale: 1 0.7; }
+    23% { scale: 0.97 1.05; }
+    32%, 44% { visibility: visible; scale: 1.08 1; }
+    52.9% { visibility: visible; scale: 1 0.85; }
+    53%, 100% { visibility: hidden; scale: 1; }
+}
+@keyframes cat-yawn { 0%, 22% { scale: 0.5 0.1; opacity: 0; } 30%, 44% { scale: 1 1; opacity: 1; } 51%, 100% { scale: 0.5 0.1; opacity: 0; } }
+@keyframes cat-sit {
+    0%, 52.9% { visibility: hidden; scale: 1.05 0.85; }
+    53% { visibility: visible; scale: 1.05 0.85; }
+    60%, 80% { visibility: visible; scale: 1; }
+    87.9% { visibility: visible; scale: 1.08 0.75; }
+    88%, 100% { visibility: hidden; scale: 1; }
+}
+@keyframes cat-tail { from { rotate: -10deg; } to { rotate: 12deg; } }
+@keyframes cat-tilt { 0%, 62% { rotate: 0deg; } 67%, 73% { rotate: -12deg; } 78%, 100% { rotate: 0deg; } }
+@keyframes cat-blink { 0%, 74%, 79%, 100% { scale: 1; } 76.5% { scale: 1 0.1; } }
+/* with reduced motion the cat simply sits up, then lies down again */
+@media (prefers-reduced-motion: reduce) {
+    .is-cat.awake .cat-head, .is-cat.awake .eyes-open, .is-cat.awake .eyes-shut { animation: none; }
+    .is-cat.awake .eyes-shut { display: none; }
+    .is-cat.awake .pose-curled, .is-cat.awake .pose-stretch { display: none; }
+    .is-cat.awake .pose-sit, .is-cat.awake .pose-sit * { animation: none; }
+}
 
 #next-read { margin: auto; width: min(320px, 92vw); max-height: 92vh; padding: 1.3rem; border: 1px solid rgba(190, 160, 255, 0.5); border-radius: 16px; background: #221d38; color: #f4f1ea; text-align: center; box-shadow: 0 0 40px rgba(160, 120, 255, 0.45); }
 #next-read::backdrop { background: rgba(8, 6, 14, 0.7); }
