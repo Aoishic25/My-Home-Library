@@ -63,21 +63,21 @@ window.Decor = (() => {
     // The cat is a brown tabby with a white chest, muzzle and front paws, like the one at home.
     // It has three poses: curled up asleep, stretching, and sitting up.
     // Only the first shows until a tap; style11.css plays the others.
-    const FUR = '#8a755a', FUR_DARK = '#3a2f27', FUR_EDGE = '#2f261e', WHITE = '#f7f3ec', WHITE_EDGE = '#8d8479';
+    const FUR = '#857866', FUR_DARK = '#2b2522', FUR_EDGE = '#2a221d', RUST = '#a9815a', WHITE = '#f7f3ec', WHITE_EDGE = '#8d8479';
     const catHead = (eyes, mouth = '') => `<path d="M13 33L14 13Q23 17 28 24ZM32 24Q37 16 46 13L47 33Z" fill="#6d5a47"/><path d="M14 13Q18 14 21 16L14.600 19ZM46 13Q42 14 39 16L45.400 19Z" fill="#2f261e"/><path d="M16 28L17 18Q22 21 24 25ZM36 25Q39 20 43 18L44 28Z" fill="#e0aaa0"/>`
-        + `<path d="M10 40C10 28 19 22 30 22C41 22 50 28 50 40C50 50 42 56 30 56C18 56 10 50 10 40Z" fill="#9b8468"/>`
+        + `<path d="M10 40C10 28 19 22 30 22C41 22 50 28 50 40C50 50 42 56 30 56C18 56 10 50 10 40Z" fill="#8f7f6b"/><path d="M14 33C14 26 21 23 30 23C39 23 46 26 46 33C40 29 20 29 14 33Z" fill="#6a5b4c" opacity=".7"/>`
         // tabby marks: the M on the forehead, and dark lines running back from the eyes and across the cheeks
         + `<path d="M25 24L26 30M30 23V30.500M35 24L34 30M21 26L23 31M39 26L37 31" stroke="${FUR_DARK}" stroke-width="1.7" stroke-linecap="round" fill="none"/>`
         + `<path d="M17 40Q13 40 10.500 42M17 43Q14 44.500 11.500 47M43 40Q47 40 49.500 42M43 43Q46 44.500 48.500 47M14 36L11 34.500M46 36L49 34.500" stroke="${FUR_DARK}" stroke-width="1.500" stroke-linecap="round" fill="none"/>`
         // the white blaze down the nose, the muzzle and the chin
-        + `<path d="M28.500 31Q30 27.500 31.500 31L33.500 43H26.500Z" fill="${WHITE}"/>`
-        + `<ellipse cx="26" cy="47" rx="6.500" ry="5.500" fill="${WHITE}"/><ellipse cx="34" cy="47" rx="6.500" ry="5.500" fill="${WHITE}"/><ellipse cx="30" cy="52" rx="6" ry="3.500" fill="${WHITE}"/>`
+        + `<path d="M28 29Q30 26 32 29L34 43H26Z" fill="${WHITE}"/><path d="M26.300 34Q25.500 39 26.600 43M33.700 34Q34.500 39 33.400 43" stroke="${FUR_DARK}" stroke-width=".9" stroke-linecap="round" fill="none"/>`
+        + `<ellipse cx="25" cy="47.500" rx="7.500" ry="6" fill="${WHITE}"/><ellipse cx="35" cy="47.500" rx="7.500" ry="6" fill="${WHITE}"/><ellipse cx="30" cy="52" rx="7" ry="3.800" fill="${WHITE}"/>`
         + eyes + '<path d="M27.500 43H32.500L30 46.200Z" fill="#e0959a"/><path d="M30 46V48.500M30 48.500Q28 50.500 26 49M30 48.500Q32 50.500 34 49" stroke="#7a5a4a" stroke-width=".8" stroke-linecap="round" fill="none"/>'
         + '<path d="M23 47L4 44M23 49.500L5 52M37 47L56 44M37 49.500L55 52" stroke="#fff" stroke-opacity=".8" stroke-width=".5" fill="none"/>' + mouth;
     const eyeLine = (d) => `<path d="${d}" stroke="${FUR_EDGE}" stroke-width="1.5" stroke-linecap="round" fill="none"/>`;
     const asleep = eyeLine('M18 39.500Q22 43.5 26 39.500M34 39.500Q38 43.5 42 39.5');
     const squeezed = eyeLine('M18 41Q22 36.5 26 41M34 41Q38 36.5 42 41');
-    const eye = (x) => `<ellipse cx="${x}" cy="40" rx="4.600" ry="4.600" fill="#c9c64a" stroke="${FUR_EDGE}" stroke-width=".9"/><ellipse cx="${x}" cy="40" rx="1.800" ry="3.700" fill="#1d1209"/><circle cx="${x - 1.500}" cy="38.300" r="1.100" fill="#fff"/>`;
+    const eye = (x) => `<ellipse cx="${x}" cy="40" rx="4.900" ry="4.900" fill="#cdc84a" stroke="${FUR_EDGE}" stroke-width=".9"/><ellipse cx="${x}" cy="40" rx="2.100" ry="3.400" fill="#1d1209"/><circle cx="${x - 1.500}" cy="38.300" r="1.100" fill="#fff"/>`;
     const open = eye(22) + eye(38);
     const yawn = '<g class="yawn"><path d="M25.500 47Q30 44.500 34.500 47Q35.500 56 30 57Q24.500 56 25.500 47Z" fill="#6e2a20"/><ellipse cx="30" cy="54" rx="2.800" ry="2.200" fill="#e8847c"/><path d="M26.800 47L27.800 49.800L29 46.300ZM31 46.300L32.200 49.800L33.200 47Z" fill="#fff"/></g>';
 
@@ -85,16 +85,16 @@ window.Decor = (() => {
     const limb = (d, wide, fill = FUR, edge = FUR_EDGE) => `<path d="${d}" stroke="${edge}" stroke-width="${wide}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${fill}" stroke-width="${wide - 2.400}" stroke-linecap="round" fill="none"/>`;
     const white = (d, wide) => limb(d, wide, WHITE, WHITE_EDGE);
     // dark rings along the tail, and its black tip (the last curve of the path)
-    const tail = (d, tip, wide) => limb(d, wide, '#6e5b47')
-        + `<path d="${d}" stroke="${FUR_DARK}" stroke-width="${wide - 2.400}" stroke-dasharray="2.600 4.400" fill="none"/>`
+    const tail = (d, tip, wide) => limb(d, wide, '#5d4f42')
+        + `<path d="${d}" stroke="${FUR_DARK}" stroke-width="${wide - 2.400}" stroke-dasharray="3.200 3.600" fill="none"/>`
         + `<path d="${tip}" stroke="#17120d" stroke-width="${wide - 2.400}" stroke-linecap="round" fill="none"/>`;
     const paw = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="3.400" fill="${WHITE}"/><path d="M${x - 2} ${y}v3M${x + 2} ${y}v3" stroke="#a79e93" stroke-width=".7"/>`;
     const stripes = (d) => `<path d="${d}" stroke="${FUR_DARK}" stroke-width="3.600" stroke-linecap="round" fill="none"/>`;
 
     const curled = () => `<g class="pose-curled"><g class="breathe"><path d="M20 55C14 34 34 17 60 17C86 17 102 33 101 45C100 53 94 56 84 56H26Z" fill="${FUR}"/>`
-        + '<ellipse cx="62" cy="31" rx="13" ry="7" fill="#b39a78" opacity=".75"/>'
-        + stripes('M48 18Q44 27 49 35M58 17Q55 25 59 30M72 18Q74 27 80 31M84 24Q87 31 93 35')
-        + '<path d="M70 56C72 49 84 46 94 50C98 53 96 56 90 56Z" fill="' + WHITE + '"/>'
+        + `<ellipse cx="55" cy="31" rx="13" ry="8" fill="${RUST}" opacity=".78" transform="rotate(-8 55 31)"/>`
+        + stripes('M46 18Q42 27 47 36M58 17Q56 25 61 32M70 18Q71 27 77 32M82 22Q85 30 91 34')
+        + `<path d="M68 56C66 47 78 41 91 44C99 47 99 53 94 56Z" fill="${WHITE}"/><path d="M72 49Q82 44 92 47" stroke="#fff" stroke-opacity=".6" stroke-width="1" stroke-linecap="round" fill="none"/>`
         + '<path d="M36 23Q52 16 72 19" stroke="#fff" stroke-opacity=".2" stroke-width="3" stroke-linecap="round" fill="none"/></g>'
         + '<ellipse cx="34" cy="43" rx="21" ry="17" fill="#2a1a10" opacity=".25"/>'
         + `<g class="cat-head"><g class="eyes-shut">${catHead(asleep)}</g><g class="eyes-open" display="none">${catHead(open)}</g></g>`
@@ -106,15 +106,15 @@ window.Decor = (() => {
         + `<g class="tail">${tail('M88 20C101 16 103 0 96 -7C92 -11 86 -8 89 -3', 'M96 -7C92 -11 86 -8 89 -3', 9)}</g>`
         + limb('M76 28C82 38 76 45 72 52', 10, '#6c5a47') + white('M44 44C36 50 28 51 18 51', 8)
         + `<path d="M24 42C30 31 46 34 58 26C68 17 76 10 86 13C97 17 98 30 92 38C88 44 80 41 72 42C62 44 52 52 36 54C25 55 19 49 24 42Z" fill="${FUR}"/>`
-        + '<ellipse cx="62" cy="27" rx="9" ry="5" fill="#b39a78" opacity=".7" transform="rotate(-30 62 27)"/>'
+        + `<ellipse cx="60" cy="28" rx="10" ry="6" fill="${RUST}" opacity=".8" transform="rotate(-30 60 28)"/>`
         + stripes('M52 31Q55 37 59 40M64 22Q66 31 72 36M77 15Q77 24 84 29')
-        + limb('M86 29C94 40 90 46 86 53', 12) + paw(72, 54) + paw(86, 54)
+        + limb('M86 29C94 40 90 46 86 53', 12) + `<ellipse cx="90" cy="34" rx="4" ry="6.500" fill="${WHITE}" transform="rotate(-12 90 35)"/>` + white('M87 47C88 49.500 87 51.500 86 53', 8) + paw(72, 54) + paw(86, 54)
         + white('M36 47C28 54 20 54 11 54', 9) + paw(10, 54)
         + `<g transform="translate(-3 -5)">${catHead(squeezed, yawn)}</g></g>`;
 
     const sitting = () => '<g class="pose-sit" display="none">'
         + `<g class="tail">${tail('M70 51C86 55 99 47 95 34C93 28 87 29 88 34', 'M91 29.500C88.500 28.500 87.500 31 88 34', 9)}</g>`
-        + `<path d="M36 55C32 36 40 25 54 25C68 25 76 36 72 55Z" fill="${FUR}"/><ellipse cx="54" cy="42" rx="10" ry="14" fill="${WHITE}"/>`
+        + `<path d="M36 55C32 36 40 25 54 25C68 25 76 36 72 55Z" fill="${FUR}"/><ellipse cx="45" cy="34" rx="8" ry="6" fill="${RUST}" opacity=".9"/><ellipse cx="63" cy="34" rx="8" ry="6" fill="${RUST}" opacity=".9"/><ellipse cx="54" cy="43" rx="11" ry="14" fill="${WHITE}"/>`
         + `<ellipse cx="39" cy="46" rx="9.500" ry="10" fill="#7e6a52"/><ellipse cx="69" cy="46" rx="9.500" ry="10" fill="#7e6a52"/>`
         + stripes('M34 41L41 43M34 48L40 48M74 41L67 43M74 48L68 48')
         + white('M49 40V52', 8) + white('M59 40V52', 8) + paw(49, 54) + paw(59, 54) + paw(34, 54) + paw(74, 54)
