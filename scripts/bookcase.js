@@ -223,23 +223,6 @@
         return select;
     }
 
-    function fairyLights() {
-        const strand = el('div', { className: 'lights' });
-        const swags = 4;
-        const wire = Array.from({ length: swags }, (_, i) => `Q${i * 100 + 50} 34 ${i * 100 + 100} 4`).join('');
-        strand.innerHTML = `<svg viewBox="0 0 ${swags * 100} 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4${wire}"/></svg>`;
-        for (let i = 0; i < 28; i++) {
-            const at = (i + 0.5) / 28;
-            const t = (at * swags) % 1;
-            const bulb = el('i');
-            bulb.style.left = `${at * 100}%`;
-            bulb.style.top = `${4 + 60 * t * (1 - t)}px`;
-            bulb.style.animationDelay = `${-((i * 0.73) % 3)}s`;
-            strand.append(bulb);
-        }
-        return strand;
-    }
-
     // ---- motion: items slide from where they were to where they are now ----
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -354,7 +337,7 @@
             }));
         }
         const box = el('div', { className: `case wood-${shelf.wood || data.theme.wood}` }, row);
-        if (shelf.lights) box.append(fairyLights());
+        if (shelf.lights) box.append(el('div', { className: 'lights' })); // drawn by style11.css
 
         const section = el('section', { className: openShelves.has(shelf.id) ? 'shelf open' : 'shelf' }, head, box);
         section.dataset.shelf = shelf.id;
