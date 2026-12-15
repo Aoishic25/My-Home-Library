@@ -624,23 +624,30 @@
         const r = node.getBoundingClientRect();
         return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
     };
-    function wander() {
-        const cats = [...cases.querySelectorAll('.is-cat')].filter(onScreen);
-        const busy = drag || document.querySelector('dialog[open]') || document.activeElement === document.getElementById('find')
-            || cases.querySelector('.is-cat.awake, .is-cat.strolling');
-        if (!cats.length || busy || document.hidden || still.matches || catStays()) return;
+    function wander(manual) {
+        const why = (text) => { if (manual) say(text); };
+        if (catStays()) return why('Set Cat to “Wanders” in Room options first.');
+        if (document.hidden) return;
+        if (still.matches) return why('Your device is set to reduce motion, so the cat stays put.');
+        const all = [...cases.querySelectorAll('.is-cat')];
+        if (!all.length) return why('There is no cat on your shelves. Add one with Decorate….');
+        const cats = manual ? all : all.filter(onScreen);
+        if (!cats.length) return;
+        if (drag || document.querySelector('dialog[open]') || document.activeElement === document.getElementById('find')) return why('Close whatever is open first, then try again.');
+        if (cases.querySelector('.is-cat.awake, .is-cat.strolling')) return why('She is already up to something. Try again in a moment.');
         const node = cats[Math.floor(Math.random() * cats.length)];
         const shelf = shelfById(Number(node.dataset.shelf));
         const from = Number(node.dataset.index);
         // tapping the cat selects her; she lets go of that and walks off. Another selection would shift, so she waits
         if (picked && picked.shelf === shelf.id && picked.index === from) pick(null);
-        else if (picked) return;
+        else if (picked) return why('Press Done on the selected item first, then try again.');
         const others = shelf.items.filter((_, i) => i !== from);
         const pile = (i) => Boolean(others[i] && others[i].book && others[i].o === 'pile');
         // anywhere on the shelf except where she is, and never in the middle of a pile of books
         const spots = [];
         for (let at = 0; at <= others.length; at++) if (at !== from && !(pile(at - 1) && pile(at))) spots.push(at);
-        if (!spots.length) return;
+        if (!spots.length) return why('She has nowhere to go: her shelf needs at least one other item.');
+        if (manual && !onScreen(node)) node.scrollIntoView({ block: 'center' });
         const at = spots[Math.floor(Math.random() * spots.length)];
         const was = node.getBoundingClientRect().left;
         const [cat] = shelf.items.splice(from, 1);
@@ -658,15 +665,16 @@
         }, 3050);
     }
     function wanderLater(first) {
-        setTimeout(() => { wander(); wanderLater(false); }, (first ? 12000 : 30000) + Math.random() * 40000);
+        setTimeout(() => { wander(false); wanderLater(false); }, (first ? 8000 : 25000) + Math.random() * 30000);
     }
     wanderLater(true);
-    document.addEventListener('cat-wander', wander);
+    document.addEventListener('cat-wander', () => wander(false));
+    document.getElementById('cat-walk').onclick = () => wander(true);
     const catChoice = document.getElementById('cat-wanders');
     catChoice.value = catStays() ? 'no' : 'yes';
     catChoice.onchange = () => {
         localStorage.setItem('catWanders', catChoice.value);
-        if (catChoice.value === 'yes') setTimeout(wander, 1500); // so you can see her go
+        if (catChoice.value === 'yes') setTimeout(() => wander(false), 1500); // so you can see her go
     };
 
     // The crystal ball picks a book from your "tbr" and "to-read" shelves
