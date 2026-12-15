@@ -170,6 +170,50 @@
     }
     setInterval(() => document.querySelectorAll('.is-clock').forEach(setClock), 30000);
 
+    // ---- day and night: after dark a veil falls over each case, thinner around every light ----
+
+    const isNight = () => data.theme.light === 'night'
+        || (data.theme.light === 'auto' && (new Date().getHours() >= 18 || new Date().getHours() < 7));
+    function daylight() {
+        document.body.classList.toggle('night', isNight());
+    }
+    setInterval(() => data && daylight(), 60000);
+
+    // how far each light reaches, and where in the drawing it shines from (both as parts of its height)
+    const GLOWS = {
+        lamp: { at: 0.3, reach: 1.25, warm: '255, 190, 100' },
+        candle: { at: 0.2, reach: 1.7, warm: '255, 170, 80' },
+        lantern: { at: 0.55, reach: 1.3, warm: '255, 175, 85' },
+        orb: { at: 0.45, reach: 1.2, warm: '170, 140, 255' }
+    };
+
+    function shine(box) {
+        const lights = [...box.querySelectorAll('.item.decor, .item.found')].flatMap((node) => {
+            const found = node.classList.contains('found');
+            const type = Object.keys(GLOWS).find((t) => node.classList.contains(`is-${t}`));
+            if (!found && (!type || node.classList.contains('off'))) return [];
+            const glow = found ? { at: 0.5, reach: 0.7, warm: '255, 214, 102' } : GLOWS[type];
+            let x = node.offsetWidth / 2;
+            let y = node.offsetHeight * glow.at;
+            for (let n = node; n && n !== box; n = n.offsetParent) {
+                x += n.offsetLeft;
+                y += n.offsetTop;
+            }
+            return [{ x, y, r: node.offsetHeight * glow.reach, warm: glow.warm }];
+        });
+        const [veil, warm] = ['.veil', '.warm'].map((name) => box.querySelector(name));
+        const holes = lights.map((l) => `radial-gradient(circle ${l.r}px at ${l.x}px ${l.y}px, transparent 0, rgba(0, 0, 0, 0.3) 45%, #000 100%)`);
+        // fairy lights hang along the top of every row
+        const strand = box.querySelector('.lights');
+        const row = strand ? parseFloat(getComputedStyle(strand).backgroundSize.split(' ')[1]) : 0;
+        if (row) holes.push(`repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0, rgba(0, 0, 0, 0.55) ${row * 0.3}px, #000 ${row * 0.75}px, rgba(0, 0, 0, 0.2) ${row}px)`);
+        veil.style.maskImage = holes.join(', ');
+        warm.style.backgroundImage = lights.map((l) => `radial-gradient(circle ${l.r * 0.8}px at ${l.x}px ${l.y}px, rgba(${l.warm}, 0.5), transparent)`).join(', ');
+        box.shine = { lights, row }; // for the saved picture
+    }
+    // runs when a case is first laid out, and whenever it changes size
+    const watcher = new ResizeObserver((entries) => entries.forEach((e) => e.target.isConnected && shine(e.target)));
+
     // what tapping a decoration does, besides selecting it
     const LIGHTS = ['lamp', 'candle', 'lantern'];
     const HINTS = {
@@ -349,7 +393,9 @@
             }));
         }
         const box = el('div', { className: `case wood-${shelf.wood || data.theme.wood}` }, row);
+        box.append(el('div', { className: 'veil' }), el('div', { className: 'warm' })); // night, see shine()
         if (shelf.lights) box.append(el('div', { className: 'lights' })); // drawn by style11.css
+        watcher.observe(box);
 
         const section = el('section', { className: openShelves.has(shelf.id) ? 'shelf open' : 'shelf' }, head, box);
         section.dataset.shelf = shelf.id;
@@ -360,6 +406,9 @@
         const { theme } = data;
         document.documentElement.style.setProperty('--wall', theme.wall);
         document.getElementById('view').value = theme.view;
+        document.getElementById('light').value = theme.light;
+        daylight();
+        watcher.disconnect();
         document.getElementById('wood').value = theme.wood;
         document.getElementById('wall').value = theme.wall;
         // dark ink on a light wall, light ink on a dark one
@@ -524,6 +573,7 @@
         if (LIGHTS.includes(item.decor)) {
             if (node.classList.toggle('off')) item.o = 'off';
             else delete item.o;
+            shine(node.closest('.case'));
             saveShelf(shelf);
         } else if (item.decor === 'cat') {
             wake(node);
@@ -850,7 +900,10 @@
 
     function find(step) {
         clearTimeout(findTimer);
-        cases.querySelectorAll('.found').forEach((n) => n.classList.remove('found'));
+        cases.querySelectorAll('.found').forEach((n) => {
+            n.classList.remove('found');
+            shine(n.closest('.case'));
+        });
         const words = plain(finder.value).split(/\s+/).filter(Boolean);
         if (finder.value.trim().length < 2) {
             found.textContent = '';
@@ -868,6 +921,7 @@
         found.textContent = `${at + 1} of ${shown.length}`;
         if (!node) return;
         node.classList.add('found');
+        shine(node.closest('.case'));
         node.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
@@ -905,10 +959,10 @@
         send('/bookcase/theme', 'PUT', data.theme);
     };
 
-    for (const key of ['view', 'wood', 'wall', 'paper']) {
+    for (const key of ['view', 'wood', 'wall', 'paper', 'light']) {
         document.getElementById(key).onchange = (event) => {
             data.theme[key] = event.target.value;
-            if (key !== 'view') data.theme.own = look(); // this is now your own look
+            if (key !== 'view' && key !== 'light') data.theme.own = look(); // this is now your own look
             render();
             send('/bookcase/theme', 'PUT', data.theme);
         };

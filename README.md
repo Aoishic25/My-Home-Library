@@ -401,6 +401,7 @@ Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are 
 | Change the look | **Wood** (oak, walnut, painted white, metal; per shelf too), **Wall** colour and **Paper** pattern (its ink suits a light or dark wall), spines or covers |
 | Use your own spine picture | Select a book, then **Spine picture…** |
 | Play with the decorations | Tap a lamp, candle or lantern to switch it off or on; tap the cat to wake it; tap the crystal ball to pick your next read from your **tbr** and **to-read** shelves |
+| Day and night | Under **Light**, choose **Day**, **Night** or **Auto** (dark from 6 pm to 7 am). At night, lamps, candles, lanterns, crystal balls and fairy lights light up what is around them |
 | Find a book | Type part of a title or author in **Find a book**; press **Enter** for the next match |
 | Go back to your look | Choose **Your own** under **Theme** to return to the wood, wall and wallpaper you last set yourself |
 | Keep favourites | Select a book, then **☆ Top 12**; the shelf is made for you |

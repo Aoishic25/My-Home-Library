@@ -74,6 +74,59 @@ window.ShelfPicture = (() => {
         ctx.fillRect(0, 0, w, h);
     }
 
+    // the veil, thinned around each light, as style11.css and shine() draw it on screen
+    function night(box, width, height) {
+        const veil = document.createElement('canvas');
+        veil.width = width * SCALE;
+        veil.height = height * SCALE;
+        const ctx = veil.getContext('2d');
+        ctx.scale(SCALE, SCALE);
+        const left = box.clientLeft;
+        const top = box.clientTop;
+        ctx.fillStyle = 'rgba(8, 10, 36, 0.66)';
+        ctx.fillRect(left, top, box.clientWidth, box.clientHeight);
+        ctx.globalCompositeOperation = 'destination-out';
+        const { lights = [], row = 0 } = box.shine || {};
+        for (const l of lights) {
+            const hole = ctx.createRadialGradient(left + l.x, top + l.y, 0, left + l.x, top + l.y, l.r);
+            hole.addColorStop(0, 'rgba(0,0,0,1)');
+            hole.addColorStop(0.45, 'rgba(0,0,0,0.7)');
+            hole.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = hole;
+            ctx.fillRect(0, 0, width, height);
+        }
+        for (let y = 0; row && y < box.clientHeight; y += row) {
+            const hole = ctx.createLinearGradient(0, top + y, 0, top + y + row * 0.75);
+            hole.addColorStop(0, 'rgba(0,0,0,0.8)');
+            hole.addColorStop(0.4, 'rgba(0,0,0,0.45)');
+            hole.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = hole;
+            ctx.fillRect(left, top + y, box.clientWidth, row);
+        }
+        return veil;
+    }
+
+    // the strands are drawn by the stylesheet as repeating pictures, so repeat them the same way
+    async function strands(ctx, box) {
+        const node = box.querySelector('.lights');
+        if (!node) return;
+        const [w, h] = getComputedStyle(node).backgroundSize.split(' ').map(parseFloat);
+        for (const part of [null, '::before', '::after']) {
+            const source = /url\("(.+)"\)/.exec(getComputedStyle(node, part).backgroundImage);
+            const image = source && await load(source[1].replace(/\\"/g, '"'));
+            if (!image) continue;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(box.clientLeft, box.clientTop, box.clientWidth, box.clientHeight);
+            ctx.clip();
+            const start = (box.clientWidth - w) / 2;
+            for (let y = 0; y < box.clientHeight; y += h) {
+                for (let x = start - Math.ceil(start / w) * w; x < box.clientWidth; x += w) ctx.drawImage(image, box.clientLeft + x, box.clientTop + y, w, h);
+            }
+            ctx.restore();
+        }
+    }
+
     async function save(section, name) {
         const box = section.querySelector('.case');
         const area = box.getBoundingClientRect();
@@ -131,6 +184,8 @@ window.ShelfPicture = (() => {
         }
         ctx.fillStyle = style.borderLeftColor;
         for (const y of planks) ctx.fillRect(frame, y, area.width - frame * 2, 9);
+        if (document.body.classList.contains('night')) ctx.drawImage(night(box, area.width, area.height), 0, 0, area.width, area.height);
+        await strands(ctx, box);
 
         const blob = await new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('The picture couldn’t be made.'))), 'image/png'));
         const link = document.createElement('a');
