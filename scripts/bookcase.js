@@ -626,12 +626,15 @@
     };
     function wander() {
         const cats = [...cases.querySelectorAll('.is-cat')].filter(onScreen);
-        const busy = drag || picked || document.querySelector('dialog[open]') || document.activeElement === document.getElementById('find')
+        const busy = drag || document.querySelector('dialog[open]') || document.activeElement === document.getElementById('find')
             || cases.querySelector('.is-cat.awake, .is-cat.strolling');
         if (!cats.length || busy || document.hidden || still.matches || catStays()) return;
         const node = cats[Math.floor(Math.random() * cats.length)];
         const shelf = shelfById(Number(node.dataset.shelf));
         const from = Number(node.dataset.index);
+        // tapping the cat selects her; she lets go of that and walks off. Another selection would shift, so she waits
+        if (picked && picked.shelf === shelf.id && picked.index === from) pick(null);
+        else if (picked) return;
         const others = shelf.items.filter((_, i) => i !== from);
         const pile = (i) => Boolean(others[i] && others[i].book && others[i].o === 'pile');
         // anywhere on the shelf except where she is, and never in the middle of a pile of books
@@ -655,13 +658,16 @@
         }, 3050);
     }
     function wanderLater(first) {
-        setTimeout(() => { wander(); wanderLater(false); }, (first ? 20000 : 45000) + Math.random() * 60000);
+        setTimeout(() => { wander(); wanderLater(false); }, (first ? 12000 : 30000) + Math.random() * 40000);
     }
     wanderLater(true);
     document.addEventListener('cat-wander', wander);
     const catChoice = document.getElementById('cat-wanders');
     catChoice.value = catStays() ? 'no' : 'yes';
-    catChoice.onchange = () => localStorage.setItem('catWanders', catChoice.value);
+    catChoice.onchange = () => {
+        localStorage.setItem('catWanders', catChoice.value);
+        if (catChoice.value === 'yes') setTimeout(wander, 1500); // so you can see her go
+    };
 
     // The crystal ball picks a book from your "tbr" and "to-read" shelves
     const oracle = document.getElementById('next-read');
