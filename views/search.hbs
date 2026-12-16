@@ -19,31 +19,50 @@
     </nav>
     <h1>Search Everything</h1>
     <form id="search-form" method="get" action="/search">
-        <label for="q">Title, author, name or meaning:</label>
+        <label for="q">Search your books, notes, anime, names and authors:</label>
         <input type="search" id="q" name="q" value="{{q}}" placeholder="e.g. egypt" autofocus required minlength="2">
         <button type="submit">Search</button>
     </form>
 
     {{#if tooShort}}<p class="hint">Type at least 2 characters.</p>{{/if}}
     {{#if q}}{{#unless tooShort}}
-    <p class="hint">{{totalHits}} match(es) shown across {{groups.length}} table(s) for "{{q}}"</p>
+    <p class="hint">{{totalHits}} match(es) for "{{q}}"{{#if more}} (more books match than are listed){{/if}}</p>
+    {{#if sections.length}}
+    <p class="jump">{{#each sections}}<a href="#{{this.id}}">{{this.title}} <b>{{this.count}}</b></a>{{/each}}</p>
+    {{else}}
+    <p class="hint">Nothing found.</p>
+    {{/if}}
     {{/unless}}{{/if}}
 
-    {{#each groups}}
-    <h2>{{this.db}} &rsaquo; {{this.table}}</h2>
-    <div class="results">
-        <table>
-            <thead><tr>{{#each this.columns}}<th>{{this}}</th>{{/each}}</tr></thead>
-            <tbody>
-                {{#each this.rows}}
-                <tr>{{#each this}}<td>{{#if this}}{{this}}{{else}}<span class="null">&mdash;</span>{{/if}}</td>{{/each}}</tr>
-                {{/each}}
-            </tbody>
-        </table>
-    </div>
-    <a class="more-link" href="{{this.link}}">{{#if this.more}}See all matches{{else}}Open in table view{{/if}} &rarr;</a>
-    {{else}}
-    {{#if q}}{{#unless tooShort}}<p class="hint">Nothing found.</p>{{/unless}}{{/if}}
+    {{#each sections}}
+    <section id="{{this.id}}">
+        <h2 class="category">{{this.title}}{{#if this.note}} <small>{{this.note}}</small>{{/if}}</h2>
+        {{#if this.items.length}}
+        <ul class="mine">
+            {{#each this.items}}
+            <li>
+                <span class="kind">{{this.kind}}</span>
+                <span class="what"><strong>{{this.title}}</strong>{{#if this.detail}}<em>{{this.detail}}</em>{{/if}}</span>
+                <a href="{{this.link}}">{{this.linkText}} &rarr;</a>
+            </li>
+            {{/each}}
+        </ul>
+        {{/if}}
+        {{#each this.groups}}
+        <h3>{{this.table}}</h3>
+        <div class="results">
+            <table>
+                <thead><tr>{{#each this.columns}}<th>{{this}}</th>{{/each}}</tr></thead>
+                <tbody>
+                    {{#each this.rows}}
+                    <tr>{{#each this}}<td>{{#if this}}{{this}}{{else}}<span class="null">&mdash;</span>{{/if}}</td>{{/each}}</tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        <a class="more-link" href="{{this.link}}">{{#if this.more}}See all matches{{else}}Open in table view{{/if}} &rarr;</a>
+        {{/each}}
+    </section>
     {{/each}}
 </body>
 </html>
