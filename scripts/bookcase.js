@@ -158,6 +158,11 @@
             node.classList.add('lent');
         }
         if (book.signed) node.title += ' (signed)';
+        if (book.page) { // a bookmark ribbon, while you are part way through
+            const of = book.pages ? ` of ${book.pages} (${Math.min(100, Math.round(book.page / book.pages * 100))}%)` : '';
+            node.title += ` — you are on page ${book.page}${of}`;
+            node.append(el('span', { className: 'ribbon' }));
+        }
         return node;
     }
 
@@ -841,14 +846,18 @@
     const form = dialog.querySelector('form');
     let editing = null;
     let coverColour = false; // true until you choose a spine colour of your own
+    let savedPage = 0; // the page logged when the details were opened
 
     document.getElementById('details').onclick = async () => {
         const found = current();
         if (!found || !found.item.book) return;
         const book = data.books[found.item.book];
         try {
-            const saved = await api(`/books/${book.id}/details`, 'GET');
+            const [saved, progress] = await Promise.all([api(`/books/${book.id}/details`, 'GET'), api(`/books/${book.id}/progress`, 'GET')]);
             editing = book;
+            form.elements.page.value = progress.page || '';
+            savedPage = progress.page || 0;
+            document.getElementById('progress-text').textContent = progress.text || (book.pages ? `${book.pages} pages` : '');
             document.getElementById('details-title').textContent = book.title;
             for (const name of ['note', 'quotes', 'lentTo', 'due']) form.elements[name].value = saved[name] || '';
             form.elements.reads.value = saved.reads || '';
@@ -875,6 +884,11 @@
         try {
             await api(`/books/${book.id}/details`, 'PUT', values);
             Object.assign(book, { custom: values.colour, lentTo: values.lentTo.trim(), signed: values.signed });
+            const page = Math.max(0, Math.floor(Number(form.elements.page.value)) || 0);
+            if (page !== savedPage) {
+                const logged = await api(`/books/${book.id}/progress`, 'PUT', { page });
+                book.page = logged.page || null;
+            }
             dialog.close();
             render();
             say('Saved.');

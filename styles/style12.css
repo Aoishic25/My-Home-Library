@@ -56,3 +56,7 @@ blockquote { font-family: Georgia, serif; font-size: 1.15rem; line-height: 1.5; 
 .session { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; padding-top: 0.4rem; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 .session button { flex: none; padding: 0.1rem 0.5rem; }
 #time-hint a { color: inherit; }
+#reading-now { list-style: none; display: grid; gap: 0.8rem; }
+.now { display: grid; gap: 0.1rem; }
+.now span { font-size: 0.85rem; opacity: 0.8; }
+.now .progress { margin: 0.3rem 0 0; height: 10px; }
