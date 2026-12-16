@@ -38,7 +38,7 @@ services:
       PMA_HOST: db
       MYSQL_ROOT_PASSWORD: ${DATABASE_PASSWORD}
     ports:
-      - "8000:80"
+      - "127.0.0.1:8000:80" # this computer only: it is a way into the whole database
     depends_on:
       db:
         condition: service_healthy

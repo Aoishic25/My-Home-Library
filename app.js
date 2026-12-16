@@ -7,6 +7,8 @@ const mysql = require('mysql2');
 const path=require('path');
 const { createSchema, qualified } = require('./lib/schema');
 const { createTracker } = require('./lib/tracker/routes');
+const { createStore } = require('./lib/tracker/store');
+const { createAuth } = require('./lib/auth');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -85,6 +87,8 @@ const dbcon = {
 const conn = mysql.createPool(dbcon);
 const schema = createSchema(conn);
 const db = conn.promise();
+const store = createStore(db);
+const auth = createAuth({ store });
 
 // Verify the pool can reach the database (individual queries still get their
 // own connection on demand, so this is just a startup log, not a requirement)
@@ -100,6 +104,10 @@ conn.getConnection((err, connection) => {
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());  // To handle JSON data
 
+
+// Everything below needs the site password (the sign-in pages themselves come first)
+app.use(auth.router);
+app.use(auth.guard);
 
 // Setting static files from 'styles' directory
 app.use(express.static('styles'));
@@ -552,7 +560,7 @@ app.get('/global-search', (req, res) => {
 });
 
 // Book tracker (its own database; see lib/tracker)
-app.use('/tracker', createTracker({ pool: conn, schema, paginate }));
+app.use('/tracker', createTracker({ pool: conn, schema, paginate, store }));
 
 app.listen(port, () => {
     console.log(`Server running on http://localhost:${port}`);

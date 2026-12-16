@@ -150,3 +150,6 @@ button:active {
         padding: 15px;
     }
 }
+.account { margin: 1.5rem 0 1rem; text-align: center; font-size: 0.85rem; opacity: 0.8; }
+.account a { color: inherit; }
+.account button { padding: 0; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
