@@ -1,0 +1,24 @@
+/* Scan a book */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { min-height: 100vh; font-family: 'Trebuchet MS', sans-serif; color: #f4f1ea; background: linear-gradient(#2b2f45, #1d1a30) fixed; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; padding: 0.9rem 1rem; }
+h1 { font-size: 1.3rem; color: #ffd27a; }
+header a { color: inherit; font-size: 0.85rem; }
+main { width: min(520px, 94vw); margin: 0 auto 2rem; display: grid; gap: 1rem; }
+.card { display: grid; gap: 0.8rem; padding: 1rem; border-radius: 14px; background: rgba(0, 0, 0, 0.3); }
+video { width: 100%; max-height: 55vh; object-fit: cover; border-radius: 10px; background: #000; }
+button, input, select { font: inherit; color: inherit; padding: 0.6rem 0.8rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.4); color-scheme: dark; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.4; cursor: default; }
+#start, #add [type="submit"] { background: linear-gradient(#ffd27a, #d9a441); color: #2a1d05; border: 0; font-weight: 600; }
+.row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.row input { flex: 1; min-width: 0; }
+label { display: grid; gap: 0.25rem; font-size: 0.85rem; }
+label.tick { display: flex; align-items: center; gap: 0.5rem; }
+#add { display: grid; gap: 0.7rem; flex: 1; min-width: 220px; }
+.book { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+#cover { width: 100px; border-radius: 6px; }
+#status { min-height: 1.2em; font-size: 0.9rem; }
+#status.bad { color: #ff9b8a; }
+#owned { padding: 0.8rem; border-radius: 10px; background: rgba(255, 210, 122, 0.18); border: 1px solid #ffd27a; font-weight: 600; }

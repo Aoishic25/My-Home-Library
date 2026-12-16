@@ -337,6 +337,14 @@ Because it is `https`, the phone now offers a real **Install app** below.
 
 ---
 
+## Scanning books
+
+**Scan a book** (in the Book Tracker, or a long press on the installed app icon) reads the barcode with the phone camera, or takes a typed ISBN. It tells you first whether you already have the book, in the tracker or in the physical collection, then adds it with its title, author, pages and cover. The camera needs the `https` address (see "On your phone"). Only the ISBN is sent to Open Library (or Google Books) to look the book up.
+
+A scanned book is kept when you import a Goodreads export that does not list it. Once it appears on Goodreads, the two are matched, so it is not added twice. It is not added to Goodreads itself, or to the physical collection tables.
+
+---
+
 ## Backups
 
 Your data lives in a Docker volume, and `docker compose down -v` deletes it.
