@@ -586,7 +586,8 @@
             shine(node.closest('.case'));
             saveShelf(shelf);
         } else if (item.decor === 'cat') {
-            if (!node.classList.contains('strolling')) wake(node);
+            if (node.classList.contains('strolling')) return;
+            if (catStays() || still.matches) wake(node); else wakeThenWalk(node);
         } else if (item.decor === 'orb') {
             askTheBall();
         } else if (item.decor === 'hourglass') {
@@ -624,8 +625,9 @@
         const r = node.getBoundingClientRect();
         return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
     };
-    function wander(manual) {
-        const why = (text) => { if (manual) say(text); };
+    // Works out where a cat could go, or says why not (when asked to by a button press). Nothing moves yet.
+    function plan(manual, quiet, only) {
+        const why = (text) => { if (manual && !quiet) say(text); };
         if (catStays()) return why('Set Cat to “Wanders” in Room options first.');
         if (document.hidden) return;
         if (still.matches) return why('Your device is set to reduce motion, so the cat stays put.');
@@ -636,7 +638,7 @@
         if (drag || document.querySelector('dialog[open]') || document.activeElement === document.getElementById('find')) return why('Close whatever is open first, then try again.');
         if (cases.querySelector('.is-cat.strolling')) return why('She is already on her way somewhere.');
         if (!manual && cases.querySelector('.is-cat.awake')) return;
-        const node = cats[Math.floor(Math.random() * cats.length)];
+        const node = only && cases.contains(only) ? only : cats[Math.floor(Math.random() * cats.length)];
         const shelf = shelfById(Number(node.dataset.shelf));
         const from = Number(node.dataset.index);
         // tapping the cat selects her; she lets go of that and walks off. Another selection would shift, so she waits
@@ -648,8 +650,11 @@
         const spots = [];
         for (let at = 0; at <= others.length; at++) if (at !== from && !(pile(at - 1) && pile(at))) spots.push(at);
         if (!spots.length) return why('She has nowhere to go: her shelf needs at least one other item.');
-        if (manual && !onScreen(node)) node.scrollIntoView({ block: 'center' });
-        const at = spots[Math.floor(Math.random() * spots.length)];
+        return { node, shelf, from, at: spots[Math.floor(Math.random() * spots.length)] };
+    }
+
+    // She walks to her new spot while the books slide aside, then sits up a moment and lies down
+    function stroll({ shelf, from, at }) {
         const [cat] = shelf.items.splice(from, 1);
         shelf.items.splice(at, 0, cat);
         strollMs = 3000;
@@ -664,8 +669,26 @@
         now.classList.toggle('goes-right', sideways < 0);
         setTimeout(() => {
             now.classList.remove('strolling', 'goes-right');
-            wake(now); // a stretch and a yawn, and back to sleep
+            now.classList.add('settling');
+            setTimeout(() => now.classList.remove('settling'), 1100);
         }, 3050);
+    }
+
+    // She wakes and stretches, and once she is sitting up she walks off (if she can) instead of going back to sleep first
+    const walkers = new WeakMap();
+    function wakeThenWalk(node) {
+        wake(node);
+        clearTimeout(walkers.get(node));
+        walkers.set(node, setTimeout(() => {
+            const p = plan(true, true, node);
+            if (p) stroll(p);
+        }, 4300));
+    }
+    function wander(manual) {
+        const p = plan(manual, false);
+        if (!p) return;
+        if (manual && !onScreen(p.node)) p.node.scrollIntoView({ block: 'center' });
+        wakeThenWalk(p.node);
     }
     function wanderLater(first) {
         setTimeout(() => { wander(false); wanderLater(false); }, (first ? 8000 : 25000) + Math.random() * 30000);
