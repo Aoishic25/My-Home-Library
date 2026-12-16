@@ -448,6 +448,8 @@ main section.shelf { scroll-margin-top: 3.6rem; } /* clear of the search box whe
 .leg.fb { transform-origin: 80px 40px; }
 .is-cat.strolling .trunk, .is-cat.strolling .walk-head { animation: cat-bob 0.21s ease-in-out infinite alternate; }
 .is-cat.strolling .pose-walk .tail { transform-origin: 90px 30px; animation: cat-tail 1s ease-in-out infinite alternate; }
+.is-cat.settling .pose-curled { display: none; }
+.is-cat.settling .pose-sit { display: inline; }
 @keyframes cat-step { from { rotate: -22deg; } to { rotate: 22deg; } }
 @keyframes cat-bob { from { translate: 0 0; } to { translate: 0 -1.400px; } }
 
