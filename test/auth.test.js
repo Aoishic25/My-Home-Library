@@ -96,6 +96,20 @@ async function withPassword(t) {
     return s;
 }
 
+test('the files a phone needs to install the app are open, but nothing else is', async (t) => {
+    const { go, base } = await withPassword(t);
+    // the real guard let /manifest.webmanifest through to whatever serves it; here nothing does, so a 404 means "not blocked"
+    for (const open of ['/manifest.webmanifest', '/sw.js', '/icon-192.png', '/apple-touch-icon.png']) {
+        assert.equal((await go(open)).status, 404, open + ' is not blocked by the sign-in check');
+    }
+    for (const closed of ['/manifest.webmanifest.bak', '/data', '/sw.js/../data']) {
+        assert.notEqual((await go(closed)).status, 404, closed + ' still needs sign-in');
+    }
+    // only reading is open: a POST to an open path still needs sign-in
+    const post = await fetch(base + '/sw.js', { method: 'POST', redirect: 'manual', headers: { accept: 'text/html' } });
+    assert.ok([302, 401].includes(post.status), "not open to a POST");
+});
+
 test('without signing in, pages go to the sign-in page and requests are refused', async (t) => {
     const { go, base } = await withPassword(t);
     const page = await go('/tracker/bookcase?a=1');
