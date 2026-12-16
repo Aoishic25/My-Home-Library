@@ -153,3 +153,7 @@ button:active {
 .account { margin: 1.5rem 0 1rem; text-align: center; font-size: 0.85rem; opacity: 0.8; }
 .account a { color: inherit; }
 .account button { padding: 0; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
+
+.loans { display: grid; gap: 0.2rem; width: min(520px, 90vw); margin: 0 auto 1rem; padding: 0.7rem 1rem; border-radius: 12px; background: rgba(20, 15, 40, 0.65); border: 1px solid rgba(255, 210, 122, 0.5); color: #fff3d6; text-decoration: none; font-size: 0.9rem; text-align: left; }
+.loans strong { color: #ffd27a; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.75rem; }
+.loans .overdue { color: #ff9b8a; font-weight: 600; }
