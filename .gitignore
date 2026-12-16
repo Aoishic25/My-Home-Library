@@ -5,3 +5,4 @@ phpmyadmin/
 docker/db/init/*.sql
 .history/
 backups/
+autostart.log

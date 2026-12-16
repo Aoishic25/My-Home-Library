@@ -84,6 +84,9 @@ My-Home-Library/
 ├── docker-compose.yml      # App + MySQL + phpMyAdmin, wired together
 ├── docker-compose.dev.yml  # Auto-update: copy saved files into the running app
 ├── start.cmd               # Windows: double-click to start with auto-update
+├── install-autostart.cmd   # Windows: double-click so the site starts when you sign in
+├── remove-autostart.cmd    # ...and to turn that off again
+├── autostart.ps1           # What runs at sign-in: waits for Docker, then starts the site
 ├── .env.example            # Template for the required .env values
 ├── docker/db/init/         # MySQL seed data (gitignored — see its own README)
 ├── vendor/                 # Third-party libraries (native/phpMyAdmin setup only)
@@ -307,6 +310,10 @@ node app.js
 ```
 
 6. Open your browser and navigate to `http://localhost:3000`.
+
+### Starts by itself
+
+Double-click `install-autostart.cmd` once. From then on, signing in to Windows starts the site: it waits for Docker Desktop, then brings the library up (it takes a minute or two). It writes what it did to `autostart.log`. Docker Desktop itself must be set to start when you sign in (the script tells you if it is not). `remove-autostart.cmd` turns it off. Auto-update still needs `start.cmd`: the sign-in start runs the site as it was last built.
 
 ---
 
