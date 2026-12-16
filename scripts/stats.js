@@ -93,6 +93,7 @@
         $('year').replaceChildren(...data.years.map((y) => new Option(y, y, false, y === data.year)));
         goal();
         streak();
+        $('save-wrap').disabled = !data.count;
         readingTime();
 
         const tile = (value, label) => el('div', 'tile', el('strong', '', String(value)), el('span', '', label));
@@ -140,6 +141,19 @@
             $('quote-from').textContent = `${pick.title} — ${pick.author}`;
         }
     }
+
+    // "My 2026 in books", drawn from what is on the page and saved as a picture
+    $('save-wrap').onclick = () => {
+        const canvas = document.createElement('canvas');
+        window.WrapUp.draw(canvas, data);
+        canvas.toBlob((blob) => {
+            const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `my-${data.year}-in-books.png` });
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+        });
+    };
 
     async function load(year) {
         data = await api(`/stats/data${year ? `?year=${year}` : ''}`);
