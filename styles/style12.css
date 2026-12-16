@@ -60,3 +60,8 @@ blockquote { font-family: Georgia, serif; font-size: 1.15rem; line-height: 1.5; 
 .now { display: grid; gap: 0.1rem; }
 .now span { font-size: 0.85rem; opacity: 0.8; }
 .now .progress { margin: 0.3rem 0 0; height: 10px; }
+#years { list-style: none; display: grid; gap: 0.7rem; margin-top: 0.6rem; }
+.year-row { display: grid; grid-template-columns: 3.2rem 1fr; gap: 0.1rem 0.8rem; align-items: center; }
+.year-row .progress { margin: 0; height: 10px; }
+.year-row > span { grid-column: 2; font-size: 0.82rem; opacity: 0.8; }
+.year-row.current strong { color: #ffd27a; }

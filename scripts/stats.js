@@ -128,6 +128,22 @@
             fact('Top rated', best && best.rating ? best : null, best && '★'.repeat(best.rating || 0))
         ].filter(Boolean));
 
+        // every year side by side, and this year against last year at the same date
+        const { rows, sameTime } = data.compare;
+        $('years-card').hidden = rows.length < 2;
+        const peak = Math.max(1, ...rows.map((r) => r.count));
+        const MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        $('years').replaceChildren(...rows.map((r) => el('li', r.year === data.year ? 'year-row current' : 'year-row',
+            el('strong', '', String(r.year)),
+            el('div', 'progress', Object.assign(el('span', ''), { style: `width: ${r.count / peak * 100}%` })),
+            el('span', '', `${r.count} ${r.count === 1 ? 'book' : 'books'} · ${r.pages.toLocaleString()} pages · ${r.rating ? `${r.rating} ★ · ` : ''}busiest ${MONTH[r.busiest - 1]}`))));
+        if (sameTime) {
+            const gap = sameTime.now - sameTime.then;
+            $('years-text').textContent = `By today in ${sameTime.previous} you had finished ${sameTime.then}; this year ${sameTime.now}${gap ? ` (${gap > 0 ? '+' : ''}${gap})` : ' (the same)'}.`;
+        } else {
+            $('years-text').textContent = '';
+        }
+
         // books you are part way through, from the page you last logged on the bookcase
         $('reading-card').hidden = !data.reading.length;
         $('reading-now').replaceChildren(...data.reading.map((b) => el('li', 'now',
