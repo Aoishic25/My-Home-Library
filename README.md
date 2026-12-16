@@ -80,6 +80,9 @@ My-Home-Library/
 ├── test/                   # Unit tests (`npm test`)
 ├── backup.cmd              # Double-click to save a copy of all your data
 ├── restore.cmd             # Drag a backup onto it to put it back
+├── install-backups.cmd     # Double-click once: a backup is saved by itself every day
+├── remove-backups.cmd      # ...and to turn that off again
+├── backup-auto.ps1         # What the daily task runs: back up, keep the newest 10, copy elsewhere
 ├── Dockerfile              # Builds the Node app image
 ├── docker-compose.yml      # App + MySQL + phpMyAdmin, wired together
 ├── docker-compose.dev.yml  # Auto-update: copy saved files into the running app
@@ -328,6 +331,7 @@ With the site running, connect the phone to the same Wi-Fi as the computer (or c
 Your data lives in a Docker volume, and `docker compose down -v` deletes it.
 
 - **Back up:** double-click `backup.cmd`. It saves every database to `backups\library-<date>.sql`.
+- **Back up every day, by itself:** double-click `install-backups.cmd` once. A backup is saved daily at 12:00 (or at your next sign-in if the computer was off), the newest 10 are kept, and what happened is written to `backup.log`. To also copy each one somewhere safer, put that folder's path (a USB stick, a OneDrive folder) on one line in a file called `backup-copy-to.txt`. `remove-backups.cmd` turns it off.
 - **Restore:** drag one of those files onto `restore.cmd` and type `YES`. This replaces what is there now.
 
 Backups hold your personal library, so `backups/` is left out of git. Keep a copy somewhere else too.

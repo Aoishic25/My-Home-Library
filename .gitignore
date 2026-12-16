@@ -6,3 +6,5 @@ docker/db/init/*.sql
 .history/
 backups/
 autostart.log
+backup.log
+backup-copy-to.txt
