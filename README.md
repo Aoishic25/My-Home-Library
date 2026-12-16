@@ -322,7 +322,9 @@ Double-click `install-autostart.cmd` once. From then on, signing in to Windows s
 
 ## On your phone
 
-With the site running, connect the phone to the same Wi-Fi as the computer (or connect the computer to the phone's hotspot), and open `http://<computer address>:3000`. `ipconfig` shows the computer's **IPv4 Address**. The site has no login, so only do this on a network you trust.
+With the site running, connect the phone to the same Wi-Fi as the computer (or connect the computer to the phone's hotspot), and open `http://<computer address>:3000`. `ipconfig` shows the computer's **IPv4 Address**. The site asks for its password once on each device.
+
+**As an app:** in Chrome on Android choose ⋮ → **Install app** (or **Add to Home Screen**); in Safari on iPhone choose Share → **Add to Home Screen**. The library then opens full screen from its own icon, on the bookcase. It needs the computer to be on and reachable; the app keeps no copy of your library on the phone.
 
 ---
 
