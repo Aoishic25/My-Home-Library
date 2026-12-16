@@ -43,16 +43,28 @@
             $('goal-text').textContent = `${count} books in ${year}. Set a goal to track it.`;
             return;
         }
+        // the pace is worked out by the server, so the bookcase trophy says the same
+        const p = data.progress;
         let pace = '';
-        const now = new Date();
-        if (year === now.getFullYear() && count < target) {
-            const passed = (now - new Date(year, 0, 1)) / (new Date(year + 1, 0, 1) - new Date(year, 0, 1));
-            const behind = Math.round(target * passed - count);
-            pace = behind > 0 ? ` ${behind} behind pace.` : ' On track.';
+        if (p && p.pace) {
+            pace = { ahead: ` ${p.by} ahead of pace.`, behind: ` ${p.by} behind pace.`, on: ' Right on pace.' }[p.pace];
+            if (p.projected) pace += ` At this rate: about ${p.projected} by the end of ${year}.`;
         }
         $('goal-text').textContent = count >= target
             ? `Goal reached: ${count} of ${target} books.`
             : `${count} of ${target} books, ${target - count} to go.${pace}`;
+    }
+
+    // Days in a row, up to today, with a finished book or a timed session
+    function streak() {
+        const days = new Set([...data.sessions.map((s) => s.day), ...data.read.map((b) => b.dateRead)]);
+        const note = $('streak');
+        const day = (ago) => new Date(Date.now() - ago * 86400000).toLocaleDateString('en-CA');
+        let ago = days.has(day(0)) ? 0 : 1; // a streak is not broken until a whole day passes
+        let length = 0;
+        while (days.has(day(ago + length))) length++;
+        note.hidden = length < 2 || data.year !== new Date().getFullYear();
+        note.textContent = `${length}-day reading streak${ago ? ': read today to keep it going' : ''}.`;
     }
 
     const length = (minutes) => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`);
@@ -80,6 +92,7 @@
     function draw() {
         $('year').replaceChildren(...data.years.map((y) => new Option(y, y, false, y === data.year)));
         goal();
+        streak();
         readingTime();
 
         const tile = (value, label) => el('div', 'tile', el('strong', '', String(value)), el('span', '', label));

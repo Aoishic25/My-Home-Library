@@ -33,6 +33,10 @@ test('a switched-off light is remembered, and only lights can be switched off', 
     assert.deepEqual(arrange([{ book_id: null, decor: 'lantern', orientation: 'off' }], []), [{ decor: 'lantern', o: 'off' }]);
 });
 
+test('the reading trophy is a decoration that cannot be switched off', () => {
+    assert.deepEqual(cleanItems([{ decor: 'trophy' }, { decor: 'trophy', o: 'off' }]), [{ decor: 'trophy' }, { decor: 'trophy' }]);
+});
+
 test('a window remembers its weather, and the tree its lights', () => {
     assert.deepEqual(cleanItems([{ decor: 'window', o: 'snow' }, { decor: 'window', o: 'hail' }, { decor: 'tree', o: 'off' }, { decor: 'stockings', o: 'off' }]),
         [{ decor: 'window', o: 'snow' }, { decor: 'window' }, { decor: 'tree', o: 'off' }, { decor: 'stockings' }]);

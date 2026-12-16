@@ -53,3 +53,31 @@ test('cleanSession needs some minutes and a real day', () => {
     assert.equal(cleanSession({ minutes: 0, day: '2026-12-15' }), null);
     assert.equal(cleanSession({ minutes: 20, day: '2026-02-30' }), null);
 });
+
+test('a reading goal measures the pace against an even spread over the year', () => {
+    const { goalProgress } = require('../lib/tracker/reading');
+    const read = (n, year = 2026) => Array.from({ length: n }, (_, i) => ({ dateRead: `${year}-0${1 + (i % 9)}-15` }));
+    const midYear = new Date(2026, 6, 2); // just past half way: 12 of 24 books would be on pace
+
+    assert.deepEqual(goalProgress(read(12), 24, midYear), { year: 2026, target: 24, read: 12, done: false, fraction: 0.5, pace: 'on', by: 0, projected: 24 });
+    const ahead = goalProgress(read(16), 24, midYear);
+    assert.equal(ahead.pace, 'ahead');
+    assert.equal(ahead.by, 4);
+    assert.equal(goalProgress(read(7), 24, midYear).pace, 'behind');
+    assert.equal(goalProgress(read(7), 24, midYear).by, 5);
+
+    // only this year's books count, and undated ones do not
+    assert.equal(goalProgress([...read(3), ...read(5, 2025), { dateRead: null }], 24, midYear).read, 3);
+
+    const done = goalProgress(read(24), 24, midYear);
+    assert.equal(done.done, true);
+    assert.equal(done.fraction, 1);
+    assert.equal(done.pace, '');
+    assert.equal(goalProgress(read(30), 24, midYear).fraction, 1, 'the cup never overflows');
+
+    // no goal set: nothing to measure
+    const none = goalProgress(read(4), 0, midYear);
+    assert.deepEqual([none.fraction, none.pace, none.done, none.projected], [0, '', false, null]);
+    // too early in the year to say where the pace leads
+    assert.equal(goalProgress(read(1), 24, new Date(2026, 0, 5)).projected, null);
+});

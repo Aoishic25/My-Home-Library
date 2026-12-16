@@ -453,6 +453,12 @@ main section.shelf { scroll-margin-top: 3.6rem; } /* clear of the search box whe
 @keyframes cat-step { from { rotate: -22deg; } to { rotate: 22deg; } }
 @keyframes cat-bob { from { translate: 0 0; } to { translate: 0 -1.400px; } }
 
+/* ---- The reading trophy ---- */
+.is-trophy .goal-fill { transition: y 1.2s ease-out, height 1.2s ease-out; }
+.is-trophy .trophy-star { transform-box: fill-box; transform-origin: center; animation: twinkle 1.6s ease-in-out infinite alternate; }
+.is-trophy.done { filter: drop-shadow(0 0 8px rgba(255, 214, 110, 0.7)); }
+@media (prefers-reduced-motion: reduce) { .is-trophy .trophy-star, .is-trophy .goal-fill { animation: none; transition: none; } }
+
 /* ---- The window shows the real time of day; the tree and its lights; the quote frame ---- */
 .is-window { --sky-a: #5fb0ea; --sky-b: #cfeaff; --hill: #6aa86a; --hill2: #4f8f58; }
 body.dusk .is-window { --sky-a: #4f4392; --sky-b: #ff9f6b; --hill: #44645a; --hill2: #31504b; }
