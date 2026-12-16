@@ -188,7 +188,7 @@ Created automatically the first time it is needed, and not reachable through the
 | `/tracker/import` | POST | Import a Goodreads library export (`text/csv` body) |
 | `/tracker/shelves` | POST | Add a shelf; `/:id/rename`, `/:id/delete`, `/:id/move` change one |
 | `/tracker/books/:bookId/shelves` | POST | Add a book to your shelf; `/:id/remove` takes it off |
-| `/search` | GET | Search every text column of every table (`?q=`) |
+| `/search` | GET | Search every text column of every table, plus your tracker books and notes (`?q=`), sorted under headings |
 | `/anime-manga` | GET | Anime & Manga browser (tabbed, 25 per page; `?tab=&apage=&mpage=`) |
 | `/watchlist` | GET | Watchlist — Shows & Movies (tabbed, 25 per page; `?tab=&spage=&mpage=`) |
 | `/names` | GET | Library of Names page |
@@ -452,7 +452,7 @@ Arrangements and looks are saved in the database, so they are the same on every 
 - Browse your Watchlist (shows and movies) in a tabbed layout
 - Names, Anime/Manga and Watchlist are paginated server-side (50, 25 and 25 per page) with Prev/Next controls
 - Explore the Library of Names — filter by Male, Female, Unisex, Latin, or Japanese with AJAX table loading; Japanese names include colour-coded gender badges
-- Search: one box that searches titles, authors, anime, manga, names and meanings across all four databases
+- Search: one box that searches titles, authors, anime, manga, names and meanings across all four databases, and also your tracker books and notes. Results are sorted under headings (with counts to jump to), and a book links to its place on the bookcase
 - Browse, edit and delete rows in any table (25 per page, sortable, filterable) — tables with a primary key get inline Edit/Delete buttons
 - Safe by construction: database, table and column names are checked against the real schema (`lib/schema.js`) before they reach any SQL, so only `Shelf`, `Collection`, `Names` and `Writer` are reachable (unit-tested, see [Testing](#testing))
 - Add data to any table via the dynamic form page — supports text inputs, foreign key dropdowns, and radio buttons (Type for anime, Gender for Japanese names)

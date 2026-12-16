@@ -1244,5 +1244,13 @@
         resized = setTimeout(fitLettering, 150);
     });
 
-    load().then(measureCovers).catch((err) => say(err.message, true));
+    // arriving from a search result (/tracker/bookcase?find=title): go straight to that book
+    function findFromAddress() {
+        const wanted = new URLSearchParams(location.search).get('find');
+        if (!wanted) return;
+        finder.value = wanted;
+        find(0);
+    }
+
+    load().then(measureCovers).then(findFromAddress).catch((err) => say(err.message, true));
 })();

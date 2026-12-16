@@ -9,6 +9,7 @@ const { createSchema, qualified } = require('./lib/schema');
 const { createTracker } = require('./lib/tracker/routes');
 const { createStore } = require('./lib/tracker/store');
 const { createAuth } = require('./lib/auth');
+const { organise, snippet } = require('./lib/search');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -517,7 +518,7 @@ const GLOBAL_LIMIT = 10;
 app.get('/search', async (req, res) => {
     const q = (req.query.q || '').toString().trim();
     if (q.length < 2) {
-        return res.render('search', { q, tooShort: q.length > 0, groups: [], totalHits: 0 });
+        return res.render('search', { q, tooShort: q.length > 0, sections: [], totalHits: 0 });
     }
     try {
         const tables = (await schema.allTables()).filter((t) => t.columns.some((c) => c.isText));
@@ -542,10 +543,33 @@ app.get('/search', async (req, res) => {
             };
         }))).filter(Boolean);
 
+        // the Book Tracker lives in its own database, so its books and notes are looked up here
+        const [bookRows] = await db.query(
+            `SELECT id, title, author, status, my_rating, date_read FROM tracker.books
+             WHERE title LIKE ? OR author LIKE ? OR isbn LIKE ? ORDER BY (status = 'read') DESC, title LIMIT ?`,
+            [pattern, pattern, pattern, GLOBAL_LIMIT + 1]);
+        const [noteRows] = await db.query(
+            `SELECT b.id, b.title, d.note, d.quotes, d.lent_to FROM tracker.details d JOIN tracker.books b ON b.id = d.book_id
+             WHERE d.note LIKE ? OR d.quotes LIKE ? OR d.lent_to LIKE ? LIMIT ?`,
+            [pattern, pattern, pattern, GLOBAL_LIMIT]);
+        const mine = [
+            ...bookRows.slice(0, GLOBAL_LIMIT).map((b) => ({
+                kind: 'Book', title: b.title, detail: [b.author, b.status === 'read' ? (b.date_read ? `read ${String(b.date_read).slice(0, 10)}` : 'read') : b.status,
+                    b.my_rating ? '★'.repeat(b.my_rating) : ''].filter(Boolean).join(' · '),
+                link: `/tracker/bookcase?find=${encodeURIComponent(b.title)}`, linkText: 'Find on the bookcase'
+            })),
+            ...noteRows.map((n) => {
+                const field = [n.note, n.quotes, n.lent_to ? `Lent to ${n.lent_to}` : ''].find((t) => t && t.toLowerCase().includes(q.toLowerCase())) || n.note || '';
+                return { kind: 'Note', title: n.title, detail: snippet(field, q), link: `/tracker/bookcase?find=${encodeURIComponent(n.title)}`, linkText: 'Find on the bookcase' };
+            })
+        ];
+
+        const sections = organise(groups, mine);
         res.render('search', {
             q,
-            groups,
-            totalHits: groups.reduce((n, g) => n + g.rows.length, 0)
+            sections,
+            more: bookRows.length > GLOBAL_LIMIT,
+            totalHits: sections.reduce((n, s) => n + s.count, 0)
         });
     } catch (err) {
         console.error('Error in global search:', err);
