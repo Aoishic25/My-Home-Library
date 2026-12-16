@@ -441,7 +441,7 @@ Arrangements and looks are saved in the database, so they are the same on every 
 
 ## My Reading
 
-**My Reading** (linked from the tracker and the bookcase) shows a yearly goal (with how far ahead of or behind an even pace you are, where that pace leads, and your reading streak), a calendar of the covers you finished, a wrap-up, and the books you have lent out. Finish dates come from the CSV import; a sync records the day it first sees a book marked read. Your notes are never changed by syncing, but an import that no longer lists a book removes them with it.
+**My Reading** (linked from the tracker and the bookcase) shows a yearly goal (with how far ahead of or behind an even pace you are, where that pace leads, and your reading streak), a calendar of the covers you finished, a wrap-up, and the books you have lent out. Books lent out that are overdue, or due within three days, also show as a reminder on the homepage. Finish dates come from the CSV import; a sync records the day it first sees a book marked read. Your notes are never changed by syncing, but an import that no longer lists a book removes them with it.
 
 ---
 

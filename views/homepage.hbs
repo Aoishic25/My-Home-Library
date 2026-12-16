@@ -17,6 +17,12 @@
 
 <body>
     <h1>{{welcomeMessage}}</h1>
+    {{#if loans.length}}
+    <a class="loans" href="/tracker/stats" title="Open My Reading">
+        <strong>Lent out</strong>
+        {{#each loans}}<span class="{{#if this.overdue}}overdue{{/if}}">{{this.title}} &mdash; {{this.lentTo}}, {{this.text}}</span>{{/each}}
+    </a>
+    {{/if}}
     <div class="container">
         <button id="btn1" onclick="openPhpMyAdmin()">{{createDB}}</button>
         <button id="btn2" onclick="openAddData()">{{addDatabutton}}</button>

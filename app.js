@@ -10,6 +10,7 @@ const { createTracker } = require('./lib/tracker/routes');
 const { createStore } = require('./lib/tracker/store');
 const { createAuth } = require('./lib/auth');
 const { organise, snippet } = require('./lib/search');
+const { reminders } = require('./lib/loans');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -147,8 +148,15 @@ app.set('view engine', 'hbs');
 app.set('views', './views');
 
 // Routes
-app.get('/', (req, res) => {
+app.get('/', async (req, res) => {
+    let loans = [];
+    try {
+        loans = reminders(await store.loans(), new Date().toLocaleDateString('en-CA'));
+    } catch (err) {
+        console.error('Could not look up lent books:', err.message); // the homepage still opens without the reminder
+    }
     res.render('homepage', {
+        loans,
         title: 'My Home Library',
         welcomeMessage: 'Welcome to My Home Library',
         createDB: 'Create Database/Table(s)',
