@@ -178,6 +178,20 @@ window.Decor = (() => {
         + '<circle cx="10" cy="9" r="3" fill="#c79f45"/><circle cx="50" cy="9" r="3" fill="#c79f45"/>'
         + stocking(17, 17, '#c4323a', '#ffffff') + stocking(32, 17, '#2f7d4a', '#e8c25a') + stocking(46, 17, '#ffffff', '#c4323a');
 
+    // ---- the reading trophy: its cup fills as you work towards the year's reading goal ----
+    const BOWL = 'M18 14H52V32C52 45 44 54 35 54C26 54 18 45 18 32Z';
+    const trophyArt = () => `<defs><clipPath id="trophy-bowl"><path d="${BOWL}"/></clipPath></defs>`
+        + '<path d="M18 20H9C9 33 14 40 24 42M52 20H61C61 33 56 40 46 42" stroke="#9c7424" stroke-width="4.200" fill="none" stroke-linecap="round"/>'
+        + '<path d="M18 20H9C9 33 14 40 24 42M52 20H61C61 33 56 40 46 42" stroke="#d9b24a" stroke-width="2" fill="none" stroke-linecap="round"/>'
+        + '<rect x="31" y="53" width="8" height="15" fill="#b78a2e"/><path d="M24 67H46L49 76H21Z" fill="#c79f3a"/>'
+        + '<rect x="16" y="76" width="38" height="10" rx="2" fill="#5b3a22"/><rect x="26" y="78.500" width="18" height="5" rx="1" fill="#e8d9b0"/>'
+        + `<path d="${BOWL}" fill="#efe6cf" opacity=".5"/>`
+        + `<g clip-path="url(#trophy-bowl)"><rect class="goal-fill" x="16" y="54" width="40" height="0" fill="#ffb03a"/></g>`
+        + `<path d="${BOWL}" stroke="#9c7424" stroke-width="2.200" fill="none" stroke-linejoin="round"/>`
+        + '<path d="M16 14H54" stroke="#d9b24a" stroke-width="3.200" stroke-linecap="round"/>'
+        + '<path d="M23 21Q22 34 29 45" stroke="#ffffff" stroke-opacity=".6" stroke-width="2.600" fill="none" stroke-linecap="round"/>'
+        + '<path class="trophy-star" display="none" d="M35 -4L37.600 2.200L44.200 2.800L39.200 7.200L40.700 13.600L35 10.200L29.300 13.600L30.800 7.200L25.800 2.800L32.400 2.200Z" fill="#fff0a0"/>';
+
     const ART = {
         plant: { name: 'Plant', w: 62, h: 108, svg: plant() },
         lamp: { name: 'Lamp', w: 66, h: 132, svg: '<rect x="17" y="123" width="32" height="8" rx="3" fill="#a8854a"/><path d="M27 124C12 117 10 97 22 85C27 80 29 74 29 68H37C37 74 39 80 44 85C56 97 54 117 39 124Z" fill="#3f7f8c"/><path d="M21 92Q15 105 24 117" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M15 103Q33 110 51 103" stroke="#d9b96a" stroke-width="1.5" fill="none"/><rect x="30" y="56" width="6" height="13" fill="#b8975a"/><ellipse class="bulb" cx="33" cy="61" rx="26" ry="3.5" fill="#fff6cf"/><path class="shade" d="M17 16H49L61 60Q33 66 5 60Z" fill="#f4d79a"/><path d="M41 16H49L61 60Q54 62 48 62Z" fill="#8a5a20" opacity=".22"/><path d="M19 17L10 60M26 17L21 62M33 17V63M40 17L45 62M47 17L56 60" stroke="#b88a42" stroke-opacity=".4" fill="none"/><path d="M17 16H49" stroke="#b8894a" stroke-width="3" stroke-linecap="round"/><path d="M5 60Q33 66 61 60" stroke="#b8894a" stroke-width="3" fill="none"/><path d="M33 15V10" stroke="#b8975a" stroke-width="2"/><circle cx="33" cy="9" r="3" fill="#b8975a"/>' },
@@ -196,12 +210,13 @@ window.Decor = (() => {
         clock: { name: 'Mantel clock', w: 70, h: 80, svg: '<rect x="33.5" y="4" width="3" height="5" fill="#a9813f"/><circle cx="35" cy="3.5" r="3" fill="#c79f45"/><path d="M7 71V36a28 28 0 0 1 56 0v35z" fill="#6b442c"/><path d="M11 70V37a24 24 0 0 1 48 0v33" stroke="#8f6340" stroke-width="1.5" fill="none"/><circle cx="35" cy="39" r="21" fill="#c79f45"/><circle cx="35" cy="39" r="18" fill="#f8f1df"/><path d="M35 23V26M35 52V55M19 39H22M48 39H51" stroke="#2b2b2b" stroke-width="1.8"/><path d="M43 25.1L42 26.9M48.9 31L47.1 32M48.9 47L47.1 46M43 52.9L42 51.1M27 52.9L28 51.1M21.1 47L22.9 46M21.1 31L22.9 32M27 25.1L28 26.9" stroke="#555" stroke-width=".9"/><path class="hand hour" d="M35 39V29" stroke="#222" stroke-width="2.6" stroke-linecap="round"/><path class="hand minute" d="M35 39V25" stroke="#222" stroke-width="1.6" stroke-linecap="round"/><circle cx="35" cy="39" r="2" fill="#c79f45"/><path d="M22 34Q26 25 36 23" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M20 65H50" stroke="#c79f45" stroke-width="1.5"/><rect x="2" y="69" width="66" height="7" rx="2" fill="#4a2e1d"/><path d="M5 71H65" stroke="#fff" stroke-opacity=".2"/><ellipse cx="11" cy="77.5" rx="5" ry="2.5" fill="#a9813f"/><ellipse cx="59" cy="77.5" rx="5" ry="2.5" fill="#a9813f"/>' },
         window: { name: 'Window', w: 80, h: 102, svg: windowArt() },
         tree: { name: 'Christmas tree', w: 62, h: 98, svg: treeArt() },
-        stockings: { name: 'Stockings', w: 60, h: 100, svg: stockingsArt() }
+        stockings: { name: 'Stockings', w: 60, h: 100, svg: stockingsArt() },
+        trophy: { name: 'Reading trophy', w: 70, h: 90, svg: trophyArt() }
     };
 
     // size on the shelf, next to books 160 to 215 tall
     const SIZES = {
-        window: [150, 195], tree: [120, 194], stockings: [112, 187],
+        trophy: [92, 150], window: [150, 195], tree: [120, 194], stockings: [112, 187],
         plant: [112, 195], lamp: [107, 214], cat: [190, 102], ivy: [120, 206], bookend: [70, 158],
         candle: [58, 140], globe: [128, 192], teacup: [95, 105], hourglass: [80, 157], orb: [116, 140],
         owl: [106, 159], frame: [140, 174], lantern: [86, 183], pumpkin: [150, 122], clock: [135, 154]
@@ -214,7 +229,7 @@ window.Decor = (() => {
 
     // Where each drawing meets the shelf, and the middle and half-width of what touches it
     const FOOT = {
-        window: [102, 40, 34], tree: [98, 31, 26], stockings: [100, 30, 28],
+        trophy: [86, 35, 19], window: [102, 40, 34], tree: [98, 31, 26], stockings: [100, 30, 28],
         plant: [106, 31, 16], lamp: [131, 33, 17], cat: [57, 56, 44], ivy: [120, 35, 14], bookend: [88, 21, 18],
         candle: [82, 17, 15], globe: [102, 34, 20], teacup: [66, 28, 26], hourglass: [92, 24, 20], orb: [78, 33, 22],
         owl: [80.5, 28, 22], frame: [89, 37, 33], lantern: [95, 23, 17], pumpkin: [62, 38, 30], clock: [80, 35, 33]

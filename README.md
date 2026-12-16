@@ -420,6 +420,7 @@ Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are 
 | Jump to a shelf | Pick one from **Jump to…** at the top, or from the corner once you have scrolled down |
 | More decorations | A **window** that shows the real time of day (tap it for snow or rain), a **Christmas tree** with twinkling lights (tap to switch them off) and a rack of **stockings**; tap the **picture frame** for a quote from your books |
 | Wandering cat and sound | The cat wakes now and then, strolls to another spot on her shelf and curls up there (switch it off under Room options → Cat). Room options → **Sound** plays a crackling fireplace or falling rain, made in the browser, with a volume slider |
+| Reading trophy | Add the **Reading trophy** from Decorate…: its cup fills as you work towards the year's reading goal (set on My Reading), shows a star when you reach it, and tapping it tells you how you are doing against an even pace |
 | Find a book | Type part of a title or author in **Find a book**; press **Enter** for the next match |
 | Go back to your look | Choose **Your own** under **Theme** to return to the wood, wall and wallpaper you last set yourself |
 | Keep favourites | Select a book, then **☆ Top 12**; the shelf is made for you |
@@ -432,7 +433,7 @@ Arrangements and looks are saved in the database, so they are the same on every 
 
 ## My Reading
 
-**My Reading** (linked from the tracker and the bookcase) shows a yearly goal, a calendar of the covers you finished, a wrap-up, and the books you have lent out. Finish dates come from the CSV import; a sync records the day it first sees a book marked read. Your notes are never changed by syncing, but an import that no longer lists a book removes them with it.
+**My Reading** (linked from the tracker and the bookcase) shows a yearly goal (with how far ahead of or behind an even pace you are, where that pace leads, and your reading streak), a calendar of the covers you finished, a wrap-up, and the books you have lent out. Finish dates come from the CSV import; a sync records the day it first sees a book marked read. Your notes are never changed by syncing, but an import that no longer lists a book removes them with it.
 
 ---
 

@@ -223,7 +223,7 @@
     const LIGHTS = ['lamp', 'candle', 'lantern', 'tree'];
     const WEATHER = ['snow', 'rain'];
     const HINTS = {
-        window: 'tap to change the weather', tree: 'tap to switch the tree lights', frame: 'tap for a quote from your books',
+        trophy: 'tap to see your reading goal', window: 'tap to change the weather', tree: 'tap to switch the tree lights', frame: 'tap for a quote from your books',
         lamp: 'tap to switch the light', candle: 'tap to light or snuff it', lantern: 'tap to light or snuff it',
         cat: 'tap to wake it', orb: 'tap to pick your next read', hourglass: 'tap to time your reading'
     };
@@ -236,7 +236,30 @@
         node.innerHTML = decor.svg;
         node.classList.add(`is-${type}`);
         if (type === 'clock') setClock(node);
+        if (type === 'trophy') paintTrophy(node);
         return node;
+    }
+
+    // ---- the reading trophy: the cup fills as the year's reading goal is met ----
+    function goalLine() {
+        const { year, target, read, done, pace, by, projected } = data.goal;
+        if (!target) return `No reading goal for ${year} yet. Set one on My Reading and the trophy fills as you read.`;
+        const books = `${read} of ${target} book${target === 1 ? '' : 's'} in ${year}`;
+        if (done) return `Goal reached: ${books}!`;
+        const how = { ahead: `${by} ahead of pace`, behind: `${by} behind pace`, on: 'right on pace' }[pace];
+        return `${books}, ${how}${projected ? `. At this rate: about ${projected} by the end of the year` : ''}.`;
+    }
+
+    // the level is set as plain attributes, so the saved picture shows it too
+    function paintTrophy(node) {
+        const { target, read, done, fraction } = data.goal;
+        const fill = node.querySelector('.goal-fill');
+        const level = read ? Math.max(0.07, fraction) : 0;
+        fill.setAttribute('y', String(54 - 40 * level));
+        fill.setAttribute('height', String(40 * level));
+        if (done) node.querySelector('.trophy-star').removeAttribute('display');
+        node.classList.toggle('done', done);
+        node.title = target ? `Reading trophy: ${goalLine()}` : 'Reading trophy: tap to see your reading goal';
     }
 
     function itemNode(shelf, item, index) {
@@ -606,6 +629,8 @@
             saveShelf(shelf);
         } else if (item.decor === 'frame') {
             quoteFromFrame();
+        } else if (item.decor === 'trophy') {
+            say(goalLine());
         }
     }
 
