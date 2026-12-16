@@ -424,6 +424,8 @@ Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are 
 | Day and night | Under **Light**, choose **Day**, **Night** or **Auto** (dark from 6 pm to 7 am). At night, lamps, candles, lanterns, crystal balls and fairy lights light up what is around them |
 | Time your reading | Tap an hourglass, pick a book and a length; the sand runs, a chime sounds, and the session is logged under **Reading time** in **My Reading** |
 
+**Year by year** lines up every year you have finished books in (books, pages, rating, busiest month) and compares this year with last year *at the same date*, so a half-finished year is not set against a whole one.
+
 **Save year picture** (top right) makes a "My 2026 in books" image: books, pages, average rating, a bar for each month, your busiest month, top rated and longest book, favourite author and goal. It is drawn in the browser from the numbers on the page, with no covers, and saved as a PNG for the year shown.
 | Jump to a shelf | Pick one from **Jump to…** at the top, or from the corner once you have scrolled down |
 | More decorations | A **window** that shows the real time of day (tap it for snow or rain), a **Christmas tree** with twinkling lights (tap to switch them off) and a rack of **stockings**; tap the **picture frame** for a quote from your books |

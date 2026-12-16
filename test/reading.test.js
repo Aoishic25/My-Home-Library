@@ -81,3 +81,35 @@ test('a reading goal measures the pace against an even spread over the year', ()
     // too early in the year to say where the pace leads
     assert.equal(goalProgress(read(1), 24, new Date(2026, 0, 5)).projected, null);
 });
+
+test('years are compared side by side, and this year against last year at the same date', () => {
+    const { compareYears } = require('../lib/tracker/reading');
+    const b = (dateRead, pages = 100, rating = 4) => ({ dateRead, pages, rating });
+    const books = [b('2026-01-10'), b('2026-03-05', 300, 5), b('2026-12-01'), b('2025-02-02'), b('2025-03-20'), b('2025-03-21'), b('2025-11-30'), b('2024-07-01'), { dateRead: null }];
+    const out = compareYears(books, '2026-03-10');
+    assert.deepEqual(out.rows.map((r) => [r.year, r.count]), [[2026, 3], [2025, 4], [2024, 1]]);
+    assert.equal(out.rows[0].pages, 500);
+    assert.equal(out.rows[0].rating, 4.3);
+    assert.equal(out.rows[1].busiest, 3, 'March has two of 2025');
+    // by 10 March: 2026 has the January and March books (the December one is later), 2025 had one (not the 20th or 21st)
+    assert.deepEqual(out.sameTime, { year: 2026, previous: 2025, now: 2, then: 1 });
+    assert.equal(compareYears(books.filter((x) => !x.dateRead || x.dateRead.startsWith('2026')), '2026-03-10').sameTime, null, 'no earlier year to compare');
+    assert.deepEqual(compareYears([], '2026-03-10'), { rows: [], sameTime: null });
+});
+
+test('the My Reading data keeps the year list for the picker and adds the comparison separately', async (t) => {
+    const express = require('express');
+    const { createReadingRouter } = require('../lib/tracker/reading');
+    const store = {
+        readBooks: async () => [{ title: 'A', author: 'x', pages: 10, rating: 4, dateRead: '2025-02-02' }, { title: 'B', author: 'x', pages: 20, rating: 5, dateRead: '2026-01-02' }],
+        setting: async () => '', loans: async () => [], quotes: async () => [], sessions: async () => [], reading: async () => []
+    };
+    const app = express();
+    app.use(createReadingRouter(store));
+    const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+    t.after(() => server.close());
+    const data = await (await fetch(`http://127.0.0.1:${server.address().port}/stats/data?year=2026`)).json();
+    assert.ok(Array.isArray(data.years) && data.years.every(Number.isInteger), 'years is the list for the year picker');
+    assert.deepEqual(data.compare.rows.map((r) => r.year), [2026, 2025]);
+    assert.deepEqual(data.reading, []);
+});
