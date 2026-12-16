@@ -59,5 +59,26 @@ services:
       db:
         condition: service_healthy
 
+  # A private, encrypted address for the library that works from the phone on any Wi-Fi (even
+  # one that stops devices talking to each other) and away from home. Only your own devices
+  # signed in to your Tailscale account can reach it. Off until setup-tailscale.cmd has stored
+  # your key, which also adds COMPOSE_PROFILES=tailscale to .env.
+  tailscale:
+    profiles: ["tailscale"]
+    image: tailscale/tailscale:stable
+    restart: unless-stopped
+    hostname: library
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "true" # no special permissions needed on this computer
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - tailscale-state:/var/lib/tailscale
+      - ./docker/tailscale:/config:ro
+    depends_on:
+      - app
+
 volumes:
   db-data:
+  tailscale-state:

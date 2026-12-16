@@ -110,6 +110,16 @@ test('the files a phone needs to install the app are open, but nothing else is',
     assert.ok([302, 401].includes(post.status), "not open to a POST");
 });
 
+test('requests that arrive through the private https address are same-site by X-Forwarded-Host', async (t) => {
+    const { go, form, cookieOf, base } = await withPassword(t);
+    const ok = await go('/login', form({ password: 'long enough 1' }));
+    const cookie = cookieOf(ok);
+    const post = (headers) => fetch(base + '/change', { method: 'POST', headers: { cookie, ...headers } });
+    assert.equal((await post({ origin: 'https://library.example.ts.net', 'x-forwarded-host': 'library.example.ts.net' })).status, 200);
+    assert.equal((await post({ origin: 'https://evil.example', 'x-forwarded-host': 'library.example.ts.net' })).status, 403);
+    assert.equal((await post({ origin: 'https://library.example.ts.net' })).status, 403, 'no matching host at all');
+});
+
 test('without signing in, pages go to the sign-in page and requests are refused', async (t) => {
     const { go, base } = await withPassword(t);
     const page = await go('/tracker/bookcase?a=1');

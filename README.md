@@ -86,6 +86,7 @@ My-Home-Library/
 ├── Dockerfile              # Builds the Node app image
 ├── docker-compose.yml      # App + MySQL + phpMyAdmin, wired together
 ├── docker-compose.dev.yml  # Auto-update: copy saved files into the running app
+├── setup-tailscale.cmd     # Windows: double-click once for the private https address (phone)
 ├── start.cmd               # Windows: double-click to start with auto-update
 ├── install-autostart.cmd   # Windows: double-click so the site starts when you sign in
 ├── remove-autostart.cmd    # ...and to turn that off again
@@ -323,6 +324,14 @@ Double-click `install-autostart.cmd` once. From then on, signing in to Windows s
 ## On your phone
 
 With the site running, connect the phone to the same Wi-Fi as the computer (or connect the computer to the phone's hotspot), and open `http://<computer address>:3000`. `ipconfig` shows the computer's **IPv4 Address**. The site asks for its password once on each device.
+
+**On a Wi-Fi that blocks devices from reaching each other** (school or office networks do), or away from home, use the private https address. It runs as one more container, so nothing needs installing on the computer:
+1. Make a free Tailscale account at tailscale.com. Under **DNS**, enable **HTTPS Certificates**.
+2. Install the **Tailscale** app on the phone and sign in to the same account.
+3. In the Tailscale admin page open **Settings → Keys**, generate an auth key, and double-click `setup-tailscale.cmd`. Paste the key into the window (it is kept only in `.env`, which is not in git, and cleared after use).
+4. It prints an address like `https://library.<your-name>.ts.net`. Open it on the phone. Only devices signed in to your Tailscale account can reach it.
+
+Because it is `https`, the phone now offers a real **Install app** below.
 
 **As an app:** in Chrome on Android choose ⋮ → **Install app** (or **Add to Home Screen**); in Safari on iPhone choose Share → **Add to Home Screen**. The library then opens full screen from its own icon, on the bookcase. It needs the computer to be on and reachable; the app keeps no copy of your library on the phone.
 
