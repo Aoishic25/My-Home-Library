@@ -112,6 +112,8 @@ app.use(auth.router);
 app.use(auth.guard);
 
 // Setting static files from 'styles' directory
+// the barcode reader for browsers without one of their own (iPhone, desktop)
+app.get('/vendor-zxing.js', (req, res) => res.sendFile(require.resolve('@zxing/library/umd/index.min.js')));
 app.use(express.static('styles'));
 // Setting static files from 'assets' directory
 app.use(express.static('assets'));

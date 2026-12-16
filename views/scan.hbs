@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#2b2f45">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Library">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script src="/pwa.js" defer></script>
+    <title>Scan a book</title>
+    <link rel="stylesheet" href="/style13.css">
+</head>
+<body>
+    <header>
+        <a href="/">Back</a>
+        <h1>Scan a book</h1>
+        <a href="/tracker">Book Tracker</a>
+    </header>
+    <main>
+        <section class="card">
+            <video id="camera" playsinline muted hidden></video>
+            <button type="button" id="start">Scan a barcode</button>
+            <button type="button" id="stop" hidden>Stop the camera</button>
+            <form id="typed">
+                <label for="isbn">or type the ISBN</label>
+                <div class="row">
+                    <input id="isbn" inputmode="numeric" placeholder="978…" required>
+                    <button type="submit">Check</button>
+                </div>
+            </form>
+            <p id="status" role="status"></p>
+        </section>
+
+        <section class="card" id="result" hidden>
+            <p id="owned" role="alert" hidden></p>
+            <div class="book">
+                <img id="cover" alt="" referrerpolicy="no-referrer" hidden>
+                <form id="add">
+                    <label>Title <input name="title" maxlength="500" required></label>
+                    <label>Author <input name="author" maxlength="255" required></label>
+                    <label>Pages <input name="pages" type="number" min="1" max="99999"></label>
+                    <label>Have you read it?
+                        <select name="status">
+                            <option value="to-read">Not yet</option>
+                            <option value="currently-reading">Reading it now</option>
+                            <option value="read">Yes, read</option>
+                        </select>
+                    </label>
+                    <label class="tick"><input type="checkbox" name="owned" checked> I own a copy</label>
+                    <div class="row">
+                        <button type="submit">Add to my library</button>
+                        <button type="button" id="again">Scan another</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+    <script src="/vendor-zxing.js"></script>
+    <script src="/scan.js"></script>
+</body>
+</html>
