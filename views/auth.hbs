@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>{{#if setup}}Choose a password{{else if change}}Change password{{else}}Sign in{{/if}} · My Home Library</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1rem; font-family: system-ui, sans-serif; color: #f4f1ea; background: radial-gradient(circle at 50% 30%, #3a2a4a, #15101c 70%); }
+        main { width: min(380px, 100%); padding: 1.6rem; border-radius: 16px; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 214, 120, 0.35); box-shadow: 0 0 40px rgba(255, 190, 90, 0.15); }
+        h1 { margin: 0 0 0.4rem; font-family: Georgia, serif; font-size: 1.5rem; color: #ffd98a; }
+        p { margin: 0 0 1rem; font-size: 0.9rem; line-height: 1.45; opacity: 0.85; }
+        label { display: block; margin-bottom: 0.8rem; font-size: 0.85rem; }
+        input { display: block; width: 100%; margin-top: 0.3rem; padding: 0.65rem 0.75rem; font: inherit; color: inherit; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(0, 0, 0, 0.4); }
+        input:focus { outline: 2px solid #ffd98a; outline-offset: 1px; }
+        button { width: 100%; margin-top: 0.3rem; padding: 0.7rem; font: inherit; font-weight: 600; color: #2a1c08; border: 0; border-radius: 8px; background: linear-gradient(#ffd98a, #d9a441); cursor: pointer; }
+        .error, .done { margin: 0 0 1rem; padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.85rem; opacity: 1; }
+        .error { background: #6b1414; }
+        .done { background: #1d3b24; }
+        a { color: #ffd98a; }
+        .back { margin: 1rem 0 0; text-align: center; font-size: 0.85rem; }
+    </style>
+</head>
+
+<body>
+    <main>
+        {{#if setup}}
+        <h1>Choose a password</h1>
+        <p>Your library is shared on your network, so it needs a password. You will type it once on each device, and it
+            stays signed in for 30 days.</p>
+        {{else if change}}
+        <h1>Change password</h1>
+        <p>Changing it signs out every other device.</p>
+        {{else}}
+        <h1>My Home Library</h1>
+        <p>Sign in to open your library.</p>
+        {{/if}}
+
+        {{#if error}}<p class="error" role="alert">{{error}}</p>{{/if}}
+        {{#if done}}<p class="done" role="status">{{done}}</p>{{/if}}
+
+        <form method="post" action="{{#if setup}}/setup{{else if change}}/password{{else}}/login{{/if}}">
+            {{#if login}}<input type="hidden" name="next" value="{{next}}">{{/if}}
+            {{#if change}}
+            <label>Current password
+                <input type="password" name="current" autocomplete="current-password" required autofocus>
+            </label>
+            {{/if}}
+            <label>{{#if login}}Password{{else}}New password (at least {{minLength}} characters){{/if}}
+                <input type="password" name="password" autocomplete="{{#if login}}current-password{{else}}new-password{{/if}}"
+                    required {{#unless change}}autofocus{{/unless}} {{#unless login}}minlength="{{minLength}}"{{/unless}}>
+            </label>
+            {{#unless login}}
+            <label>Type it again
+                <input type="password" name="again" autocomplete="new-password" required minlength="{{minLength}}">
+            </label>
+            {{/unless}}
+            <button type="submit">{{#if setup}}Set password{{else if change}}Change password{{else}}Sign in{{/if}}</button>
+        </form>
+
+        {{#if change}}<p class="back"><a href="/">Back to the library</a></p>{{/if}}
+    </main>
+</body>
+
+</html>

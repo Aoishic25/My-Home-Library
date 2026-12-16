@@ -19,6 +19,10 @@
         <button id="btn5" onclick="openWatchlist()">Watchlist</button>
         <button id="btn6" onclick="openNames()">Dictionary</button>
     </div>
+    <form method="post" action="/logout" class="account">
+        <a href="/password">Change password</a> ·
+        <button type="submit">Sign out</button>
+    </form>
     <script>
         function openPhpMyAdmin() {
             window.open(`http://${window.location.hostname}:8000/`, "_blank"); // the computer the site came from
