@@ -429,6 +429,7 @@ Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are 
 | More decorations | A **window** that shows the real time of day (tap it for snow or rain), a **Christmas tree** with twinkling lights (tap to switch them off) and a rack of **stockings**; tap the **picture frame** for a quote from your books |
 | Wandering cat and sound | The cat wakes now and then, strolls to another spot on her shelf and curls up there (switch it off under Room options → Cat). Room options → **Sound** plays a crackling fireplace or falling rain, made in the browser, with a volume slider |
 | Reading trophy | Add the **Reading trophy** from Decorate…: its cup fills as you work towards the year's reading goal (set on My Reading), shows a star when you reach it, and tapping it tells you how you are doing against an even pace |
+| Where you are in a book | Select a book you are reading, then **Details…** and type the **page I’m on**. A red bookmark ribbon shows on it, hovering shows the percentage, and My Reading lists the book with a progress bar and, once you have logged pages on two different days, your pace and a finish date |
 | Find a book | Type part of a title or author in **Find a book**; press **Enter** for the next match |
 | Go back to your look | Choose **Your own** under **Theme** to return to the wood, wall and wallpaper you last set yourself |
 | Keep favourites | Select a book, then **☆ Top 12**; the shelf is made for you |

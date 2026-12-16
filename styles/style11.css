@@ -280,6 +280,9 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 #book-details textarea, #book-details input[type="date"], #book-details input[type="number"] { font: inherit; color: inherit; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px; padding: 0.35rem 0.6rem; color-scheme: dark; }
 #book-details textarea { resize: vertical; }
 #book-details input[type="number"] { width: 5rem; }
+#book-details .note { opacity: 0.75; align-self: center; }
+.ribbon { position: absolute; top: 0; left: 50%; width: 9px; height: 24%; max-height: 46px; transform: translateX(-50%); background: linear-gradient(90deg, #a3231f, #e0453d, #a3231f); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); pointer-events: none; z-index: 2; }
+.book.face .ribbon { left: auto; right: 12%; transform: none; }
 #book-details .fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.8rem; }
 #book-details label.tick { flex-direction: row; align-items: center; }
 /* a ribbon on a book that is lent out */

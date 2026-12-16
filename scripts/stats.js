@@ -128,6 +128,13 @@
             fact('Top rated', best && best.rating ? best : null, best && '★'.repeat(best.rating || 0))
         ].filter(Boolean));
 
+        // books you are part way through, from the page you last logged on the bookcase
+        $('reading-card').hidden = !data.reading.length;
+        $('reading-now').replaceChildren(...data.reading.map((b) => el('li', 'now',
+            el('strong', '', b.title),
+            el('span', '', b.text),
+            b.percent === null ? '' : el('div', 'progress', Object.assign(el('span', ''), { style: `width: ${b.percent}%` })))));
+
         const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
         $('loans-card').hidden = !data.loans.length;
         $('loans').replaceChildren(...data.loans.map((l) => el('li', l.due && l.due < today ? 'overdue' : '',

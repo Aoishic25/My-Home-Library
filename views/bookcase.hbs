@@ -124,6 +124,10 @@
             <h2 id="details-title"></h2>
             <label>Your review or notes <textarea name="note" rows="3" maxlength="4000"></textarea></label>
             <label>Favourite quotes, a blank line between each <textarea name="quotes" rows="3" maxlength="4000"></textarea></label>
+            <div class="fields" id="progress-fields">
+                <label>Page I’m on <input type="number" name="page" min="0" max="99999"></label>
+                <span id="progress-text" class="note"></span>
+            </div>
             <div class="fields">
                 <label>Lent to <input type="text" name="lentTo" maxlength="100"></label>
                 <label>Due back <input type="date" name="due"></label>
