@@ -48,7 +48,14 @@
             legs: all(node, '.pose-walk .leg'),
             trunk: node.querySelector('.trunk'),
             walkHead: node.querySelector('.walk-head'),
-            walkTail: node.querySelector('.pose-walk .tail'),
+            trunkPaths: ['fur', 'belly', 'stripes'].map((c) => [c, node.querySelector(`.trunk .${c}`)]),
+            haunch: node.querySelector('.haunch'),
+            tails: all(node, '.tail').map(tailOf),
+            sitHead: node.querySelector('.sit-head'),
+            sitEyes: node.querySelector('.sit-eyes'),
+            chest: node.querySelector('.chest'),
+            ears: all(node, '.ear').map((e) => ({ e, at: 0 })),
+            look: { x: 0, tilt: 0, toX: 0, toTilt: 0, next: 0, blink: 0 },
             steps: 0, was: null,
             kicked: -9
         };
@@ -141,7 +148,72 @@
         if (p.second) p.second.setAttribute('transform', `rotate(${f((Date.now() / 1000 % 60) * 6)} 35 39)`);
     }
 
-    // Her legs go round as far as she has actually travelled, so her paws do not skate
+    // A tail is a chain: the wave starts at the root and runs out to the tip, which moves most
+    function tailOf(group) {
+        const paths = [...group.querySelectorAll('path')];
+        const length = paths[0] ? paths[0].getTotalLength() : 0;
+        const points = Array.from({ length: 37 }, (_, i) => paths[0].getPointAtLength(length * i / 36));
+        paths.forEach((p) => p.setAttribute('stroke-linejoin', 'round'));
+        return { group, paths, points };
+    }
+
+    function wave(tail, t, seed, speed, size) {
+        const { points, paths } = tail;
+        const moved = points.map((p, i) => {
+            const a = points[Math.max(0, i - 1)], b = points[Math.min(points.length - 1, i + 1)];
+            const dx = b.x - a.x, dy = b.y - a.y, long = Math.hypot(dx, dy) || 1;
+            const reach = (i / (points.length - 1)) ** 1.6;
+            const push = size * reach * (Math.sin(t * speed - i * 0.14 + seed) + 0.35 * drift(t * 1.7, seed + i * 0.075));
+            return `${f(p.x - dy / long * push)} ${f(p.y + dx / long * push)}`;
+        });
+        const d = `M${moved.join('L')}`;
+        paths[0].setAttribute('d', d);
+        paths[1].setAttribute('d', d);
+        paths[2].setAttribute('d', `M${moved.slice(28).join('L')}`); // the dark tip
+    }
+
+    // What a cat does while she is up: looks at something, eyes first and head after, blinks
+    // slowly, flicks an ear, and curls her tail
+    function cat(node, p, t, dt) {
+        for (const ear of p.ears) {
+            if (t > ear.at + 0.35) {
+                if (Math.random() < dt * 0.22) ear.at = t;
+                set(ear.e, 'rotate', '0deg');
+                continue;
+            }
+            const flick = Math.sin((t - ear.at) / 0.35 * Math.PI * 2) * (1 - (t - ear.at) / 0.35);
+            set(ear.e, 'rotate', `${f(flick * (ear.e.classList.contains('left') ? -16 : 16))}deg`);
+        }
+        const up = node.classList.contains('awake') || node.classList.contains('settling');
+        const walking = node.classList.contains('strolling');
+        if (!up && !walking) return;
+        p.tails.forEach((tail) => wave(tail, t, p.seed, walking ? 4.2 : 2.3, walking ? 4 : 3 + Math.max(0, drift(t * 0.9, p.seed)) * 5));
+        if (walking || !p.sitHead) return;
+        const look = p.look;
+        if (t > look.next) {
+            look.toX = (Math.random() - 0.5) * 2;
+            look.toTilt = Math.random() < 0.3 ? (Math.random() - 0.5) * 18 : (Math.random() - 0.5) * 5;
+            look.next = t + 0.8 + Math.random() * 1.6;
+        }
+        const ease = 1 - Math.exp(-dt * 4);
+        look.x += (look.toX - look.x) * ease;
+        look.tilt += (look.toTilt - look.tilt) * ease;
+        const breath = Math.sin(t * 2.6 + p.seed);
+        set(p.sitHead, 'translate', `${f(look.x * 2.2)}px ${f(breath * 0.45)}px`);
+        set(p.sitHead, 'rotate', `${f(look.tilt)}deg`);
+        if (p.chest) set(p.chest, 'scale', `${f(1 + breath * 0.035)} ${f(1 + breath * 0.012)}`);
+        if (p.sitEyes) {
+            if (!look.blink) look.blink = t + 1 + Math.random() * 2;
+            const since = t - look.blink;
+            const shut = since > 0 && since < 0.55 ? Math.sin(Math.PI * since / 0.55) : 0; // a slow blink
+            set(p.sitEyes, 'scale', `1 ${f(1 - shut * 0.92)}`);
+            set(p.sitEyes, 'translate', `${f((look.toX - look.x) * 1.1)}px 0`);
+            if (since >= 0.55) look.blink = t + 2 + Math.random() * 4;
+        }
+    }
+
+    // Her legs go round as far as she has actually travelled, so her paws do not skate. Shoulders
+    // and hips each rise as their leg passes under them, a quarter step apart, so the back rolls
     function walk(node, p, box) {
         if (!node.classList.contains('strolling')) {
             p.was = null;
@@ -153,17 +225,28 @@
             p.steps += Math.min(units / window.CatGait.stride, 0.2);
         }
         p.was = at;
+        pace(node, p, p.steps);
+    }
+
+    function pace(node, p, steps) {
+        const turn = steps * Math.PI * 4;
+        const front = -Math.cos(turn + Math.PI * -0.32) * 1.7;
+        const hips = -Math.cos(turn - Math.PI * 1.32) * 1.5;
         for (const leg of p.legs) {
-            const { d, paw } = window.CatGait.gait(p.steps, leg.classList[1]);
+            const name = leg.classList[1];
+            const { d, paw } = window.CatGait.gait(steps, name, name[1] === 'f' ? front : hips);
             leg.querySelectorAll('.bone').forEach((bone) => bone.setAttribute('d', d));
             leg.querySelector('.paw').setAttribute('transform', paw);
         }
-        // shoulders and hips rise and fall with each pair of steps; head and tail follow a beat behind
-        const beat = p.steps * Math.PI * 4;
-        set(p.trunk, 'translate', `0 ${f(Math.sin(beat) * 0.7)}px`);
-        set(p.walkHead, 'translate', `0 ${f(Math.sin(beat - 1.1) * 0.9)}px`);
-        set(p.walkTail, 'rotate', `${f(Math.sin(p.steps * Math.PI * 2 - 1.5) * 7)}deg`);
+        const body = window.CatGait.torso(front, hips);
+        p.trunkPaths.forEach(([part, path]) => path.setAttribute('d', body[part]));
+        set(p.haunch, 'translate', `0 ${f(hips)}px`);
+        p.tails.forEach((tail) => set(tail.group, 'translate', tail.group.closest('.pose-walk') ? `0 ${f(hips)}px` : ''));
+        // a cat holds her head level; it only nods a little, forward with each front step
+        set(p.walkHead, 'translate', `${f(Math.sin(turn - 1.4) * 0.7)}px ${f(front * 0.35)}px`);
+        set(p.walkHead, 'rotate', `${f(Math.sin(turn - 1.9) * 1.6)}deg`);
     }
+    window.CatGait.pace = (node, steps) => pace(node, partsOf(node), steps);
 
     // A tap makes a decoration rock and settle, like something with weight
     document.addEventListener('click', (event) => {
@@ -187,7 +270,10 @@
                 const box = node.getBoundingClientRect();
                 if (box.bottom > -60 && box.top < window.innerHeight + 60) { // only what you can see
                     move(node, t, dt);
-                    if (node.classList.contains('is-cat')) walk(node, partsOf(node), box);
+                    if (node.classList.contains('is-cat')) {
+                        cat(node, partsOf(node), t, dt);
+                        walk(node, partsOf(node), box);
+                    }
                 }
             }
         }

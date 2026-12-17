@@ -705,7 +705,7 @@
         setTimeout(() => {
             now.classList.remove('strolling', 'goes-right');
             now.classList.add('settling');
-            setTimeout(() => now.classList.remove('settling'), 1100);
+            setTimeout(() => now.classList.remove('settling'), 4500);
         }, takes + 50);
     }
 
@@ -717,7 +717,7 @@
         walkers.set(node, setTimeout(() => {
             const p = plan(true, true, node);
             if (p) stroll(p);
-        }, 4300));
+        }, 5400));
     }
     function wander(manual) {
         const p = plan(manual, false);

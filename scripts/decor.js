@@ -72,8 +72,12 @@ window.Decor = (() => {
 
     // the head, drawn around 0,0 so each pose can put it where it belongs: wide and rounded, full in
     // the cheeks, with soft-tipped ears at the corners
-    const catHead = (eyes, mouth = '') => path('M-14.500 -1C-15 -11 -14 -18.500 -12 -18.500C-10 -18.500 -6.500 -14 -4 -9.500ZM14.500 -1C15 -11 14 -18.500 12 -18.500C10 -18.500 6.500 -14 4 -9.500Z', FUR)
-        + path('M-12.500 -6C-13 -11 -12.500 -15.500 -11.500 -15.500C-10 -15 -8 -12.500 -6.500 -9.500ZM12.500 -6C13 -11 12.500 -15.500 11.500 -15.500C10 -15 8 -12.500 6.500 -9.500Z', PINK)
+    const ear = (side) => {
+        const x = (v) => (v * side).toFixed(1);
+        return `<g class="ear ${side < 0 ? 'left' : 'right'}">` + path(`M${x(14.5)} -1C${x(15)} -11 ${x(14)} -18.5 ${x(12)} -18.5C${x(10)} -18.5 ${x(6.5)} -14 ${x(4)} -9.5Z`, FUR)
+            + path(`M${x(12.5)} -6C${x(13)} -11 ${x(12.5)} -15.5 ${x(11.5)} -15.5C${x(10)} -15 ${x(8)} -12.5 ${x(6.5)} -9.5Z`, PINK) + '</g>';
+    };
+    const catHead = (eyes, mouth = '') => ear(-1) + ear(1)
         + path('M0 -11.500C9 -11.500 14.500 -6.500 15.500 0C16.300 5 14 8 10 10C7 11.500 4 12 0 12C-4 12 -7 11.500 -10 10C-14 8 -16.300 5 -15.500 0C-14.500 -6.500 -9 -11.500 0 -11.500Z', FUR)
         + stripes('M-4.500 -10.500L-3.500 -6.500M0 -11.500V-7.500M4.500 -10.500L3.500 -6.500M-15 1.500L-11 2.500M-14.500 5L-11 5M15 1.500L11 2.500M14.500 5L11 5', 1.6)
         + path('M0 -6C1.500 -6 1.500 0 3.500 2C10 2.500 10 11.500 0 12C-10 11.500 -10 2.500 -3.500 2C-1.500 0 -1.500 -6 0 -6Z', WHITE)
@@ -132,7 +136,7 @@ window.Decor = (() => {
         + line('M45 55C47 49 47 37 40 33M63 55C61 49 61 37 68 33', EDGE, 0.9)
         + stripes('M32 41L38 43M32 47L37 48M76 41L70 43M76 47L71 48M43 23L47 26M65 23L61 26', 2.2)
         + paw(35, 54) + paw(73, 54) + sitLeg(49) + sitLeg(59)
-        + path('M54 16C47 18 44 27 46 34C49 39 59 39 62 34C64 27 61 18 54 16Z', WHITE)
+        + '<path class="chest" d="M54 16C47 18 44 27 46 34C49 39 59 39 62 34C64 27 61 18 54 16Z" fill="#fbf8f2"/>'
         + `<g transform="translate(54 6)"><g class="sit-head">${catHead(`<g class="sit-eyes">${open}</g>`)}</g></g></g>`;
 
     // ---- her walk ----
@@ -141,23 +145,25 @@ window.Decor = (() => {
     // far front. \`phase\` is how many steps she has taken.
     const STRIDE = 26, PLANTED = 0.66, GROUND = 53;
     const LEGS = { nb: [83, 23, 0, true], nf: [43, 25, 0.25, false], fb: [77, 24, 0.5, true], ff: [51, 25, 0.75, false] };
-    function gait(phase, leg) {
-        const [x, y, offset, hind] = LEGS[leg];
+    function gait(phase, leg, dy = 0) {
+        const [x, top, offset, hind] = LEGS[leg];
+        const y = top + dy;
         const u = ((phase + offset) % 1 + 1) % 1;
-        let px, lift = 0;
+        let px, lift = 0, curl = 0;
         if (u < PLANTED) {
             px = x - STRIDE / 2 + STRIDE * (u / PLANTED);
         } else {
             const v = (u - PLANTED) / (1 - PLANTED);
-            px = x + STRIDE / 2 - STRIDE * (1 - Math.cos(Math.PI * v)) / 2;
-            lift = Math.sin(Math.PI * v);
+            px = x + STRIDE / 2 - STRIDE * v * v * (3 - 2 * v);
+            lift = Math.sin(Math.PI * v ** 0.75); // picked up quickly, set down softly
+            curl = Math.sin(Math.PI * v) * (1 - 1.25 * v);
         }
-        const py = GROUND - lift * 7;
+        const py = GROUND - lift * 6.5;
         const n = (v) => v.toFixed(1);
         // a hind leg has its knee forward and its hock back; a front paw folds back at the wrist
         const bend = hind ? `C${n(x - 11 + lift * 2)} ${n(y + 13)} ${n(px + 11 + lift * 3)} ${n(py - 13)}`
             : `C${n(x + 1.500)} ${n(y + 12)} ${n(px + 1 + lift * 9)} ${n(py - 10 - lift * 3)}`;
-        return { d: `M${x} ${y}${bend} ${n(px)} ${n(py)}`, paw: `translate(${n(px)} ${n(py + 0.5)}) rotate(${n(hind ? lift * 18 : lift * 35)})` };
+        return { d: `M${x} ${y}${bend} ${n(px)} ${n(py)}`, paw: `translate(${n(px)} ${n(py + 0.5)}) rotate(${n(curl * (hind ? 45 : 85))})` };
     }
     window.CatGait = { gait, stride: STRIDE / PLANTED };
 
@@ -172,17 +178,24 @@ window.Decor = (() => {
             + `<g class="paw" transform="${at}"><ellipse rx="${far ? 4.2 : 5}" ry="${far ? 2.4 : 2.8}" fill="${far ? SOCK_FAR : WHITE}"/></g></g>`;
     };
 
+    function torso(f = 0, h = 0) {
+        const m = (f + h) / 2;
+        const y = (v, d) => (v + d).toFixed(1);
+        return {
+            fur: `M32 ${y(15, f)}C38 ${y(8, f * 1.7)} 48 ${y(13, f)} 60 ${y(14, m)}C70 ${y(14, m)} 74 ${y(8, h * 1.5)} 84 ${y(9, h)}C95 ${y(10, h)} 98 ${y(19, h)} 94 ${y(26, h)}C90 ${y(33, h)} 80 ${y(30, h)} 72 ${y(29, h)}C62 ${y(29, m)} 54 ${y(34, m)} 44 ${y(33, f)}C32 ${y(33, f)} 27 ${y(23, f)} 32 ${y(15, f)}Z`,
+            belly: `M72 ${y(29, h)}C62 ${y(29, m)} 54 ${y(34, m)} 44 ${y(33, f)}C38 ${y(32, f)} 34 ${y(29, f)} 33 ${y(24, f)}C42 ${y(30, f)} 58 ${y(25, m)} 72 ${y(29, h)}Z`,
+            stripes: `M55 ${y(15, m)}Q52 ${y(20, m)} 56 ${y(25, m)}M65 ${y(14, m)}Q63 ${y(19, m)} 68 ${y(24, m)}M76 ${y(10, h)}Q76 ${y(16, h)} 81 ${y(20, h)}`
+        };
+    }
+    window.CatGait.torso = torso;
+
     // out for a stroll: side on, head turned to you, tail up, the body carried high
     const walking = () => '<g class="pose-walk" display="none">'
         + `<g class="tail">${tail('M91 15C104 12 99 -3 104 -11C106 -15 101 -17 99 -14', 'M104 -11C106 -15 101 -17 99 -14', 6.500)}</g>`
         + walkLeg('ff', true) + walkLeg('fb', true)
-        + '<g class="trunk">'
-        + path('M32 15C38 8 48 13 60 14C70 14 74 8 84 9C95 10 98 19 94 26C90 33 80 30 72 29C62 29 54 34 44 33C32 33 27 23 32 15Z', FUR)
-        + stripes('M55 15Q52 20 56 25M65 14Q63 19 68 24M76 10Q76 16 81 20')
-        + path('M72 29C62 29 54 34 44 33C38 32 34 29 33 24C42 30 58 25 72 29Z', WHITE)
-        + '</g>'
+        + `<g class="trunk"><path class="fur" d="${torso().fur}" fill="${FUR}"/><path class="stripes" d="${torso().stripes}" stroke="${FUR_DARK}" stroke-width="2.8" stroke-linecap="round" fill="none"/><path class="belly" d="${torso().belly}" fill="${WHITE}"/></g>`
         + walkLeg('nf') + walkLeg('nb')
-        + path('M75 18C76 8 93 9 94 20C94 28 89 34 83 34C77 32 74 25 75 18Z', '#97806a') + line('M83 34C77 32 74 25 75 18', EDGE, 0.9)
+        + '<g class="haunch">' + path('M75 18C76 8 93 9 94 20C94 28 89 34 83 34C77 32 74 25 75 18Z', '#97806a') + line('M83 34C77 32 74 25 75 18', EDGE, 0.9) + '</g>'
         + `<g transform="translate(29 10)"><g class="walk-head">${catHead(open)}</g></g></g>`;
 
     // ---- the window: the sky, hills and weather follow the time of day (style11.css sets the colours) ----
