@@ -598,8 +598,10 @@ app.get('/global-search', (req, res) => {
 });
 
 // Book tracker (its own database; see lib/tracker)
-app.use('/tracker', createTracker({ pool: conn, schema, paginate, store }));
+const tracker = createTracker({ pool: conn, schema, paginate, store });
+app.use('/tracker', tracker);
 
 app.listen(port, () => {
+    tracker.keepSynced();
     console.log(`Server running on http://localhost:${port}`);
 });

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#2b2f45">
+    <script src="/pwa.js" defer></script>
+    <title>My reviews</title>
+    <link rel="stylesheet" href="/style13.css">
+</head>
+<body>
+    <header>
+        <a href="/">Back</a>
+        <h1>My reviews</h1>
+        <nav><a href="/tracker/bookcase">Bookcase</a> · <a href="/tracker">Book Tracker</a></nav>
+    </header>
+    <main>
+        {{#if cut}}
+        <section class="card">
+            <p>Goodreads only sends the start of a review. For the whole text, export your library on Goodreads (My Books → Import and export) and import the file in <a href="/tracker">Book Tracker</a>.</p>
+        </section>
+        {{/if}}
+        {{#each reviews}}
+        <section class="card">
+            <div class="wish">
+                {{#if cover}}<img src="{{cover}}" alt="" referrerpolicy="no-referrer">{{/if}}
+                <div>
+                    <strong>{{title}}</strong>
+                    <span class="small">{{author}}</span>
+                    <span class="stars">{{stars}}</span>
+                </div>
+            </div>
+            <p class="words">{{review}}</p>
+        </section>
+        {{else}}
+        <section class="card"><p>No reviews yet. They arrive with the next Goodreads sync.</p></section>
+        {{/each}}
+    </main>
+    <script src="/autosync.js"></script>
+</body>
+</html>

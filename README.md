@@ -74,7 +74,7 @@ My-Home-Library/
 │   ├── pickup.js           # The 3D book you lift off a shelf
 │   ├── share.js            # Saves a shelf as a picture
 │   ├── stats.js            # The My Reading page
-│   └── autosync.js         # Syncs after a tracker page loads
+│   └── autosync.js         # Syncs while a tracker page is open
 ├── styles/                 # style1.css (homepage) to style12.css (My Reading)
 ├── assets/                 # Background images
 ├── test/                   # Unit tests (`npm test`)
@@ -184,7 +184,7 @@ Created automatically the first time it is needed, and not reachable through the
 | `/tracker/goal` | PUT | Set the goal for a year |
 | `/tracker/books/:bookId/details` | GET, PUT | Your notes and details for one book |
 | `/tracker/books/:bookId/top` | POST | Add a book to Top 12, or take it off |
-| `/tracker/sync/auto` | POST | Sync if the last attempt was over 3 hours ago |
+| `/tracker/sync/auto` | POST | Sync if the last attempt was over a minute ago |
 | `/tracker/sync` | POST | Pull new books and changes from your public Goodreads shelves |
 | `/tracker/import` | POST | Import a Goodreads library export (`text/csv` body) |
 | `/tracker/shelves` | POST | Add a shelf; `/:id/rename`, `/:id/delete`, `/:id/move` change one |
@@ -349,6 +349,8 @@ Scanning a book **you already have** shows your Goodreads rating, links to the b
 
 **Removing on Goodreads:** Sync also removes books you have taken off your shelves, except ones with your own notes, quotes or a loan. Books added by scanning are never removed. If you move books to a brand-new exclusive shelf, import an export so the app learns about it.
 
+**Staying in step with Goodreads:** the app syncs by itself every 2 minutes while it runs, and when you open or return to a tracker page. **My reviews** (linked from the tracker and bookcase) lists all your reviews in one place.
+
 **Ratings and reviews come from Goodreads**: rate and review there, and the next sync brings it in. Your review shows in the book's **Details** and in search. A sync only sees how a review starts; import a Goodreads export to get the whole text, which later syncs keep.
 
 **Series & next read** (linked from the tracker and bookcase) suggests unread books you have listed, going by your ratings; lists your series, read from titles such as "(Series, #2)", with the numbers you are missing; and shows your Goodreads shelves as genres.
@@ -408,7 +410,7 @@ Your books are saved in the database, so you don't need to do this again for eve
 
 **Keep them up to date**
 
-Paste the link to your Goodreads **My Books** page on the tracker and press **Sync**. The link is remembered, and from then on opening the tracker or the bookcase syncs by itself, at most once every 3 hours; press **Sync** to do it at once. Sync reads your public shelves through Goodreads' shelf widget and picks up new books, shelf moves and ratings.
+Paste the link to your Goodreads **My Books** page on the tracker and press **Sync**. The link is remembered, and from then on the app syncs by itself (every 2 minutes, and when you open or return to a tracker page); press **Sync** to do it at once. Sync reads your public shelves through Goodreads' shelf widget and picks up new books, shelf moves and ratings.
 
 - Your Goodreads profile must be public.
 - The widget shows at most 100 books per shelf from each end, so up to 200. It gives no page counts or ISBNs; import the export to fill those in.
