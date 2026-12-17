@@ -296,7 +296,7 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 .swirl path { transform-box: view-box; transform-origin: 33px 36px; }
 .blink, .sand-top, .sand-bottom, .trophy-star, .is-orb circle { transform-box: fill-box; transform-origin: center; }
 .sand-top, .sand-bottom { transform-origin: 50% 100%; }
-.nap-tail { transform-box: view-box; transform-origin: 98px 44px; }
+.nap-tail { transform-box: view-box; transform-origin: 97px 47px; }
 .decor svg { transform-origin: 50% 100%; }
 .is-candle::after, .is-lantern::after, .is-lamp::after, .is-orb::after { opacity: var(--flick, 1); }
 
@@ -350,12 +350,12 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 .is-cat.awake .pose-stretch, .is-cat.awake .pose-sit { display: inline; }
 .is-cat.awake .pose-curled { animation: cat-curled 6.4s linear both; }
 .is-cat.awake .pose-stretch { transform-box: view-box; transform-origin: 54px 57px; animation: cat-stretch 6.4s ease-in-out both; }
-.is-cat.awake .pose-stretch .tail { transform-box: view-box; transform-origin: 88px 20px; animation: cat-tail 0.8s ease-in-out infinite alternate; }
-.is-cat.awake .yawn { transform-box: view-box; transform-origin: 30px 46px; animation: cat-yawn 6.4s ease-in-out both; }
+.is-cat.awake .pose-stretch .tail { transform-box: view-box; transform-origin: 92px 21px; animation: cat-tail 0.8s ease-in-out infinite alternate; }
+.is-cat.awake .yawn { transform-box: view-box; transform-origin: 0px 7px; animation: cat-yawn 6.4s ease-in-out both; }
 .is-cat.awake .pose-sit { transform-box: view-box; transform-origin: 54px 57px; animation: cat-sit 6.4s ease-in-out both; }
-.is-cat.awake .pose-sit .tail { transform-box: view-box; transform-origin: 70px 51px; animation: cat-tail 0.6s ease-in-out infinite alternate; }
-.is-cat.awake .sit-head { transform-box: view-box; transform-origin: 30px 52px; animation: cat-tilt 6.4s ease-in-out both; }
-.is-cat.awake .sit-eyes { transform-box: view-box; transform-origin: 30px 40px; animation: cat-blink 6.4s linear both; }
+.is-cat.awake .pose-sit .tail { transform-box: view-box; transform-origin: 68px 52px; animation: cat-tail 0.6s ease-in-out infinite alternate; }
+.is-cat.awake .sit-head { transform-box: view-box; transform-origin: 0px 10px; animation: cat-tilt 6.4s ease-in-out both; }
+.is-cat.awake .sit-eyes { transform-box: view-box; transform-origin: 0px 0px; animation: cat-blink 6.4s linear both; }
 @keyframes cat-eyes-open { 0%, 3% { opacity: 0; } 5%, 91% { opacity: 1; } 93%, 100% { opacity: 0; } }
 @keyframes cat-eyes-shut { 0%, 3% { opacity: 1; } 5%, 91% { opacity: 0; } 93%, 100% { opacity: 1; } }
 @keyframes cat-lift { 0% { translate: 0 0; } 8%, 90% { translate: 0 -9px; } 97%, 100% { translate: 0 0; } }
@@ -453,7 +453,7 @@ main section.shelf { scroll-margin-top: 3.6rem; } /* clear of the search box whe
 .is-cat.strolling .pose-walk, .is-cat.settling .pose-sit { animation: pose-in 0.4s ease-out both; }
 .is-cat:not(.awake):not(.strolling):not(.settling) .pose-curled { animation: pose-in 0.6s ease-out; }
 @keyframes pose-in { from { opacity: 0; } to { opacity: 1; } }
-.pose-walk .tail { transform-origin: 90px 30px; }
+.pose-walk .tail { transform-origin: 91px 28px; }
 .is-cat.settling .pose-curled { display: none; }
 .is-cat.settling .pose-sit { display: inline; }
 

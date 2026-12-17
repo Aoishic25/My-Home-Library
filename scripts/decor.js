@@ -60,81 +60,73 @@ window.Decor = (() => {
         + `<g class="leaf">${blade(28, 52, 18, 17, 8, '#55995a')}${blade(35, 53, 47, 24, 8, '#4f9255')}</g>`
         + '<path d="M11 66H51V70Q51 72 49 72H13Q11 72 11 70Z" fill="#cf7650"/><path d="M12 67H50" stroke="#fff" stroke-opacity=".3"/>';
 
-    // The cat is a brown tabby with a white chest, muzzle and paws, like the one at home, drawn in
-    // flat shapes with no outlines. Poses: lying down asleep, stretching, sitting up and walking.
-    // Only the first shows until a tap; style11.css plays the others.
-    const FUR = '#9c7c5b', HAUNCH = '#8b6b4c', FAR = '#6f543d', DARK = '#3d2b22', WHITE = '#fbf7f0', SHADE = '#e3dacd', PINK = '#eea79d', EYE = '#cbc653';
-    const shape = (d, fill, more = '') => `<path d="${d}" fill="${fill}"${more}/>`;
-    const line = (d, colour, wide, more = '') => `<path d="${d}" stroke="${colour}" stroke-width="${wide}" stroke-linecap="round" fill="none"${more}/>`;
-    const oval = (cx, cy, rx, ry, fill, more = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}"${more}/>`;
+    // The cat is a brown tabby with a white blaze, chest and paws, like the one at home, drawn flat
+    // with true cat proportions: a small head, long body, round haunches. She faces left.
+    // It has three resting poses: asleep, stretching and sitting up. Only the first shows until
+    // a tap; style11.css plays the others.
+    const FUR = '#8d765c', FUR_DARK = '#3f3129', FUR_FAR = '#6f5b46', EDGE = '#6a5541', WHITE = '#fbf8f2', PINK = '#eeaca2', SOCK_FAR = '#d8d0c3';
+    const path = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
+    const line = (d, colour, wide, extra = '') => `<path d="${d}" stroke="${colour}" stroke-width="${wide}" stroke-linecap="round" fill="none"${extra}/>`;
+    const stripes = (d, wide = 2.8) => line(d, FUR_DARK, wide);
+    const paw = (x, y, fill = WHITE) => `<ellipse cx="${x}" cy="${y}" rx="5.4" ry="2.8" fill="${fill}"/>` + line(`M${x - 1.8} ${y + 0.4}v2M${x + 1.4} ${y + 0.4}v2`, '#b3a99b', 0.6);
 
-    const ears = shape('M13 35C11.500 27 12.500 17 15.500 14.500C20 15.500 26 21 28.500 26ZM47 35C48.500 27 47.500 17 44.500 14.500C40 15.500 34 21 31.500 26Z', FUR)
-        + shape('M15.500 29C15 24 15.500 20 16.800 18.500C19 19.500 22.500 23 24 25.500ZM44.500 29C45 24 44.500 20 43.200 18.500C41 19.500 37.500 23 36 25.500Z', PINK);
-    const catHead = (eyes, mouth = '') => ears
-        + shape('M11.500 39C11.500 29 19 24 30 24C41 24 48.500 29 48.500 39C49 42.500 52 45 47 46.500C43.500 52 37.500 54.500 30 54.500C22.500 54.500 16.500 52 13 46.500C8 45 11 42.500 11.500 39Z', FUR)
-        // tabby marks on the forehead and cheeks
-        + shape('M30 24C32 27 31.200 31 30 33.500C28.800 31 28 27 30 24ZM23.500 25C26 27 26.500 30 26.500 32C24.500 30.500 23 28 23.500 25ZM36.500 25C34 27 33.500 30 33.500 32C35.500 30.500 37 28 36.500 25ZM11.400 37.500L19 40L11.600 40.800ZM12 43.500L18.500 43.800L13 46.500ZM48.600 37.500L41 40L48.400 40.800ZM48 43.500L41.500 43.800L47 46.500Z', DARK)
-        + shape('M30 33.500C31.800 37 33 40 36.500 42C42.500 44.500 42.500 50.500 37 52.800C33 54.800 27 54.800 23 52.800C17.500 50.500 17.500 44.500 23.500 42C27 40 28.200 37 30 33.500Z', WHITE)
-        + eyes
-        + shape('M27.700 43.800Q30 42.800 32.300 43.800Q31.500 46.800 30 46.800Q28.500 46.800 27.700 43.800Z', PINK)
-        + line('M30 46.800V48.300M30 48.300Q28.200 50.200 26.500 48.800M30 48.300Q31.800 50.200 33.500 48.800', '#8a6553', 0.8)
-        + line('M22 46.500L5 44M22 49L6 50.500M38 46.500L55 44M38 49L54 50.500', '#fff', 0.45, ' stroke-opacity=".85"')
-        + mouth;
-    const lids = (d) => line(d, DARK, 1.4);
-    const asleep = lids('M18.500 39.500Q22.500 43 26.500 39.500M33.500 39.500Q37.500 43 41.500 39.500');
-    const squeezed = lids('M18.500 41Q22.500 37 26.500 41M33.500 41Q37.500 37 41.500 41');
-    const eye = (x) => shape(`M${x - 4.8} 39.800Q${x} 33.400 ${x + 4.8} 39.800Q${x} 45.200 ${x - 4.8} 39.800Z`, EYE)
-        + oval(x, 39.6, 1.7, 2.9, '#1d1209') + `<circle cx="${x - 1.1}" cy="38.300" r=".900" fill="#fff"/>`
-        + line(`M${x - 5} 39.600Q${x} 33 ${x + 5} 39.600`, DARK, 1);
-    const open = eye(22.5) + eye(37.5);
-    const yawn = '<g class="yawn">' + shape('M25.500 47Q30 44.500 34.500 47Q35.500 56 30 57Q24.500 56 25.500 47Z', '#6e2a20')
-        + oval(30, 54, 2.8, 2.2, '#e8847c') + shape('M26.800 47L27.800 49.800L29 46.300ZM31 46.300L32.200 49.800L33.200 47Z', '#fff') + '</g>';
+    // the head, drawn around 0,0 so each pose can put it where it belongs
+    const catHead = (eyes, mouth = '') => path('M-13 -2L-13 -20Q-6 -17 -2 -10ZM13 -2L13 -20Q6 -17 2 -10Z', FUR)
+        + path('M-11 -6L-11 -16Q-7.500 -14 -5 -10ZM11 -6L11 -16Q7.500 -14 5 -10Z', PINK)
+        + path('M-14.500 1C-14.500 -7 -8 -12 0 -12C8 -12 14.500 -7 14.500 1C15 4 16.500 5 17 6.500C13 6.500 11 12 0 12C-11 12 -13 6.500 -17 6.500C-16.500 5 -15 4 -14.500 1Z', FUR)
+        + stripes('M-4.500 -11L-3.500 -6.500M0 -12V-7.500M4.500 -11L3.500 -6.500M-13.500 1.500L-10 2.500M13.500 1.500L10 2.500', 1.6)
+        + path('M0 -6C1.500 -6 1.500 0 3.500 2C10 2.500 10 11 0 12C-10 11 -10 2.500 -3.500 2C-1.500 0 -1.500 -6 0 -6Z', WHITE)
+        + eyes + path('M-1.700 4H1.700L0 6Z', PINK) + line('M0 6V7.500Q-1.500 9.500 -3.200 8M0 7.500Q1.500 9.500 3.200 8', '#6b5346', 0.7)
+        + line('M-7 5.500L-21 3M-7 7.500L-20 9M7 5.500L21 3M7 7.500L20 9', '#efe9de', 0.5) + mouth;
+    const eyeLine = (d) => line(d, FUR_DARK, 1.2);
+    const asleep = eyeLine('M-9.500 -0.500Q-6.500 2.500 -3.500 -0.500M3.500 -0.500Q6.500 2.500 9.500 -0.500');
+    const squeezed = eyeLine('M-9.500 1Q-6.500 -2.500 -3.500 1M3.500 1Q6.500 -2.500 9.500 1');
+    const eye = (x) => `<ellipse cx="${x}" cy="-0.500" rx="3.200" ry="3" fill="#cfc74e" stroke="${FUR_DARK}" stroke-width=".8"/><ellipse cx="${x}" cy="-0.500" rx="1.200" ry="2.400" fill="#1d1209"/><circle cx="${x - 0.900}" cy="-1.600" r=".8" fill="#fff"/>`;
+    const open = eye(-6.500) + eye(6.500);
+    const yawn = '<g class="yawn"><path d="M-3.500 7Q0 5 3.500 7Q4 15 0 15.500Q-4 15 -3.500 7Z" fill="#6e2a20"/><ellipse cx="0" cy="13" rx="2" ry="1.600" fill="#e8847c"/><path d="M-2.600 6.800L-1.900 9L-1 6.400ZM1 6.400L1.900 9L2.600 6.800Z" fill="#fff"/></g>';
 
-    // a tail: one thick stroke, ringed, with a dark tip
-    const tail = (d, tip, wide) => line(d, FUR, wide) + line(d, DARK, wide, ' stroke-dasharray="3.500 5" style="stroke-linecap:butt"') + line(tip, DARK, wide);
-    const paw = (x, y, wide = 6.2) => oval(x, y, wide, 3.4, WHITE) + line(`M${x - 2} ${y + 0.5}v2.500M${x + 2} ${y + 0.5}v2.500`, SHADE, 0.8);
-    const headShade = (x, y) => oval(x, y, 21, 13, DARK, ' opacity=".2"');
+    // a tail: one smooth stroke, ringed, with a dark tip (the last curve of it)
+    const tail = (d, tip, wide) => line(d, FUR, wide) + `<path d="${d}" stroke="${FUR_DARK}" stroke-width="${wide}" stroke-dasharray="3 5" fill="none"/>` + line(tip, FUR_DARK, wide);
 
+    // lying down with her front paws out and her tail brought round
     const curled = () => '<g class="pose-curled"><g class="breathe">'
-        + shape('M22 56C16 40 32 24 52 23.500C62 23 68 19 80 19C96 19 104 33 102 45C101 53 94 56.500 84 56.500H28Z', FUR)
-        // stripes running down from her back
-        + shape('M47 24C50 29 50 35 47 40C45 35 44 29 45 24.500ZM59 22.500C63 28 63 34 61 39C58 34 56 28 56 23ZM71 20C76 25 77 31 76 36C72 32 69 26 68 21Z', DARK)
-        + shape('M30 56.500C34 45 50 44 60 51C66 49 72 52 74 56.500Z', WHITE)
-        + shape('M70 56.500C66 41 79 30 91 33C102 38 103 52 92 56.500Z', HAUNCH)
-        + shape('M86 32.500C88 37 87 41 84 44C83 39 83 35 84 32.500ZM97 37C96 42 93 45 89 46C90 42 93 38 95 35.500Z', DARK)
-        + '</g>' + headShade(33, 44)
-        + `<g class="cat-head"><g class="eyes-shut">${catHead(asleep)}</g><g class="eyes-open" display="none">${catHead(open)}</g></g>`
-        + paw(19, 53.5, 7.5) + paw(40, 53.5, 7.5)
-        + `<g class="nap-tail">${tail('M98 45C106 55 90 53.500 64 53', 'M70 53.200L64 53', 8)}</g></g>`;
+        + path('M28 55C20 40 32 25 54 23C78 20 99 31 100 44C101 52 95 55 86 55Z', FUR)
+        + stripes('M52 24Q49 31 53 37M63 23Q61 30 66 36M74 25Q74 31 80 36')
+        + path('M66 55C62 41 76 33 87 37C98 42 100 55 89 55Z', '#97806a') + line('M66 55C62 41 76 33 87 37', EDGE, 0.9)
+        + stripes('M84 39Q82 44 86 47M93 43Q90 47 94 50', 2.4)
+        + path('M30 55C28 46 36 42 46 44C54 46 56 52 54 55Z', WHITE) + '</g>'
+        + `<g transform="translate(31 41)"><g class="cat-head"><g class="eyes-shut">${catHead(asleep)}</g><g class="eyes-open" display="none">${catHead(open)}</g></g></g>`
+        + paw(21, 53.500) + paw(38, 53.500)
+        + `<g class="nap-tail">${tail('M97 47C100 56 82 53 60 53', 'M64 53H60', 6.500)}</g></g>`;
 
-    // front legs out along the shelf, rump and tail in the air
+    // the play bow: chest on the floor, front legs out, rump and tail in the air
     const stretching = () => '<g class="pose-stretch" display="none">'
-        + `<g class="tail">${tail('M90 18C102 14 104 0 96 -7C92 -11 86 -8 89 -3', 'M95 -8C91 -10 87 -7 89 -3', 7.5)}</g>`
-        + line('M76 28C84 38 76 45 73 52', FAR, 8.5) + paw(72, 54, 5) + line('M42 45C34 52 26 54 18 54', FAR, 7)
-        + shape('M22 44C28 32 46 37 58 26C68 14 80 6 91 13C100 21 98 36 90 42C82 46 76 40 68 43C58 47 50 56 34 56C24 56 18 50 22 44Z', FUR)
-        + shape('M57 27.500C62 30 65 34 65 39C61 36 57 32 54 30ZM68 17.500C73 21 76 26 76 31C72 28 68 23 65 20ZM80 10.500C83 15 85 20 84 25C81 21 78 16 76 12Z', DARK)
-        + shape('M30 55.800C46 55 58 45 70 42.500C64 50 52 57 38 56.500Z', WHITE)
-        + line('M87 30C97 38 90 46 89 52', HAUNCH, 11) + paw(87, 54)
-        + line('M38 48C30 53 22 54 14 54', FUR, 9) + line('M22 54H12', WHITE, 8.5) + paw(11, 54)
-        + headShade(27, 40)
-        + `<g transform="translate(-3 -5)">${catHead(squeezed, yawn)}</g></g>`;
+        + `<g class="tail">${tail('M91 20C104 16 98 -2 90 -6C85 -8 82 -4 85 -1', 'M90 -6C85 -8 82 -4 85 -1', 6.500)}</g>`
+        + line('M76 30Q84 42 74 53', FUR_FAR, 8) + paw(72, 53.500, SOCK_FAR) + line('M40 46L20 51', FUR_FAR, 7) + paw(19, 52, SOCK_FAR)
+        + path('M24 46C28 36 44 37 56 29C66 20 74 13 85 16C97 19 99 30 94 38C90 45 82 42 76 40C66 42 54 55 36 55C26 55 22 51 24 46Z', FUR)
+        + stripes('M54 31Q57 37 62 39M63 23Q65 31 72 34M75 16Q75 24 82 28')
+        + path('M76 40C66 42 54 55 36 55C44 49 52 46 58 42C64 38 72 37 76 40Z', WHITE)
+        + path('M76 27C78 17 93 18 95 29C97 36 93 41 90 43L92 53H84L82 43C76 40 74 34 76 27Z', '#97806a') + line('M82 43C76 40 74 34 76 27', EDGE, 0.9) + paw(86, 53.500)
+        + line('M36 49L12 53', EDGE, 8) + line('M36 49L12 53', FUR, 6.800) + line('M24 51L12 53', WHITE, 6.800) + paw(10, 53)
+        + `<g transform="translate(29 36)">${catHead(squeezed, yawn)}</g></g>`;
 
+    // sitting up, facing out, tail curled beside her
     const sitting = () => '<g class="pose-sit" display="none">'
-        + `<g class="tail">${tail('M70 52C88 56 99 46 95 34C93 28 87 29 88 34', 'M91 29.500C88.500 28.500 87 31 88 34', 8)}</g>`
-        + shape('M38 56C28 50 32 34 40 24C44 18 46 12 54 12C62 12 64 18 68 24C76 34 80 50 70 56Z', FUR)
-        + oval(39, 45, 10, 11.5, HAUNCH) + oval(69, 45, 10, 11.5, HAUNCH)
-        + shape('M29.500 40L40 42.500L30 45ZM30 49L39 49.500L32 52.500ZM78.500 40L68 42.500L78 45ZM78 49L69 49.500L76 52.500ZM39 27L47 30L38 32ZM69 27L61 30L70 32Z', DARK)
-        + shape('M54 14C64 18 67 30 64 40L62 55H46L44 40C41 30 44 18 54 14Z', WHITE)
-        + line('M54 36V54', SHADE, 1.2)
-        + paw(49.5, 54.5, 5) + paw(58.5, 54.5, 5) + paw(33, 54.5, 5) + paw(75, 54.5, 5)
-        + `<g transform="translate(24 -35)"><g class="sit-head">${catHead(`<g class="sit-eyes">${open}</g>`)}</g></g></g>`;
+        + `<g class="tail">${tail('M68 52C82 58 93 50 89 40C88 36 83 36 83 40', 'M89 40C88 36 83 36 83 40', 6.500)}</g>`
+        + path('M54 13C45 13 42 22 41 29C34 36 32 46 36 55H72C76 46 74 36 67 29C66 22 63 13 54 13Z', FUR)
+        + path('M54 19C47 21 44 32 46 40L47 55H61L62 40C64 32 61 21 54 19Z', WHITE)
+        + path('M36 55C28 50 30 38 40 37C46 40 46 50 44 55ZM72 55C80 50 78 38 68 37C62 40 62 50 64 55Z', '#97806a')
+        + line('M44 55C46 50 46 40 40 37M64 55C62 50 62 40 68 37', EDGE, 0.9)
+        + stripes('M33 45L39 46M33 50L38 50M75 45L69 46M75 50L70 50M43 26L47 29M65 26L61 29', 2.2)
+        + line('M54 38V53', '#d9d0c2', 0.8) + paw(49.500, 53.500) + paw(58.500, 53.500) + paw(36, 54) + paw(72, 54)
+        + `<g transform="translate(54 11)"><g class="sit-head">${catHead(`<g class="sit-eyes">${open}</g>`)}</g></g></g>`;
 
     // ---- her walk ----
     // Each paw is planted for most of the step and slides back exactly as far as she moves forward,
     // then swings through in an arc. The four follow one another: near hind, near front, far hind,
-    // far front. `phase` is how many steps she has taken.
+    // far front. \`phase\` is how many steps she has taken.
     const STRIDE = 20, PLANTED = 0.66, GROUND = 53;
-    const LEGS = { nb: [84, 32, 0, true], nf: [44, 32, 0.25, false], fb: [78, 33, 0.5, true], ff: [52, 33, 0.75, false] };
+    const LEGS = { nb: [83, 34, 0, true], nf: [43, 36, 0.25, false], fb: [77, 35, 0.5, true], ff: [51, 36, 0.75, false] };
     function gait(phase, leg) {
         const [x, y, offset, hind] = LEGS[leg];
         const u = ((phase + offset) % 1 + 1) % 1;
@@ -149,34 +141,33 @@ window.Decor = (() => {
         const py = GROUND - lift * 5.5;
         const n = (v) => v.toFixed(1);
         // a hind leg has its knee forward and its hock back; a front paw folds back at the wrist
-        const bend = hind ? `C${n(x - 9 + lift * 2)} ${n(y + 6)} ${n(px + 9 + lift * 2)} ${n(py - 7)}`
-            : `C${n(x + 1)} ${n(y + 7)} ${n(px + 2 + lift * 7)} ${n(py - 5 - lift * 2)}`;
+        const bend = hind ? `C${n(x - 9 + lift * 2)} ${n(y + 8)} ${n(px + 9 + lift * 2)} ${n(py - 8)}`
+            : `C${n(x + 1)} ${n(y + 8)} ${n(px + 2 + lift * 7)} ${n(py - 6 - lift * 2)}`;
         return { d: `M${x} ${y}${bend} ${n(px)} ${n(py)}`, paw: `translate(${n(px)} ${n(py + 0.5)}) rotate(${n(hind ? lift * 18 : lift * 35)})` };
     }
     window.CatGait = { gait, stride: STRIDE / PLANTED };
 
     const walkLeg = (name, far) => {
         const { d, paw: at } = gait(0.1, name);
-        const bone = (colour, wide, extra = '') => `<path class="bone" d="${d}" stroke="${colour}" stroke-width="${wide}" stroke-linecap="round" fill="none"${extra}/>`;
-        return `<g class="leg ${name}">${bone(far ? FAR : name[1] === 'b' ? HAUNCH : FUR, far ? 6.5 : 7.5)}`
+        const bone = (colour, wide, extra = '') => line(d, colour, wide, ` class="bone"${extra}`);
+        return `<g class="leg ${name}">` + (far ? bone(FUR_FAR, 6) : bone(EDGE, 8) + bone(FUR, 6.800))
             // the white sock: only the last part of the leg
-            + (far ? '' : bone(WHITE, 7.2, ' pathLength="100" stroke-dasharray="34 200" stroke-dashoffset="-68"'))
-            + `<g class="paw" transform="${at}"><ellipse rx="${far ? 4.4 : 5.4}" ry="${far ? 2.5 : 3}" fill="${far ? SHADE : WHITE}"/></g></g>`;
+            + (far ? '' : bone(WHITE, 6.800, ' pathLength="100" stroke-dasharray="34 200" stroke-dashoffset="-68"'))
+            + `<g class="paw" transform="${at}"><ellipse rx="${far ? 4.2 : 5}" ry="${far ? 2.4 : 2.8}" fill="${far ? SOCK_FAR : WHITE}"/></g></g>`;
     };
 
-    // out for a stroll: side on, head up, tail in the air
+    // out for a stroll: side on, head turned to you, tail up
     const walking = () => '<g class="pose-walk" display="none">'
-        + `<g class="tail">${tail('M90 24C104 20 106 6 98 -1', 'M101 3C100 1 99 0 98 -1', 7.5)}</g>`
+        + `<g class="tail">${tail('M91 28C104 25 99 10 104 2C106 -2 101 -4 99 -1', 'M104 2C106 -2 101 -4 99 -1', 6.500)}</g>`
         + walkLeg('ff', true) + walkLeg('fb', true)
-        + '<g transform="translate(0 -6)"><g class="trunk">'
-        + shape('M32 32C36 23 48 26 62 26C72 22 90 21 95 32C99 43 90 49 80 46.500C68 45 58 48 48 47.500C36 48 30 41 32 32Z', FUR)
-        + oval(84, 36, 11, 10.5, HAUNCH)
-        + shape('M55 26C58 30 58 35 56 39C53 35 52 30 52 26.500ZM66 25C70 29 71 34 69 38C66 34 63 29 63 25.500ZM78 23.500C82 27 84 31 83 35C79 32 76 28 74 24.500Z', DARK)
-        + shape('M36 43C46 50 58 44.500 72 45.500C62 51 44 51 36 43Z', WHITE)
-        + '</g></g>'
+        + '<g class="trunk">'
+        + path('M32 28C38 21 48 26 60 27C70 27 74 21 84 22C95 23 98 32 94 39C90 46 80 43 72 42C62 42 54 47 44 46C32 46 27 36 32 28Z', FUR)
+        + stripes('M55 28Q52 33 56 38M65 27Q63 32 68 37M76 23Q76 29 81 33')
+        + path('M72 42C62 42 54 47 44 46C38 45 34 42 33 37C42 43 58 38 72 42Z', WHITE)
+        + '</g>'
         + walkLeg('nf') + walkLeg('nb')
-        + headShade(28, 27)
-        + `<g transform="translate(-4 -18)"><g class="walk-head">${catHead(open)}</g></g></g>`;
+        + path('M76 30C78 21 93 22 93 32C93 41 86 44 81 43C76 41 74 36 76 30Z', '#97806a') + line('M81 43C76 41 74 36 76 30', EDGE, 0.9)
+        + `<g transform="translate(29 22)"><g class="walk-head">${catHead(open)}</g></g></g>`;
 
     // ---- the window: the sky, hills and weather follow the time of day (style11.css sets the colours) ----
     const SKY = (n) => [...Array(n).keys()];
