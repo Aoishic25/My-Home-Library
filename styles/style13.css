@@ -22,3 +22,21 @@ label.tick { display: flex; align-items: center; gap: 0.5rem; }
 #status { min-height: 1.2em; font-size: 0.9rem; }
 #status.bad { color: #ff9b8a; }
 #owned { padding: 0.8rem; border-radius: 10px; background: rgba(255, 210, 122, 0.18); border: 1px solid #ffd27a; font-weight: 600; }
+nav { font-size: 0.85rem; }
+h2 { font-size: 1rem; color: #ffd27a; }
+fieldset { display: grid; gap: 0.6rem; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; padding: 0.7rem; }
+legend { font-size: 0.8rem; opacity: 0.7; padding: 0 0.3rem; }
+ul { list-style: none; display: grid; gap: 0.5rem; }
+li { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; font-size: 0.88rem; }
+li button { padding: 0.25rem 0.6rem; font-size: 0.8rem; }
+li.skipped { opacity: 0.6; }
+li.failed { color: #ff9b8a; }
+.wish { display: flex; gap: 0.9rem; align-items: flex-start; }
+.wish img { width: 70px; border-radius: 5px; }
+.wish > div { display: grid; gap: 0.5rem; flex: 1; min-width: 0; }
+.wish a { color: #a5b4fc; }
+.wish input { min-width: 0; width: 100%; }
+.small { font-size: 0.8rem; opacity: 0.75; }
+#wishes { display: grid; gap: 1rem; }
+summary { cursor: pointer; }
+#new { display: grid; gap: 0.7rem; margin-top: 0.7rem; }

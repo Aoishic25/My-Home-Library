@@ -6,6 +6,9 @@
     let stream = null;
     let reader = null;
     let isbn = '';
+    const seen = new Set(); // barcodes handled while scanning many
+    let queue = Promise.resolve(); // one at a time, in the order they were scanned
+    let added = 0;
 
     const say = (text, bad) => {
         $('status').textContent = text;
@@ -29,14 +32,81 @@
         $('start').hidden = false;
     }
 
-    // Only book barcodes (978/979) count: shops often add a price barcode of their own
+    // Only book barcodes (978/979) count: shops often add a price barcode of their own.
+    // Returns true when the camera should stop.
     function read(code) {
         if (!/^97[89]\d{10}$/.test(code)) return false;
+        if ($('bulk').checked) {
+            if (seen.has(code)) return false;
+            seen.add(code);
+            if (navigator.vibrate) navigator.vibrate(80);
+            queue = queue.then(() => take(code));
+            return false;
+        }
         stop();
         if (navigator.vibrate) navigator.vibrate(80);
         $('isbn').value = code;
         check({ isbn: code });
         return true;
+    }
+
+    const post = (url, body) => api(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+    // One line of the list of scanned books; `undo` is the address that takes it back
+    function note(text, kind, undo, code) {
+        const item = document.createElement('li');
+        item.className = kind;
+        const label = document.createElement('span');
+        label.textContent = text;
+        item.append(label);
+        if (undo) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = 'Undo';
+            button.onclick = async () => {
+                try {
+                    await api(undo, { method: 'DELETE' });
+                    seen.delete(code);
+                    item.className = 'skipped';
+                    label.textContent = `Removed: ${text}`;
+                    button.remove();
+                    count(-1);
+                } catch (err) {
+                    say(err.message, true);
+                }
+            };
+            item.append(button);
+        }
+        $('batch').hidden = false;
+        $('batch-list').prepend(item);
+    }
+
+    function count(change) {
+        added += change;
+        $('batch-count').textContent = `${added} added`;
+    }
+
+    // Scanning many: each book is looked up and added without asking
+    async function take(code) {
+        const to = $('bulk-to').value;
+        try {
+            const { found, owned, wished } = await api(`/tracker/scan/check?${new URLSearchParams({ isbn: code })}`);
+            if (!found || !found.author) {
+                note(`${code}: no details found. Add it by itself.`, 'failed');
+            } else if (owned.some((o) => o.id)) {
+                note(`Already have: ${found.title}`, 'skipped');
+            } else if (to === 'wishlist' && wished) {
+                note(`Already on your wishlist: ${found.title}`, 'skipped');
+            } else {
+                const values = { ...found, isbn: code, status: to, owned: true };
+                const { id } = await post(to === 'wishlist' ? '/tracker/wishlist' : '/tracker/scan/add', values);
+                count(1);
+                note(`${found.title} — ${found.author}`, 'done', to === 'wishlist' ? `/tracker/wishlist/${id}` : `/tracker/scan/books/${id}`, code);
+            }
+        } catch (err) {
+            seen.delete(code); // so it can be scanned again
+            note(`${code}: ${err.message}`, 'failed');
+        }
     }
 
     async function start() {
@@ -46,7 +116,7 @@
         $('result').hidden = true;
         $('start').hidden = true;
         video.hidden = $('stop').hidden = false;
-        say('Point the camera at the barcode on the back of the book.');
+        say($('bulk').checked ? 'Show one barcode after another. A buzz means it was read.' : 'Point the camera at the barcode on the back of the book.');
         try {
             const camera = { video: { facingMode: 'environment' }, audio: false };
             if ('BarcodeDetector' in window) { // built into Chrome on Android
@@ -72,7 +142,7 @@
         }
     }
 
-    function show({ isbn: found, found: book, owned }) {
+    function show({ isbn: found, found: book, owned, wished }) {
         isbn = found;
         form.reset();
         form.elements.title.value = book ? book.title : '';
@@ -86,7 +156,8 @@
         form.querySelector('[type="submit"]').disabled = owned.some((o) => o.id);
         $('result').hidden = false;
         if (!book) say('No details were found for that number. Type the title and author to add it.', true);
-        else say(owned.length ? '' : 'You don’t have this one yet.');
+        else say(owned.length ? '' : wished ? 'It is on your wishlist.' : 'You don’t have this one yet.');
+        $('wish').disabled = wished || owned.some((o) => o.id);
     }
 
     async function check(query) {
@@ -129,11 +200,32 @@
         }
     };
 
+    $('wish').onclick = async () => {
+        const values = Object.fromEntries(['title', 'author', 'pages', 'price', 'link'].map((n) => [n, form.elements[n].value]));
+        try {
+            await post('/tracker/wishlist', { ...values, isbn, cover: form.dataset.cover });
+            $('result').hidden = true;
+            $('isbn').value = '';
+            say(`Added “${values.title}” to your wishlist.`);
+        } catch (err) {
+            say(err.message, true);
+        }
+    };
+    $('bulk').onchange = () => {
+        $('bulk-options').hidden = !$('bulk').checked;
+        $('result').hidden = true;
+    };
     $('start').onclick = start;
     $('stop').onclick = () => { stop(); say(''); };
     $('again').onclick = start;
     $('typed').onsubmit = (event) => {
         event.preventDefault();
+        if ($('bulk').checked) { // typed numbers join the same list
+            const code = $('isbn').value.replace(/[^0-9Xx]/g, '');
+            queue = queue.then(() => take(code));
+            $('isbn').value = '';
+            return;
+        }
         stop();
         check({ isbn: $('isbn').value });
     };

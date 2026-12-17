@@ -46,3 +46,38 @@ test('a lookup tries Open Library, then Google Books, and copes with both failin
     assert.deepEqual(google, { title: 'G', author: 'B', pages: null, cover: null });
     assert.equal(await lookUp('9780261103573', async () => { throw new Error('offline'); }), null);
 });
+
+test('the wishlist: refuses what you have, moves a bought book into the library, and keeps only web links', async (t) => {
+    const express = require('express');
+    const { cleanLink, createScanRouter } = require('../lib/tracker/scan');
+    assert.equal(cleanLink(' https://shop.example/b '), 'https://shop.example/b');
+    for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'shop', '', null]) assert.equal(cleanLink(bad), '', String(bad));
+
+    const books = [{ id: 1, title: 'Dune', author: 'Frank Herbert', status: 'read' }];
+    let wishes = [];
+    const store = {
+        allBooks: async () => books,
+        wishlist: async () => wishes,
+        addWish: async (w) => { wishes.push({ ...w, id: 7 }); return 7; },
+        removeWish: async (id) => { wishes = wishes.filter((w) => w.id !== id); },
+        addScanned: async (b) => { books.push({ ...b, id: 2 }); return 2; }
+    };
+    const app = express();
+    app.use(express.json());
+    app.use(createScanRouter(store, async () => new Map()));
+    const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+    t.after(() => server.close());
+    const send = (path, body) => fetch(`http://127.0.0.1:${server.address().port}${path}`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {})
+    });
+
+    assert.equal((await send('/wishlist', { title: 'Dune', author: 'Herbert' })).status, 400, 'already have it');
+    assert.equal((await send('/wishlist', { title: 'Emma', author: 'Jane Austen', price: ' 300 ', link: 'javascript:1' })).status, 200);
+    assert.deepEqual([wishes[0].price, wishes[0].link], ['300', '']);
+    assert.equal((await send('/wishlist', { title: 'Emma', author: 'Austen' })).status, 400, 'already listed');
+
+    assert.equal((await send('/wishlist/7/bought')).status, 200);
+    assert.deepEqual(wishes, []);
+    assert.deepEqual([books[1].title, books[1].status, books[1].libraryTable], ['Emma', 'to-read', 'my copy']);
+    assert.equal((await send('/wishlist/7/bought')).status, 400, 'gone already');
+});

@@ -17,10 +17,20 @@
     <header>
         <a href="/">Back</a>
         <h1>Scan a book</h1>
-        <a href="/tracker">Book Tracker</a>
+        <nav><a href="/tracker/wishlist">Wishlist</a> · <a href="/tracker">Book Tracker</a></nav>
     </header>
     <main>
         <section class="card">
+            <label class="tick"><input type="checkbox" id="bulk"> Scan many books one after another</label>
+            <div id="bulk-options" hidden>
+                <label>Add each one to
+                    <select id="bulk-to">
+                        <option value="to-read">My library: not read yet</option>
+                        <option value="read">My library: read</option>
+                        <option value="wishlist">My wishlist</option>
+                    </select>
+                </label>
+            </div>
             <video id="camera" playsinline muted hidden></video>
             <button type="button" id="start">Scan a barcode</button>
             <button type="button" id="stop" hidden>Stop the camera</button>
@@ -32,6 +42,11 @@
                 </div>
             </form>
             <p id="status" role="status"></p>
+        </section>
+
+        <section class="card" id="batch" hidden>
+            <h2 id="batch-count"></h2>
+            <ul id="batch-list"></ul>
         </section>
 
         <section class="card" id="result" hidden>
@@ -50,6 +65,12 @@
                         </select>
                     </label>
                     <label class="tick"><input type="checkbox" name="owned" checked> I own a copy</label>
+                    <fieldset>
+                        <legend>Or save it for later</legend>
+                        <label>Price <input name="price" maxlength="30" placeholder="e.g. 450"></label>
+                        <label>Shop link <input name="link" type="url" maxlength="500" placeholder="https://…"></label>
+                        <button type="button" id="wish">Add to wishlist</button>
+                    </fieldset>
                     <div class="row">
                         <button type="submit">Add to my library</button>
                         <button type="button" id="again">Scan another</button>
