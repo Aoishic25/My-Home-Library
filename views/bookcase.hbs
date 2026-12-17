@@ -125,7 +125,13 @@
     <dialog id="book-details" aria-labelledby="details-title">
         <form>
             <h2 id="details-title"></h2>
-            <label>Your review or notes <textarea name="note" rows="3" maxlength="4000"></textarea></label>
+            <div id="goodreads-part">
+                <p id="goodreads-rating"></p>
+                <p id="goodreads-review" class="review"></p>
+                <p id="goodreads-more" class="note"></p>
+                <a id="goodreads-link" target="_blank" rel="noopener noreferrer">Rate or review on Goodreads</a>
+            </div>
+            <label>Your own notes <textarea name="note" rows="3" maxlength="4000"></textarea></label>
             <label>Favourite quotes, a blank line between each <textarea name="quotes" rows="3" maxlength="4000"></textarea></label>
             <div class="fields" id="progress-fields">
                 <label>Page I’m on <input type="number" name="page" min="0" max="99999"></label>
