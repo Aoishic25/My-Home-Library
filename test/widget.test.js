@@ -34,7 +34,8 @@ test('parseWidget reads the books', () => {
 
 test('parseWidget refuses books from a different shelf', () => {
     assert.throws(() => parseWidget(widget('read'), 'to-read'), ImportError);
-    assert.deepEqual(parseWidget(widget('read', 0), 'to-read'), []);
+    assert.deepEqual(parseWidget(widget('to-read', 0), 'to-read'), []);
+    assert.throws(() => parseWidget(widget('read', 0), 'to-read'), ImportError);
 });
 
 test('parseWidget rejects anything else', () => {
