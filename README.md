@@ -345,6 +345,10 @@ Because it is `https`, the phone now offers a real **Install app** below.
 
 **Wishlist** (linked from the tracker, the bookcase and the scan page) holds books you want, with a price and shop link. Scan one in a shop and choose **Add to wishlist**; **I bought it** moves it into your library.
 
+Scanning a book **you already have** lets you rate it (tap a star; the same star again takes it off) or note the page you are on. Ratings given here are not sent to Goodreads. A sync or import keeps yours unless the rating on Goodreads has changed since, in which case Goodreads wins.
+
+**Series & next read** (linked from the tracker and bookcase) suggests unread books you have listed, going by your ratings; lists your series, read from titles such as "(Series, #2)", with the numbers you are missing; and shows your Goodreads shelves as genres.
+
 A scanned book is kept when you import a Goodreads export that does not list it. Once it appears on Goodreads, the two are matched, so it is not added twice. It is not added to Goodreads itself, or to the physical collection tables.
 
 ---
