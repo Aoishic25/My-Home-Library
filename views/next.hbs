@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#2b2f45">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Library">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script src="/pwa.js" defer></script>
+    <title>Series and next read</title>
+    <link rel="stylesheet" href="/style13.css">
+</head>
+<body>
+    <header>
+        <a href="/">Back</a>
+        <h1>Series &amp; next read</h1>
+        <nav><a href="/tracker/wishlist">Wishlist</a> · <a href="/tracker">Book Tracker</a></nav>
+    </header>
+    <main>
+        <p id="status" role="status"></p>
+        <section class="card">
+            <h2>Read next</h2>
+            <p class="small">From the unread books you have listed, going by your ratings.</p>
+            <div id="picks"></div>
+        </section>
+        <section class="card">
+            <h2>Your series</h2>
+            <p class="small">Read from titles like “(Series, #2)”. It can’t tell how long a series is.</p>
+            <div id="series"></div>
+        </section>
+        <section class="card">
+            <h2>By shelf</h2>
+            <p class="small">Your Goodreads shelves, such as history: books, how many read, and your average rating.</p>
+            <div id="genres"></div>
+        </section>
+    </main>
+    <script src="/next.js"></script>
+</body>
+</html>

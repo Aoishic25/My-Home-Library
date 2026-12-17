@@ -51,6 +51,22 @@
 
         <section class="card" id="result" hidden>
             <p id="owned" role="alert" hidden></p>
+            <div id="update" hidden>
+                <h2 id="update-title"></h2>
+                <fieldset>
+                    <legend>Your rating</legend>
+                    <div class="row" id="stars"></div>
+                </fieldset>
+                <fieldset>
+                    <legend>Page I’m on</legend>
+                    <div class="row">
+                        <input id="page" type="number" min="0" max="99999" aria-label="Page I'm on">
+                        <button type="button" id="save-page">Save page</button>
+                    </div>
+                    <p class="small" id="page-note"></p>
+                </fieldset>
+                <button type="button" id="next-scan">Scan another</button>
+            </div>
             <div class="book">
                 <img id="cover" alt="" referrerpolicy="no-referrer" hidden>
                 <form id="add">

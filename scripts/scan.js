@@ -142,6 +142,64 @@
         }
     }
 
+    // ---- a book you already have: rate it, or note the page you are on ----
+    let mine = null;
+
+    function stars() {
+        $('stars').replaceChildren(...[1, 2, 3, 4, 5].map((n) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = n <= mine.rating ? '★' : '☆';
+            button.className = 'star';
+            button.ariaLabel = `${n} star${n > 1 ? 's' : ''}`;
+            button.ariaPressed = String(n === mine.rating);
+            button.onclick = async () => {
+                const rating = n === mine.rating ? 0 : n; // the same star again takes your rating off
+                try {
+                    await api(`/tracker/books/${mine.id}/rating`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rating }) });
+                    mine.rating = rating;
+                    stars();
+                    say(rating ? `Rated ${rating} of 5 here. Goodreads is not changed.` : 'Your rating here was taken off.');
+                } catch (err) {
+                    say(err.message, true);
+                }
+            };
+            return button;
+        }));
+    }
+
+    async function update(book) {
+        mine = book || null;
+        $('update').hidden = !mine;
+        document.querySelector('#result .book').hidden = !!mine;
+        if (!mine) return;
+        $('update-title').textContent = mine.title;
+        stars();
+        $('page').value = '';
+        $('page-note').textContent = '';
+        try {
+            const progress = await api(`/tracker/books/${mine.id}/progress`);
+            $('page').value = progress.page || '';
+            $('page-note').textContent = progress.text || (mine.status === 'currently-reading' || mine.scanned ? ''
+                : 'The bookmark shows once Goodreads lists it as currently reading.');
+        } catch (err) {
+            say(err.message, true);
+        }
+    }
+
+    $('save-page').onclick = async () => {
+        try {
+            const page = Number($('page').value) || 0;
+            if (page && mine.scanned) await post(`/tracker/books/${mine.id}/reading`, {});
+            const progress = await api(`/tracker/books/${mine.id}/progress`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page }) });
+            $('page-note').textContent = progress.text;
+            say(page ? 'Page saved.' : 'Page cleared.');
+        } catch (err) {
+            say(err.message, true);
+        }
+    };
+    $('next-scan').onclick = () => start();
+
     function show({ isbn: found, found: book, owned, wished }) {
         isbn = found;
         form.reset();
@@ -155,6 +213,9 @@
         $('owned').textContent = owned.length ? `You already have this. ${owned.map((o) => o.text).join(' ')}` : '';
         form.querySelector('[type="submit"]').disabled = owned.some((o) => o.id);
         $('result').hidden = false;
+        const have = owned.find((o) => o.id);
+        update(have);
+        if (have) return say('');
         if (!book) say('No details were found for that number. Type the title and author to add it.', true);
         else say(owned.length ? '' : wished ? 'It is on your wishlist.' : 'You don’t have this one yet.');
         $('wish').disabled = wished || owned.some((o) => o.id);
