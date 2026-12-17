@@ -445,9 +445,12 @@ main section.shelf { scroll-margin-top: 3.6rem; } /* clear of the search box whe
 @media (max-width: 600px) { body:has(#toolbar:not([hidden])) #jump-float { display: none; } }
 
 /* ---- The cat strolls to another spot on her shelf ---- */
-.is-cat.strolling .pose-curled, .is-cat.strolling .pose-stretch, .is-cat.strolling .pose-sit { display: none; }
+.is-cat.strolling .pose-curled, .is-cat.strolling .pose-stretch { display: none; }
+/* one pose melts into the next as she gets up and as she sits down again */
+.is-cat.strolling .pose-sit, .is-cat.settling .pose-walk { display: inline; animation: pose-out 0.35s ease forwards; }
+@keyframes pose-out { to { opacity: 0; visibility: hidden; } }
 .is-cat.strolling .pose-walk { display: inline; }
-.is-cat.strolling.goes-right svg { transform: scaleX(-1); }
+.is-cat.goes-right .pose-walk { transform-box: view-box; transform-origin: 56px 0; transform: scaleX(-1); }
 .pose-walk .leg, .pose-walk .tail, .pose-walk .trunk, .pose-walk .walk-head { transform-box: view-box; }
 .is-cat.strolling .pose-walk, .is-cat.settling .pose-sit { animation: pose-in 0.4s ease-out both; }
 .is-cat:not(.awake):not(.strolling):not(.settling) .pose-curled { animation: pose-in 0.6s ease-out; }

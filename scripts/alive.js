@@ -214,27 +214,44 @@
 
     // Her legs go round as far as she has actually travelled, so her paws do not skate. Shoulders
     // and hips each rise as their leg passes under them, a quarter step apart, so the back rolls
-    function walk(node, p, box) {
+    const smooth = (v) => { const c = Math.max(0, Math.min(1, v)); return c * c * (3 - 2 * c); };
+
+    // She gets up from sitting, hind end first, builds up speed with short steps, and at the other
+    // end slows and lets her hindquarters down again
+    function walk(node, p, box, t, dt) {
         if (!node.classList.contains('strolling')) {
-            p.was = null;
+            if (!node.classList.contains('settling')) p.was = null;
             return;
         }
         const at = [box.left + window.scrollX, box.top + window.scrollY];
-        if (p.was) {
-            const units = Math.hypot(at[0] - p.was[0], at[1] - p.was[1]) * 108 / box.width; // the drawing is 108 wide
-            p.steps += Math.min(units / window.CatGait.stride, 0.2);
+        if (!p.was) {
+            p.was = at;
+            p.began = t;
+            p.steps = 0.62; // a hind paw is the first to lift
+            p.amp = p.gone = p.arrived = 0;
         }
+        const units = Math.hypot(at[0] - p.was[0], at[1] - p.was[1]) * 108 / box.width; // the drawing is 108 wide
         p.was = at;
-        pace(node, p, p.steps);
+        const speed = dt ? units / dt : 0;
+        p.gone += units;
+        p.amp += (Math.min(1, speed / 35) - p.amp) * Math.min(1, dt * 9);
+        // shorter steps come quicker, so a planted paw still stays where it is
+        p.steps += Math.min(units / (window.CatGait.stride * Math.max(p.amp, 0.35)), 0.2);
+        if (!p.arrived && p.gone > 4 && speed < 3) p.arrived = t;
+        const up = smooth((t - p.began) / 0.75);
+        const down = p.arrived ? smooth((t - p.arrived) / 0.55) : 0;
+        pace(node, p, p.steps, p.amp, Math.max(1 - up, down));
     }
 
-    function pace(node, p, steps) {
+    // low is how far her hindquarters are let down: 1 as she leaves sitting, 0 when standing
+    function pace(node, p, steps, amp = 1, low = 0) {
         const turn = steps * Math.PI * 4;
-        const front = -Math.cos(turn + Math.PI * -0.32) * 1.7;
-        const hips = -Math.cos(turn - Math.PI * 1.32) * 1.5;
+        const bobF = -Math.cos(turn + Math.PI * -0.32) * 1.7 * amp;
+        const front = bobF - low * 2.5; // chest up, rump down, as in a sit
+        const hips = -Math.cos(turn - Math.PI * 1.32) * 1.5 * amp + low * 17;
         for (const leg of p.legs) {
             const name = leg.classList[1];
-            const { d, paw } = window.CatGait.gait(steps, name, name[1] === 'f' ? front : hips);
+            const { d, paw } = window.CatGait.gait(steps, name, name[1] === 'f' ? front : hips, amp);
             leg.querySelectorAll('.bone').forEach((bone) => bone.setAttribute('d', d));
             leg.querySelector('.paw').setAttribute('transform', paw);
         }
@@ -243,10 +260,10 @@
         set(p.haunch, 'translate', `0 ${f(hips)}px`);
         p.tails.forEach((tail) => set(tail.group, 'translate', tail.group.closest('.pose-walk') ? `0 ${f(hips)}px` : ''));
         // a cat holds her head level; it only nods a little, forward with each front step
-        set(p.walkHead, 'translate', `${f(Math.sin(turn - 1.4) * 0.7)}px ${f(front * 0.35)}px`);
-        set(p.walkHead, 'rotate', `${f(Math.sin(turn - 1.9) * 1.6)}deg`);
+        set(p.walkHead, 'translate', `${f(Math.sin(turn - 1.4) * 0.7 * amp)}px ${f(bobF * 0.35 - low * 4)}px`);
+        set(p.walkHead, 'rotate', `${f(Math.sin(turn - 1.9) * 1.6 * amp - low * 4)}deg`);
     }
-    window.CatGait.pace = (node, steps) => pace(node, partsOf(node), steps);
+    window.CatGait.pace = (node, steps, amp, low) => pace(node, partsOf(node), steps, amp, low);
 
     // A tap makes a decoration rock and settle, like something with weight
     document.addEventListener('click', (event) => {
@@ -272,7 +289,7 @@
                     move(node, t, dt);
                     if (node.classList.contains('is-cat')) {
                         cat(node, partsOf(node), t, dt);
-                        walk(node, partsOf(node), box);
+                        walk(node, partsOf(node), box, t, dt);
                     }
                 }
             }

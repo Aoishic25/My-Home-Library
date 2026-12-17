@@ -145,7 +145,7 @@ window.Decor = (() => {
     // far front. \`phase\` is how many steps she has taken.
     const STRIDE = 26, PLANTED = 0.66, GROUND = 53;
     const LEGS = { nb: [83, 23, 0, true], nf: [43, 25, 0.25, false], fb: [77, 24, 0.5, true], ff: [51, 25, 0.75, false] };
-    function gait(phase, leg, dy = 0) {
+    function gait(phase, leg, dy = 0, amp = 1) {
         const [x, top, offset, hind] = LEGS[leg];
         const y = top + dy;
         const u = ((phase + offset) % 1 + 1) % 1;
@@ -158,6 +158,10 @@ window.Decor = (() => {
             lift = Math.sin(Math.PI * v ** 0.75); // picked up quickly, set down softly
             curl = Math.sin(Math.PI * v) * (1 - 1.25 * v);
         }
+        // at a slower pace the steps are shorter and lower; at none she simply stands
+        px = x + (px - x) * amp;
+        lift *= amp;
+        curl *= amp;
         const py = GROUND - lift * 6.5;
         const n = (v) => v.toFixed(1);
         // a hind leg has its knee forward and its hock back; a front paw folds back at the wrist
