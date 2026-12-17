@@ -1,0 +1,165 @@
+// Makes the decorations move like real things. Every movement is drawn frame by frame from waves
+// that never line up again, and each decoration starts at its own point, so nothing moves in step
+// or visibly repeats.
+(function () {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // smooth wandering between -1 and 1: three slow waves with unrelated speeds
+    const drift = (t, seed) => (Math.sin(t + seed) + Math.sin(t * 0.43 + seed * 2.3) * 0.7 + Math.sin(t * 2.17 + seed * 5.1) * 0.3) / 2;
+    // wind: mostly a breath of air, now and then a gust
+    const wind = (t) => 0.55 + 0.45 * drift(t * 0.21, 4) + Math.max(0, drift(t * 0.13, 9)) ** 2 * 2.2;
+    const set = (node, name, value) => { node.style[name] = value; };
+    const all = (node, selector) => [...node.querySelectorAll(selector)];
+    const f = (n) => n.toFixed(2);
+
+    // ---- what each decoration is made of, found once ----
+    const parts = new WeakMap();
+    function partsOf(node) {
+        let p = parts.get(node);
+        if (p) return p;
+        p = {
+            seed: Math.random() * 100,
+            flames: all(node, '.flame'),
+            groups: all(node, '.leaf, .vine'),
+            // each ivy leaf also turns a little on its own stem
+            leaves: node.classList.contains('is-ivy') ? all(node, 'svg g[transform^="translate"]').map((n) => [n, n.getAttribute('transform')]) : [],
+            steam: all(node, '.steam path'),
+            breathe: all(node, '.breathe'),
+            tail: node.querySelector('.nap-tail'),
+            head: node.querySelector('.cat-head'),
+            swirls: all(node, '.swirl path'),
+            sparks: node.classList.contains('is-orb') ? all(node, 'svg g[fill="#fff"]:not(.swirl) circle') : [],
+            core: node.querySelector('circle[fill="url(#orb-core)"]'),
+            blink: node.querySelector('.blink'),
+            nextBlink: 0,
+            body: node.querySelector('svg'),
+            sandTop: node.querySelector('.sand-top'),
+            sandBottom: node.querySelector('.sand-bottom'),
+            land: node.querySelector('.land'),
+            spun: 0, speed: 0,
+            clouds: all(node, '.clouds ellipse'),
+            stars: all(node, '.stars circle'),
+            flakes: all(node, '.flake'),
+            bulbs: all(node, '.tree-bulb'),
+            treeStar: node.querySelector('.tree-star'),
+            stockings: all(node, '.stock'),
+            trophy: node.querySelector('.trophy-star'),
+            second: node.querySelector('.second'),
+            kicked: -9
+        };
+        parts.set(node, p);
+        return p;
+    }
+
+    function move(node, t, dt) {
+        const p = partsOf(node);
+        const s = p.seed;
+        const gust = wind(t);
+        const kick = t - p.kicked; // seconds since it was last tapped
+
+        // a flame leans and stretches with the draught, and the glow on the wall follows it
+        p.flames.forEach((flame, i) => {
+            const flick = drift(t * 9, s + i) * 0.5 + drift(t * 23, s * 3) * 0.25 + drift(t * 2.3, s) * 0.25;
+            const lean = drift(t * 3.1, s + 7) * 4 + Math.max(0, drift(t * 0.7, s)) * 3;
+            set(flame, 'transform', `skewX(${f(lean)}deg) scale(${f(1 - flick * 0.07)}, ${f(1 + flick * 0.16)})`);
+            set(flame, 'opacity', f(0.93 + flick * 0.07));
+            node.style.setProperty('--flick', f(0.82 + flick * 0.3));
+        });
+        if (node.classList.contains('is-lamp') || node.classList.contains('is-orb')) node.style.setProperty('--flick', f(0.85 + drift(t * 0.9, s) * 0.15));
+
+        p.groups.forEach((g, i) => set(g, 'rotate', `${f(drift(t * (0.8 + i * 0.09), s + i * 1.7) * 3.2 * gust)}deg`));
+        p.leaves.forEach(([leaf, base], i) => leaf.setAttribute('transform', `${base} rotate(${f(drift(t * 1.9, s + i * 2.9) * 5 * gust)})`));
+
+        // steam curls upwards, thinning as it rises
+        p.steam.forEach((path, i) => {
+            const x = i ? 34 : 20;
+            let d = '';
+            for (let k = 0; k <= 10; k++) {
+                const rise = k / 10;
+                const sway = Math.sin(rise * 5.5 - t * 2.1 + i * 2 + s) * (1 + rise * 4.5) + drift(t * 0.8, s + i) * rise * 5;
+                d += `${k ? 'L' : 'M'}${f(x + sway)} ${f(25 - rise * 25)}`;
+            }
+            path.setAttribute('d', d);
+            set(path, 'opacity', f(0.55 + drift(t * 1.3, s + i * 4) * 0.4));
+        });
+
+        // the sleeping cat breathes in faster than she breathes out, and her tail tip stirs
+        const lung = (t / 4.2 + s) % 1;
+        const full = lung < 0.4 ? (1 - Math.cos(Math.PI * lung / 0.4)) / 2 : (1 + Math.cos(Math.PI * (lung - 0.4) / 0.6)) / 2;
+        const asleep = !/awake|strolling|settling/.test(node.className);
+        p.breathe.forEach((b) => set(b, 'scale', `${f(1 + full * 0.012)} ${f(1 + full * 0.045)}`));
+        if (p.head) set(p.head, 'translate', asleep ? `0 ${f(-full * 0.9)}px` : '');
+        if (p.tail) set(p.tail, 'rotate', `${f(asleep ? Math.max(0, drift(t * 0.9, s)) ** 3 * Math.sin(t * 9) * 9 : 0)}deg`);
+
+        // the mist inside the crystal ball turns at an uneven pace; a tap stirs it
+        const stir = Math.exp(-Math.max(0, kick)) * 260;
+        p.swirls.forEach((w, i) => set(w, 'rotate', `${f(t * (i ? -23 : 31) + drift(t * 0.5, s + i) * 40 - (i ? -stir : stir))}deg`));
+        p.sparks.forEach((c, i) => set(c, 'opacity', f(Math.max(0, drift(t * 2.4, s + i * 3.7)) * 1.6)));
+        if (p.core) set(p.core, 'scale', f(1 + drift(t * 1.1, s) * 0.09 + Math.exp(-Math.max(0, kick) * 2) * 0.3));
+
+        // the owl blinks when it feels like it, sometimes twice
+        if (p.blink) {
+            if (!p.nextBlink) p.nextBlink = t + 1 + Math.random() * 3;
+            const since = t - p.nextBlink;
+            const shut = since > 0 && since < 0.22 ? Math.sin(Math.PI * since / 0.22) : 0;
+            set(p.blink, 'scale', `1 ${f(1 - shut * 0.92)}`);
+            if (since >= 0.22) p.nextBlink = t + (Math.random() < 0.25 ? 0.12 : 2 + Math.random() * 5);
+            set(p.body, 'scale', `1 ${f(1 + Math.sin(t * 1.7 + s) * 0.008)}`);
+        }
+
+        // the sand runs down for a minute, then the glass fills again
+        if (p.sandTop) {
+            const run = (t + s) % 62;
+            const left = run < 60 ? 1 - run / 60 : (1 - Math.cos(Math.PI * (run - 60) / 2)) / 2;
+            set(p.sandTop, 'scale', `1 ${f(0.12 + left * 0.88)}`);
+            set(p.sandBottom, 'scale', `1 ${f(1.5 - left)}`);
+        }
+
+        // the globe turns slowly; a tap gives it a spin that runs down
+        if (p.land) {
+            p.speed += (2.5 - p.speed) * Math.min(1, dt * 0.9);
+            p.spun = (p.spun + p.speed * dt) % 54;
+            set(p.land, 'translate', `${f(-p.spun)}px 0`);
+        }
+
+        p.clouds.forEach((c, i) => set(c, 'translate', `${f(Math.sin(t * 0.09 + (i < 3 ? 0 : 2.6) + s) * 11)}px 0`));
+        p.stars.forEach((c, i) => set(c, 'opacity', f(0.65 + drift(t * 1.8, s + i * 5) * 0.45)));
+        p.flakes.forEach((c, i) => set(c, 'transform', `translateX(${f(drift(t * 1.4, i * 3) * 5)}px)`));
+        p.bulbs.forEach((b, i) => set(b, 'opacity', f(0.65 + 0.35 * Math.sin(t * (1.6 + (i % 5) * 0.37) + i * 2.1))));
+        if (p.treeStar) set(p.treeStar, 'opacity', f(0.85 + drift(t * 1.5, s) * 0.2));
+        p.stockings.forEach((g, i) => set(g, 'rotate',
+            `${f(drift(t * (1.1 + i * 0.13), s + i * 2) * 2.4 * gust + Math.sin(t * 5 + i) * 9 * Math.exp(-Math.max(0, kick - i * 0.08) * 1.3))}deg`));
+        if (p.trophy) {
+            set(p.trophy, 'rotate', `${f(drift(t * 0.8, s) * 14)}deg`);
+            set(p.trophy, 'scale', f(1 + drift(t * 2.2, s) * 0.14));
+        }
+        if (p.second) p.second.setAttribute('transform', `rotate(${f((Date.now() / 1000 % 60) * 6)} 35 39)`);
+    }
+
+    // A tap makes a decoration rock and settle, like something with weight
+    document.addEventListener('click', (event) => {
+        const node = event.target.closest && event.target.closest('.decor');
+        if (!node || still.matches) return;
+        const p = partsOf(node);
+        p.kicked = performance.now() / 1000;
+        if (p.land) p.speed = 140;
+        if (node.classList.contains('is-cat')) return;
+        const rock = [0, -5, 3.6, -2.2, 1.2, -0.5, 0].map((deg, i) => ({ rotate: `${deg}deg`, scale: i === 1 ? '1.04 0.94' : '1 1' }));
+        node.querySelector('svg').animate(rock, { duration: 900, easing: 'ease-in-out', composite: 'replace' });
+    }, true);
+
+    let before = 0;
+    function frame(now) {
+        const t = now / 1000;
+        const dt = Math.min(0.1, t - before);
+        before = t;
+        if (!still.matches) {
+            for (const node of document.querySelectorAll('.decor')) {
+                const box = node.getBoundingClientRect();
+                if (box.bottom > -60 && box.top < window.innerHeight + 60) move(node, t, dt); // only what you can see
+            }
+        }
+        requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+})();
