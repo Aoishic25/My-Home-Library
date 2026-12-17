@@ -643,7 +643,7 @@
     const naps = new WeakMap();
     function wake(node) {
         clearTimeout(naps.get(node));
-        node.classList.remove('awake');
+        node.classList.remove('awake', 'settling', 'goes-right');
         void node.offsetWidth; // so the animation starts from the top
         node.classList.add('awake');
         naps.set(node, setTimeout(() => node.classList.remove('awake'), 6400));
@@ -667,7 +667,7 @@
         if (!cats.length) return;
         if (drag || document.querySelector('dialog[open]') || document.activeElement === document.getElementById('find')) return why('Close whatever is open first, then try again.');
         if (cases.querySelector('.is-cat.strolling')) return why('She is already on her way somewhere.');
-        if (!manual && cases.querySelector('.is-cat.awake')) return;
+        if (!manual && cases.querySelector('.is-cat.awake, .is-cat.settling')) return;
         const node = only && cases.contains(only) ? only : cats[Math.floor(Math.random() * cats.length)];
         const shelf = shelfById(Number(node.dataset.shelf));
         const from = Number(node.dataset.index);
@@ -699,14 +699,18 @@
         // the further she has to go, the longer she takes, so she walks at much the same pace
         const [dx = 0, dy = 0] = (slide || '').split(' ').map((v) => parseFloat(v) || 0);
         const takes = Math.min(9000, Math.max(1600, Math.hypot(dx, dy) * 11));
-        if (sliding) sliding.effect.updateTiming({ duration: takes, easing: 'cubic-bezier(.3, .1, .7, .9)' });
+        const rise = 750; // she gets up before she goes anywhere, and the books wait for her
+        cases.getAnimations({ subtree: true }).forEach((a) => {
+            if (a.effect && typeof a.effect.getKeyframes()[0].translate === 'string') a.effect.updateTiming({ delay: rise, fill: 'backwards' });
+        });
+        if (sliding) sliding.effect.updateTiming({ duration: takes, easing: 'cubic-bezier(.45, 0, .55, 1)' });
         const sideways = slide ? parseFloat(slide) : (at > from ? -1 : 1);
         now.classList.toggle('goes-right', sideways < 0);
         setTimeout(() => {
-            now.classList.remove('strolling', 'goes-right');
+            now.classList.remove('strolling');
             now.classList.add('settling');
-            setTimeout(() => now.classList.remove('settling'), 4500);
-        }, takes + 50);
+            setTimeout(() => now.classList.remove('settling', 'goes-right'), 4500);
+        }, rise + takes + 600); // and lets herself down at the other end
     }
 
     // She wakes and stretches, and once she is sitting up she walks off (if she can) instead of going back to sleep first
@@ -717,7 +721,7 @@
         walkers.set(node, setTimeout(() => {
             const p = plan(true, true, node);
             if (p) stroll(p);
-        }, 5400));
+        }, 4900)); // while she is still sitting up
     }
     function wander(manual) {
         const p = plan(manual, false);
