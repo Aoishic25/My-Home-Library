@@ -44,8 +44,4 @@ summary { cursor: pointer; }
 #rating, .stars { color: #ffd27a; }
 .words { white-space: pre-line; }
 #goodreads { color: #a5b4fc; }
-#picks, #series, #genres { display: grid; gap: 0.9rem; }
-.series { display: grid; gap: 0.35rem; }
-.bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
-.bar span { display: block; height: 100%; background: linear-gradient(90deg, #c79f45, #f7e3a1); }
 main a { color: #a5b4fc; }

@@ -733,13 +733,13 @@
         if (catChoice.value === 'yes') setTimeout(() => wander(false), 1500); // so you can see her go
     };
 
-    // The crystal ball picks a book from your "tbr" and "to-read" shelves
+    // The crystal ball picks a book from your "tbr" shelf
     const oracle = document.getElementById('next-read');
     let foretold = 0;
     function askTheBall() {
-        const waiting = [...new Set(data.shelves.filter((s) => /^(tbr|to-read)$/i.test(s.name))
+        const waiting = [...new Set(data.shelves.filter((s) => /^tbr$/i.test(s.name))
             .flatMap((s) => s.items.filter((i) => i.book).map((i) => i.book)))];
-        if (!waiting.length) return say('Put some books on a “tbr” or “to-read” shelf, then ask again.');
+        if (!waiting.length) return say('Put some books on your “tbr” shelf, then ask again.');
         const choices = waiting.length > 1 ? waiting.filter((id) => id !== foretold) : waiting;
         foretold = choices[Math.floor(Math.random() * choices.length)];
         const book = data.books[foretold];
