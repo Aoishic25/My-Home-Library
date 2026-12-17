@@ -121,18 +121,52 @@ window.Decor = (() => {
         + white('M49 40V52', 8) + white('M59 40V52', 8) + paw(49, 54) + paw(59, 54) + paw(34, 54) + paw(74, 54)
         + `<g transform="translate(24 -23)"><g class="sit-head">${catHead(`<g class="sit-eyes">${open}</g>`)}</g></g></g>`;
 
-    // out for a stroll: side on, head up, legs swinging in diagonal pairs, tail in the air
+    // ---- her walk ----
+    // Each paw is planted for most of the step and slides back exactly as far as she moves forward,
+    // then swings through in an arc. The four follow one another: near hind, near front, far hind,
+    // far front. `phase` is how many steps she has taken.
+    const STRIDE = 20, PLANTED = 0.66, GROUND = 53;
+    const LEGS = { nb: [84, 37, 0, true], nf: [44, 37, 0.25, false], fb: [78, 38, 0.5, true], ff: [52, 38, 0.75, false] };
+    function gait(phase, leg) {
+        const [x, y, offset, hind] = LEGS[leg];
+        const u = ((phase + offset) % 1 + 1) % 1;
+        let px, lift = 0;
+        if (u < PLANTED) {
+            px = x - STRIDE / 2 + STRIDE * (u / PLANTED);
+        } else {
+            const v = (u - PLANTED) / (1 - PLANTED);
+            px = x + STRIDE / 2 - STRIDE * (1 - Math.cos(Math.PI * v)) / 2;
+            lift = Math.sin(Math.PI * v);
+        }
+        const py = GROUND - lift * 5.5;
+        const n = (v) => v.toFixed(1);
+        // a hind leg has its knee forward and its hock back; a front paw folds back at the wrist
+        const bend = hind ? `C${n(x - 9 + lift * 2)} ${n(y + 6)} ${n(px + 9 + lift * 2)} ${n(py - 7)}`
+            : `C${n(x + 1)} ${n(y + 7)} ${n(px + 2 + lift * 7)} ${n(py - 5 - lift * 2)}`;
+        return { d: `M${x} ${y}${bend} ${n(px)} ${n(py)}`, paw: `translate(${n(px)} ${n(py + 0.5)}) rotate(${n(hind ? lift * 18 : lift * 35)})` };
+    }
+    window.CatGait = { gait, stride: STRIDE / PLANTED };
+
+    const walkLeg = (name, far) => {
+        const { d, paw: at } = gait(0.1, name);
+        const line = (cls, colour, wide, extra = '') => `<path class="${cls}" d="${d}" stroke="${colour}" stroke-width="${wide}" stroke-linecap="round" fill="none"${extra}/>`;
+        return `<g class="leg ${name}">${line('bone', FUR_EDGE, far ? 8 : 9.5)}${line('bone', far ? '#6c5a47' : FUR, far ? 5.8 : 7.2)}`
+            // the white sock: only the last part of the leg
+            + (far ? '' : line('bone', WHITE, 7, ' pathLength="100" stroke-dasharray="34 200" stroke-dashoffset="-68"'))
+            + `<g class="paw" transform="${at}"><ellipse rx="${far ? 4.6 : 5.6}" ry="${far ? 2.6 : 3.1}" fill="${far ? '#cfc6ba' : WHITE}"/></g></g>`;
+    };
+
+    // out for a stroll: side on, head up, tail in the air
     const walking = () => '<g class="pose-walk" display="none">'
         + `<g class="tail">${tail('M90 30C103 27 105 12 98 6', 'M98 6C97 4 95 2.500 93 3', 9)}</g>`
-        + `<g class="leg ff">${limb('M52 40C53 46 52 50 51 53', 8, '#6c5a47')}</g><g class="leg fb">${limb('M80 40C80 46 82 50 83 53', 8, '#6c5a47')}</g>`
+        + walkLeg('ff', true) + walkLeg('fb', true)
         + '<g class="trunk">'
         + `<path d="M34 34C34 24 48 22 62 23C78 23 92 26 93 36C94 45 86 47 72 47H46C38 47 34 42 34 34Z" fill="${FUR}"/>`
         + '<ellipse cx="58" cy="30" rx="17" ry="10" fill="url(#cat-rust)"/>'
         + stripes('M50 24Q47 30 51 37M62 23Q60 29 64 35M74 24Q75 30 80 34')
         + `<path d="M70 47C70 41 82 38 90 41C93 44 91 47 86 47Z" fill="${WHITE}"/>`
         + '</g>'
-        + `<g class="leg nf">${limb('M43 40C42 46 41 50 40 53', 10)}${white('M41 48C40.500 50 40 51.500 40 53', 8)}${paw(39, 53.500)}</g>`
-        + `<g class="leg nb">${limb('M86 40C88 46 87 50 86 53', 10)}${white('M87 48C87 50 86.500 51.500 86 53', 8)}${paw(85, 53.500)}</g>`
+        + walkLeg('nf') + walkLeg('nb')
         + `<g transform="translate(-4 -12)"><g class="walk-head">${catHead(open)}</g></g></g>`;
 
     // ---- the window: the sky, hills and weather follow the time of day (style11.css sets the colours) ----
