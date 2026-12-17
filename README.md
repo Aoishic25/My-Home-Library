@@ -347,6 +347,8 @@ Because it is `https`, the phone now offers a real **Install app** below.
 
 Scanning a book **you already have** shows your Goodreads rating, links to the book on Goodreads and lets you note the page you are on.
 
+**Removing on Goodreads:** Sync also removes books you have taken off your shelves, except ones with your own notes, quotes or a loan. Books added by scanning are never removed. If you move books to a brand-new exclusive shelf, import an export so the app learns about it.
+
 **Ratings and reviews come from Goodreads**: rate and review there, and the next sync brings it in. Your review shows in the book's **Details** and in search. A sync only sees how a review starts; import a Goodreads export to get the whole text, which later syncs keep.
 
 **Series & next read** (linked from the tracker and bookcase) suggests unread books you have listed, going by your ratings; lists your series, read from titles such as "(Series, #2)", with the numbers you are missing; and shows your Goodreads shelves as genres.
