@@ -45,6 +45,11 @@
             stockings: all(node, '.stock'),
             trophy: node.querySelector('.trophy-star'),
             second: node.querySelector('.second'),
+            legs: all(node, '.pose-walk .leg'),
+            trunk: node.querySelector('.trunk'),
+            walkHead: node.querySelector('.walk-head'),
+            walkTail: node.querySelector('.pose-walk .tail'),
+            steps: 0, was: null,
             kicked: -9
         };
         parts.set(node, p);
@@ -136,6 +141,30 @@
         if (p.second) p.second.setAttribute('transform', `rotate(${f((Date.now() / 1000 % 60) * 6)} 35 39)`);
     }
 
+    // Her legs go round as far as she has actually travelled, so her paws do not skate
+    function walk(node, p, box) {
+        if (!node.classList.contains('strolling')) {
+            p.was = null;
+            return;
+        }
+        const at = [box.left + window.scrollX, box.top + window.scrollY];
+        if (p.was) {
+            const units = Math.hypot(at[0] - p.was[0], at[1] - p.was[1]) * 108 / box.width; // the drawing is 108 wide
+            p.steps += Math.min(units / window.CatGait.stride, 0.2);
+        }
+        p.was = at;
+        for (const leg of p.legs) {
+            const { d, paw } = window.CatGait.gait(p.steps, leg.classList[1]);
+            leg.querySelectorAll('.bone').forEach((bone) => bone.setAttribute('d', d));
+            leg.querySelector('.paw').setAttribute('transform', paw);
+        }
+        // shoulders and hips rise and fall with each pair of steps; head and tail follow a beat behind
+        const beat = p.steps * Math.PI * 4;
+        set(p.trunk, 'translate', `0 ${f(Math.sin(beat) * 0.7)}px`);
+        set(p.walkHead, 'translate', `0 ${f(Math.sin(beat - 1.1) * 0.9)}px`);
+        set(p.walkTail, 'rotate', `${f(Math.sin(p.steps * Math.PI * 2 - 1.5) * 7)}deg`);
+    }
+
     // A tap makes a decoration rock and settle, like something with weight
     document.addEventListener('click', (event) => {
         const node = event.target.closest && event.target.closest('.decor');
@@ -156,7 +185,10 @@
         if (!still.matches) {
             for (const node of document.querySelectorAll('.decor')) {
                 const box = node.getBoundingClientRect();
-                if (box.bottom > -60 && box.top < window.innerHeight + 60) move(node, t, dt); // only what you can see
+                if (box.bottom > -60 && box.top < window.innerHeight + 60) { // only what you can see
+                    move(node, t, dt);
+                    if (node.classList.contains('is-cat')) walk(node, partsOf(node), box);
+                }
             }
         }
         requestAnimationFrame(frame);

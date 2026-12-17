@@ -694,14 +694,19 @@
         if (!now) return;
         now.classList.add('strolling');
         // the slide starts at (where she was - where she is now): a negative sideways offset means she is going right
-        const slide = now.getAnimations().map((a) => (a.effect ? a.effect.getKeyframes()[0].translate : null)).find((t) => typeof t === 'string');
+        const sliding = now.getAnimations().find((a) => a.effect && typeof a.effect.getKeyframes()[0].translate === 'string');
+        const slide = sliding && sliding.effect.getKeyframes()[0].translate;
+        // the further she has to go, the longer she takes, so she walks at much the same pace
+        const [dx = 0, dy = 0] = (slide || '').split(' ').map((v) => parseFloat(v) || 0);
+        const takes = Math.min(9000, Math.max(1600, Math.hypot(dx, dy) * 11));
+        if (sliding) sliding.effect.updateTiming({ duration: takes, easing: 'cubic-bezier(.3, .1, .7, .9)' });
         const sideways = slide ? parseFloat(slide) : (at > from ? -1 : 1);
         now.classList.toggle('goes-right', sideways < 0);
         setTimeout(() => {
             now.classList.remove('strolling', 'goes-right');
             now.classList.add('settling');
             setTimeout(() => now.classList.remove('settling'), 1100);
-        }, 3050);
+        }, takes + 50);
     }
 
     // She wakes and stretches, and once she is sitting up she walks off (if she can) instead of going back to sleep first
