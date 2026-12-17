@@ -41,7 +41,8 @@ li.failed { color: #ff9b8a; }
 summary { cursor: pointer; }
 #new { display: grid; gap: 0.7rem; margin-top: 0.7rem; }
 #update { display: grid; gap: 0.7rem; }
-.star { font-size: 1.5rem; color: #ffd27a; line-height: 1; }
+#rating { color: #ffd27a; }
+#goodreads { color: #a5b4fc; }
 #picks, #series, #genres { display: grid; gap: 0.9rem; }
 .series { display: grid; gap: 0.35rem; }
 .bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }

@@ -142,31 +142,8 @@
         }
     }
 
-    // ---- a book you already have: rate it, or note the page you are on ----
+    // ---- a book you already have: note the page you are on, or go to Goodreads to rate it ----
     let mine = null;
-
-    function stars() {
-        $('stars').replaceChildren(...[1, 2, 3, 4, 5].map((n) => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.textContent = n <= mine.rating ? '★' : '☆';
-            button.className = 'star';
-            button.ariaLabel = `${n} star${n > 1 ? 's' : ''}`;
-            button.ariaPressed = String(n === mine.rating);
-            button.onclick = async () => {
-                const rating = n === mine.rating ? 0 : n; // the same star again takes your rating off
-                try {
-                    await api(`/tracker/books/${mine.id}/rating`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rating }) });
-                    mine.rating = rating;
-                    stars();
-                    say(rating ? `Rated ${rating} of 5 here. Goodreads is not changed.` : 'Your rating here was taken off.');
-                } catch (err) {
-                    say(err.message, true);
-                }
-            };
-            return button;
-        }));
-    }
 
     async function update(book) {
         mine = book || null;
@@ -174,7 +151,8 @@
         document.querySelector('#result .book').hidden = !!mine;
         if (!mine) return;
         $('update-title').textContent = mine.title;
-        stars();
+        $('rating').textContent = mine.rating ? `Your Goodreads rating: ${'★'.repeat(mine.rating)}${'☆'.repeat(5 - mine.rating)}` : 'Not rated on Goodreads yet.';
+        $('goodreads').href = mine.link;
         $('page').value = '';
         $('page-note').textContent = '';
         try {

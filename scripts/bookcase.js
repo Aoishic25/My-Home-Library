@@ -859,6 +859,14 @@
             savedPage = progress.page || 0;
             document.getElementById('progress-text').textContent = progress.text || (book.pages ? `${book.pages} pages` : '');
             document.getElementById('details-title').textContent = book.title;
+            const gr = saved.goodreads;
+            document.getElementById('goodreads-part').hidden = !gr;
+            if (gr) {
+                document.getElementById('goodreads-rating').textContent = gr.rating ? `Your Goodreads rating: ${'★'.repeat(gr.rating)}${'☆'.repeat(5 - gr.rating)}` : 'Not rated on Goodreads yet.';
+                document.getElementById('goodreads-review').textContent = gr.review;
+                document.getElementById('goodreads-more').textContent = gr.review && !gr.whole ? 'This is how your review starts. Import a Goodreads export to get all of it.' : '';
+                document.getElementById('goodreads-link').href = gr.link;
+            }
             for (const name of ['note', 'quotes', 'lentTo', 'due']) form.elements[name].value = saved[name] || '';
             form.elements.reads.value = saved.reads || '';
             form.elements.signed.checked = saved.signed;

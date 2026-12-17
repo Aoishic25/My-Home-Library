@@ -345,7 +345,9 @@ Because it is `https`, the phone now offers a real **Install app** below.
 
 **Wishlist** (linked from the tracker, the bookcase and the scan page) holds books you want, with a price and shop link. Scan one in a shop and choose **Add to wishlist**; **I bought it** moves it into your library.
 
-Scanning a book **you already have** lets you rate it (tap a star; the same star again takes it off) or note the page you are on. Ratings given here are not sent to Goodreads. A sync or import keeps yours unless the rating on Goodreads has changed since, in which case Goodreads wins.
+Scanning a book **you already have** shows your Goodreads rating, links to the book on Goodreads and lets you note the page you are on.
+
+**Ratings and reviews come from Goodreads**: rate and review there, and the next sync brings it in. Your review shows in the book's **Details** and in search. A sync only sees how a review starts; import a Goodreads export to get the whole text, which later syncs keep.
 
 **Series & next read** (linked from the tracker and bookcase) suggests unread books you have listed, going by your ratings; lists your series, read from titles such as "(Series, #2)", with the numbers you are missing; and shows your Goodreads shelves as genres.
 
@@ -460,7 +462,7 @@ Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are 
 | Find a book | Type part of a title or author in **Find a book**; press **Enter** for the next match |
 | Go back to your look | Choose **Your own** under **Theme** to return to the wood, wall and wallpaper you last set yourself |
 | Keep favourites | Select a book, then **☆ Top 12**; the shelf is made for you |
-| Note something about a book | Select it, then **Details…**: review, quotes, lent to, signed, times read, spine colour |
+| Note something about a book | Select it, then **Details…**: your Goodreads review, notes, quotes, lent to, signed, times read, spine colour |
 | Save a shelf as an image | **Save picture** above the shelf |
 
 Arrangements and looks are saved in the database, so they are the same on every device. Syncing and importing keep them.

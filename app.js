@@ -562,12 +562,16 @@ app.get('/search', async (req, res) => {
             `SELECT b.id, b.title, d.note, d.quotes, d.lent_to FROM tracker.details d JOIN tracker.books b ON b.id = d.book_id
              WHERE d.note LIKE ? OR d.quotes LIKE ? OR d.lent_to LIKE ? LIMIT ?`,
             [pattern, pattern, pattern, GLOBAL_LIMIT]);
+        const [reviewRows] = await db.query(
+            `SELECT b.title, r.review FROM tracker.reviews r JOIN tracker.books b ON b.id = r.book_id WHERE r.review LIKE ? LIMIT ?`,
+            [pattern, GLOBAL_LIMIT]);
         const mine = [
             ...bookRows.slice(0, GLOBAL_LIMIT).map((b) => ({
                 kind: 'Book', title: b.title, detail: [b.author, b.status === 'read' ? (b.date_read ? `read ${String(b.date_read).slice(0, 10)}` : 'read') : b.status,
                     b.my_rating ? '★'.repeat(b.my_rating) : ''].filter(Boolean).join(' · '),
                 link: `/tracker/bookcase?find=${encodeURIComponent(b.title)}`, linkText: 'Find on the bookcase'
             })),
+            ...reviewRows.map((r) => ({ kind: 'Review', title: r.title, detail: snippet(r.review, q), link: `/tracker/bookcase?find=${encodeURIComponent(r.title)}`, linkText: 'Find on the bookcase' })),
             ...noteRows.map((n) => {
                 const field = [n.note, n.quotes, n.lent_to ? `Lent to ${n.lent_to}` : ''].find((t) => t && t.toLowerCase().includes(q.toLowerCase())) || n.note || '';
                 return { kind: 'Note', title: n.title, detail: snippet(field, q), link: `/tracker/bookcase?find=${encodeURIComponent(n.title)}`, linkText: 'Find on the bookcase' };
