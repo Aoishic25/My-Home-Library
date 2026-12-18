@@ -53,6 +53,9 @@ services:
       DATABASE_PASSWORD: ${DATABASE_PASSWORD}
       DATABASE: ${DATABASE}
       SKIP_PHP_ADMIN: "true"
+      BACKUP_DIR: /backups
+    volumes:
+      - ./backups:/backups # the daily backups, in the same folder backup.cmd uses
     ports:
       - "3000:3000"
     depends_on:

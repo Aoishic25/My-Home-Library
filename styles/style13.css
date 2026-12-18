@@ -45,3 +45,17 @@ summary { cursor: pointer; }
 .words { white-space: pre-line; }
 #goodreads { color: #a5b4fc; }
 main a { color: #a5b4fc; }
+
+/* Health page */
+.verdict { border-left: 6px solid #6fcf97; }
+.verdict.warn { border-left-color: #ffd27a; }
+.verdict.bad { border-left-color: #ff9b8a; }
+.checks { gap: 0.9rem; }
+.check { align-items: flex-start; justify-content: flex-start; gap: 0.7rem; }
+.check > div { display: grid; gap: 0.15rem; min-width: 0; }
+.dot { flex: none; width: 0.8rem; height: 0.8rem; margin-top: 0.3rem; border-radius: 50%; background: #6fcf97; }
+.check.warn .dot { background: #ffd27a; }
+.check.bad .dot { background: #ff9b8a; }
+.files a { color: #a5b4fc; font-size: 0.85rem; }
+.note { color: #ff9b8a; font-size: 0.9rem; }
+code { font-size: 0.85em; background: rgba(0, 0, 0, 0.35); padding: 0.1rem 0.3rem; border-radius: 4px; }
