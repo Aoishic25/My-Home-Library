@@ -123,8 +123,8 @@
         if (p.sandTop) {
             const run = (t + s) % 62;
             const left = run < 60 ? 1 - run / 60 : (1 - Math.cos(Math.PI * (run - 60) / 2)) / 2;
-            set(p.sandTop, 'scale', `1 ${f(0.12 + left * 0.88)}`);
-            set(p.sandBottom, 'scale', `1 ${f(1.5 - left)}`);
+            set(p.sandTop, 'scale', `1 ${f(0.03 + left * 0.97)}`);
+            set(p.sandBottom, 'scale', `1 ${f(0.03 + (1 - left) * 0.97)}`);
         }
 
         // the globe turns slowly; a tap gives it a spin that runs down
