@@ -80,9 +80,9 @@ My-Home-Library/
 ├── test/                   # Unit tests (`npm test`)
 ├── backup.cmd              # Double-click to save a copy of all your data
 ├── restore.cmd             # Drag a backup onto it to put it back
-├── install-backups.cmd     # Double-click once: a backup is saved by itself every day
+├── install-backups.cmd     # Optional: a Windows task that also copies backups to another folder
 ├── remove-backups.cmd      # ...and to turn that off again
-├── backup-auto.ps1         # What the daily task runs: back up, keep the newest 10, copy elsewhere
+├── backup-auto.ps1         # What that task runs: back up, keep the newest 14, copy elsewhere
 ├── Dockerfile              # Builds the Node app image
 ├── docker-compose.yml      # App + MySQL + phpMyAdmin, wired together
 ├── docker-compose.dev.yml  # Auto-update: copy saved files into the running app
@@ -362,7 +362,8 @@ A scanned book is kept when you import a Goodreads export that does not list it.
 Your data lives in a Docker volume, and `docker compose down -v` deletes it.
 
 - **Back up:** double-click `backup.cmd`. It saves every database to `backups\library-<date>.sql`.
-- **Back up every day, by itself:** double-click `install-backups.cmd` once. A backup is saved daily at 12:00 (or at your next sign-in if the computer was off), the newest 10 are kept, and what happened is written to `backup.log`. To also copy each one somewhere safer, put that folder's path (a USB stick, a OneDrive folder) on one line in a file called `backup-copy-to.txt`. `remove-backups.cmd` turns it off.
+- **Back up every day, by itself:** nothing to set up. While the app runs it saves a backup whenever the newest is more than 20 hours old (it checks twice an hour, so it catches up after the computer was off), checks the file is whole, and keeps the newest 14. The **Health** page (link on the home page) shows how it is going, lists the backups, downloads any of them and has a **Back up now** button. Only files named `library-<date>.sql` are ever tidied away.
+- **Copy them somewhere safer:** the backups folder is the one place to copy from, such as a USB stick or a OneDrive folder. `install-backups.cmd` is the older way, a Windows task that does this from outside Docker and also copies each new backup to the folder named in `backup-copy-to.txt`. It is not needed for the daily backups any more.
 - **Restore:** drag one of those files onto `restore.cmd` and type `YES`. This replaces what is there now.
 
 Backups hold your personal library, so `backups/` is left out of git. Keep a copy somewhere else too.

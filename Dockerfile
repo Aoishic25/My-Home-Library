@@ -1,5 +1,8 @@
 FROM node:20-alpine
 
+# mysqldump, for the automatic backups
+RUN apk add --no-cache mariadb-client mariadb-connector-c
+
 WORKDIR /usr/src/app
 
 COPY package.json package-lock.json ./

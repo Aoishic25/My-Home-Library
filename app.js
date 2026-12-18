@@ -9,6 +9,8 @@ const { createSchema, qualified } = require('./lib/schema');
 const { createTracker } = require('./lib/tracker/routes');
 const { createStore } = require('./lib/tracker/store');
 const { createAuth } = require('./lib/auth');
+const { createBackups } = require('./lib/backups');
+const { createHealthRouter } = require('./lib/health');
 const { organise, snippet } = require('./lib/search');
 const { reminders } = require('./lib/loans');
 
@@ -91,6 +93,7 @@ const schema = createSchema(conn);
 const db = conn.promise();
 const store = createStore(db);
 const auth = createAuth({ store });
+const backups = createBackups({ dir: process.env.BACKUP_DIR || path.join(__dirname, 'backups'), config: dbcon });
 
 // Verify the pool can reach the database (individual queries still get their
 // own connection on demand, so this is just a startup log, not a requirement)
@@ -597,11 +600,15 @@ app.get('/global-search', (req, res) => {
     res.redirect(301, `/search${q}`);
 });
 
+// Whether everything is working, and the automatic backups
+app.use(createHealthRouter({ db, store, backups }));
+
 // Book tracker (its own database; see lib/tracker)
 const tracker = createTracker({ pool: conn, schema, paginate, store });
 app.use('/tracker', tracker);
 
 app.listen(port, () => {
     tracker.keepSynced();
+    backups.start();
     console.log(`Server running on http://localhost:${port}`);
 });

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#2b2f45">
+    <script src="/pwa.js" defer></script>
+    <title>Health</title>
+    <link rel="stylesheet" href="/style13.css">
+</head>
+<body>
+    <header>
+        <a href="/">Back</a>
+        <h1>Health</h1>
+        <nav><a href="/tracker/bookcase">Bookcase</a> · <a href="/tracker">Book Tracker</a></nav>
+    </header>
+    <main>
+        <section class="card verdict {{worst}}">
+            <strong>{{verdict}}</strong>
+            <span class="small">{{server}}</span>
+        </section>
+        <section class="card">
+            <ul class="checks">
+                {{#each items}}
+                <li class="check {{state}}">
+                    <span class="dot" aria-hidden="true"></span>
+                    <div>
+                        <strong>{{label}}</strong>
+                        <span>{{detail}}</span>
+                        {{#if fix}}<span class="small">{{fix}}</span>{{/if}}
+                    </div>
+                </li>
+                {{/each}}
+            </ul>
+        </section>
+        <section class="card">
+            <h2>Backups</h2>
+            <p class="small">Saved by itself each day while the app runs, and the newest 14 are kept. To put one back, drag it onto <code>restore.cmd</code>.</p>
+            {{#if failed}}<p class="note">That backup did not work. The reason is shown above.</p>{{/if}}
+            <form method="post" action="/health/backup">
+                <button type="submit" id="backup-now" {{#if running}}disabled{{/if}}>Back up now</button>
+            </form>
+            <ul class="files">
+                {{#each backups}}
+                <li><span><time datetime="{{iso}}">{{time}}</time> <span class="small">{{size}}</span></span> <a href="/health/backups/{{name}}" download>Download</a></li>
+                {{else}}
+                <li class="small">None yet.</li>
+                {{/each}}
+            </ul>
+        </section>
+    </main>
+    <script>
+        // the server may be in another time zone: show each time as this device's own
+        document.querySelectorAll('time[datetime]').forEach(function (t) {
+            t.textContent = new Date(t.getAttribute('datetime')).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+        });
+        document.querySelector('#backup-now').form.addEventListener('submit', function (e) {
+            e.target.querySelector('button').disabled = true;
+            e.target.querySelector('button').textContent = 'Saving…';
+        });
+    </script>
+</body>
+</html>
