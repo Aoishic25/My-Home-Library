@@ -45,10 +45,9 @@
     }
 
     function drawKey() {
-        $('key').replaceChildren(...data.legend.map((part, p) => el('div', { className: 'part' },
+        $('key').replaceChildren(...data.legend.map((part, p) => el('div', { className: `part ${part.key}` },
             el('h3', { textContent: part.title }),
             ...part.labels.map((label, i) => {
-                if (part.key === 'genre' && !data.counts[p][i]) return ''; // too many to list: only the ones you have
                 const on = focus && focus.part === p && focus.index === i;
                 const swatch = el('span', { className: 'swatch' });
                 swatch.style.background = part.colours[i];
