@@ -58,38 +58,56 @@
             }))));
     }
 
-    function drawEditor() {
-        $('editor').replaceChildren(...(data.squares.length ? data.squares.map((sq) => {
-            const genre = el('select', { ariaLabel: `Genre of ${sq.title}` },
-                el('option', { value: '', textContent: sq.genre && !sq.genreSet ? `${sq.genre} (from Goodreads or Hardcover)` : 'Not set' }),
-                ...data.genres.map((g) => el('option', { value: g, textContent: g, selected: sq.genreSet && sq.genre === g })));
-            const started = el('input', { type: 'date', ariaLabel: `Started ${sq.title}`, value: sq.started || '', max: sq.finished });
-            const status = el('span', { className: 'small' });
-            const save = async () => {
-                status.textContent = 'Saving…';
-                try {
-                    const res = await fetch(`/tracker/mosaic/books/${sq.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ genre: genre.value, started: started.value }) });
-                    if (!res.ok) throw new Error((await res.json()).error);
-                    await load(data.year);
-                } catch (err) {
-                    status.textContent = err.message || 'That did not save.';
-                }
-            };
-            genre.onchange = save;
-            started.onchange = save;
-            return el('div', { className: 'edit-row' }, el('span', { className: 'what', textContent: sq.title }), genre, started, status);
-        }) : [el('p', { className: 'small', textContent: 'Finished books will be listed here.' })]));
+    // How long a book took, as a start date counted back from the day it was finished
+    const TOOK = [['1 day', 1], ['2 days', 2], ['3 days', 3], ['5 days', 5], ['A week', 7], ['2 weeks', 14], ['3 weeks', 21], ['A month', 30]];
+    const back = (finished, days) => {
+        const d = new Date(`${finished}T00:00:00Z`);
+        d.setUTCDate(d.getUTCDate() - (days === 1 ? 0 : days));
+        return d.toISOString().slice(0, 10);
+    };
+
+    // One row of the editor. Saving one row changes only that row; the others are left exactly as they are.
+    function editRow(sq) {
+        const autoText = (book) => (book.genre && !book.genreSet ? `${book.genre} (auto)` : 'Not set');
+        const first = el('option', { value: '', textContent: autoText(sq) });
+        const genre = el('select', { ariaLabel: `Genre of ${sq.title}` }, first,
+            ...data.genres.map((g) => el('option', { value: g, textContent: g, selected: sq.genreSet && sq.genre === g })));
+        const started = el('input', { type: 'date', ariaLabel: `Started ${sq.title}`, value: sq.started || '', max: sq.finished });
+        const took = el('select', { ariaLabel: `How long ${sq.title} took`, title: 'Fills in the start date from how long it took' },
+            el('option', { value: '', textContent: 'Took…' }), ...TOOK.map(([label, days]) => el('option', { value: days, textContent: label })));
+        const status = el('span', { className: 'small' });
+        const save = async () => {
+            status.textContent = 'Saving…';
+            try {
+                const res = await fetch(`/tracker/mosaic/books/${sq.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ genre: genre.value, started: started.value }) });
+                if (!res.ok) throw new Error((await res.json()).error);
+                await load(data.year, true); // redraw the picture and the key only, not the list you are editing
+                const fresh = data.squares.find((x) => x.id === sq.id);
+                if (fresh) first.textContent = autoText(fresh);
+                status.textContent = 'Saved.';
+            } catch (err) {
+                status.textContent = err.message || 'That did not save.';
+            }
+        };
+        genre.onchange = save;
+        started.onchange = save;
+        took.onchange = () => { if (took.value && sq.finished) { started.value = back(sq.finished, Number(took.value)); took.value = ''; save(); } };
+        return el('div', { className: 'edit-row' }, el('span', { className: 'what', textContent: sq.title }), genre, started, took, status);
     }
 
-    async function load(year) {
+    function drawEditor() {
+        $('editor').replaceChildren(...(data.squares.length ? data.squares.map(editRow) : [el('p', { className: 'small', textContent: 'Finished books will be listed here.' })]));
+    }
+
+    async function load(year, keepEditor) {
         const res = await fetch(`/tracker/mosaic/data${year ? `?year=${year}` : ''}`);
         if (!res.ok) { $('summary').textContent = 'The mosaic could not be loaded.'; return; }
         data = await res.json();
         $('year').replaceChildren(...data.years.map((y) => el('option', { value: y, textContent: y, selected: y === data.year })));
         drawGrid();
         drawKey();
-        drawEditor();
+        if (!keepEditor) drawEditor();
     }
 
     $('year').onchange = () => { focus = null; load($('year').value); };

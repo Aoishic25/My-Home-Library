@@ -73,10 +73,11 @@ main.wide { width: min(980px, 96vw); }
 .key .pick small { margin-left: auto; opacity: 0.7; }
 .swatch { flex: none; width: 0.95rem; height: 0.95rem; border: 1.5px solid #1b1b1b; border-radius: 3px; }
 .editor { display: grid; gap: 0.5rem; }
-.edit-row { display: grid; grid-template-columns: 1fr auto auto; gap: 0.5rem; align-items: center; }
+.edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; align-items: center; }
 .edit-row .what { grid-column: 1 / -1; font-size: 0.88rem; font-weight: 600; }
 .edit-row .small { grid-column: 1 / -1; }
-@media (min-width: 640px) { .edit-row { grid-template-columns: 1fr 11rem 10rem; } .edit-row .what { grid-column: auto; } .edit-row .small { grid-column: auto; } }
+.edit-row .small:empty { display: none; }
+@media (min-width: 640px) { .edit-row { grid-template-columns: 1fr 11rem 10rem 6.5rem; } .edit-row .what { grid-column: auto; } }
 
 /* Year in review */
 .fact { display: grid; gap: 0.1rem; }
