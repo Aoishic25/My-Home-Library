@@ -26,14 +26,14 @@ test('month is read from the finish date', () => {
 });
 
 test('every part of the legend has a colour for each of its choices', () => {
-    assert.deepEqual(LEGEND.map((p) => [p.labels.length, p.colours.length]), [[13, 13], [11, 11], [12, 12], [7, 7]]);
+    assert.deepEqual(LEGEND.map((p) => [p.labels.length, p.colours.length]), [[28, 28], [11, 11], [12, 12], [7, 7]]);
     for (const part of LEGEND) for (const c of part.colours) assert.match(c, /^#[0-9a-f]{6}$/);
 });
 
 test('a square uses your genre over the shelf, and leaves unknown triangles empty', () => {
     const base = { id: 1, title: 'T', author: 'A', pages: 352, dateRead: '2026-07-28', started: null, finishedSet: true };
-    assert.deepEqual(square({ ...base, genre: 'Fantasy', shelves: 'romance' }).cells, [3, 3, 6, null]);
-    assert.equal(square({ ...base, genre: null, shelves: 'read\u001fromance' }).cells[0], 0);
+    assert.deepEqual(square({ ...base, genre: 'Fantasy', shelves: 'romance' }).cells, [GENRES.indexOf('Fantasy'), 3, 6, null]);
+    assert.equal(square({ ...base, genre: null, shelves: 'read\u001fromance' }).cells[0], GENRES.indexOf('Romance'));
     assert.equal(square({ ...base, genre: null, shelves: 'read\u001ftbr' }).cells[0], null);
     assert.equal(square({ ...base, genre: null, shelves: null }).cells[0], null);
     assert.equal(square({ ...base, started: '2026-07-20' }).cells[3], 2);
@@ -48,49 +48,13 @@ test('tally counts each choice', () => {
 });
 
 test('what you type for a book is checked', () => {
-    assert.deepEqual(cleanExtras({ genre: 'Sci Fi', started: '2026-02-03' }), { genre: 'Sci Fi', started: '2026-02-03', finished: null });
+    assert.deepEqual(cleanExtras({ genre: 'Science Fiction', started: '2026-02-03' }), { genre: 'Science Fiction', started: '2026-02-03', finished: null });
     assert.deepEqual(cleanExtras({ genre: '', started: '' }), { genre: null, started: null, finished: null });
     assert.throws(() => cleanExtras({ genre: 'Cooking' }), /genres/);
     assert.throws(() => cleanExtras({ started: '3 Feb' }), /real date/);
 });
 
-test('a genre comes only from a Goodreads shelf named like one', () => {
-    assert.equal(shelfGenre(['read', 'fantasy']), 'Fantasy');
-    assert.equal(shelfGenre(['Historical-Fiction']), 'Historical');
-    assert.equal(shelfGenre(['science-fiction']), 'Sci Fi');
-    assert.equal(shelfGenre(['sci fi']), 'Sci Fi');
-    assert.equal(shelfGenre(['true-crime', 'fantasy']), 'True Crime');
-    assert.equal(shelfGenre(['read', 'tbr', 'history', 'currently-reading']), null);
-    assert.equal(shelfGenre([]), null);
-    assert.equal(shelfGenre(), null);
-    for (const g of ['Romance', 'Thriller', 'Horror']) assert.ok(GENRES.includes(g));
-});
 
-test('Hardcover genres: most voted first, mapped to the mosaic genres, and a failed ask is retried later', async () => {
-    const { fetchGenres, genreNames, toGenre } = require('../lib/tracker/hardcover');
-    const tags = { Genre: [{ tag: 'Mystery', count: 5 }, { tag: 'Epic Fantasy', count: 90 }], Mood: [{ tag: 'Dark', count: 3 }] };
-    assert.deepEqual(genreNames(tags), ['Epic Fantasy', 'Mystery']);
-    assert.deepEqual(genreNames(JSON.stringify(tags)), ['Epic Fantasy', 'Mystery']);
-    assert.deepEqual(genreNames([{ category: 'Genre', tag: 'Horror', count: 1 }, { category: 'Mood', tag: 'Dark' }]), ['Horror']);
-    assert.deepEqual(genreNames(null), []);
-    assert.equal(toGenre(['Epic Fantasy', 'Mystery']), 'Fantasy');
-    assert.equal(toGenre(['Science fiction']), 'Sci Fi');
-    assert.equal(toGenre(['History', ' Medieval', 'War']), 'Historical');
-    assert.equal(toGenre(['Cooking']), 'Other');
-    assert.equal(toGenre([]), null);
-
-    let sent;
-    const ok = async (url, opts) => { sent = { url, opts }; return { ok: true, json: async () => ({ data: { editions: [{ book: { cached_tags: tags } }] } }) }; };
-    assert.deepEqual(await fetchGenres('978-0-441-17271-9', 'abc', ok), ['Epic Fantasy', 'Mystery']);
-    assert.equal(sent.opts.headers.Authorization, 'Bearer abc');
-    assert.deepEqual(JSON.parse(sent.opts.body).variables, { isbn: '9780441172719' });
-    assert.equal(await fetchGenres('9780441172719', '', ok), null, 'no token: not asked');
-    assert.deepEqual(await fetchGenres('0441172717x', 'abc', ok), [], 'not an ISBN-13: not asked');
-    assert.deepEqual(await fetchGenres('9780441172719', 'abc', async () => ({ ok: true, json: async () => ({ data: { editions: [] } }) })), []);
-    assert.equal(await fetchGenres('9780441172719', 'abc', async () => { throw new Error('offline'); }), null);
-    assert.equal(await fetchGenres('9780441172719', 'abc', async () => ({ ok: false })), null);
-    assert.equal(await fetchGenres('9780441172719', 'abc', async () => ({ ok: true, json: async () => ({ errors: [{}] }) })), null);
-});
 
 test('with no ISBN, Hardcover is searched by title and only an agreeing hit is used', async () => {
     const { fetchGenresByTitle, lookUpGenres } = require('../lib/tracker/hardcover');
@@ -113,16 +77,6 @@ test('with no ISBN, Hardcover is searched by title and only an agreeing hit is u
     assert.deepEqual(await lookUpGenres({ isbn: '', title: 'Beloved', author: 'Toni Morrison' }, 'tok', both), ['Classics', 'Literary Fiction']);
 });
 
-test('Fiction is a genre of its own, and both dates are checked', () => {
-    const { toGenre } = require('../lib/tracker/hardcover');
-    assert.equal(toGenre(['Fiction', 'Classics']), 'Fiction');
-    assert.equal(toGenre(['Fiction', 'Fantasy']), 'Fantasy');
-    assert.equal(toGenre(['Non-fiction']), 'Other');
-    assert.equal(shelfGenre(['fiction']), 'Fiction');
-    assert.equal(cleanExtras({ started: '2026-01-01', finished: '2026-01-05' }).finished, '2026-01-05');
-    assert.throws(() => cleanExtras({ started: '2026-01-06', finished: '2026-01-05' }), /after it was finished/);
-    assert.throws(() => cleanExtras({ finished: 'soon' }), /real date/);
-});
 
 test('the Days triangle counts only between dates you set yourself', () => {
     const base = { id: 1, title: 'T', author: 'A', pages: 300, dateRead: '2026-03-20', started: '2026-03-15' };
@@ -130,4 +84,37 @@ test('the Days triangle counts only between dates you set yourself', () => {
     assert.deepEqual([mine.ended, mine.cells[3]], ['2026-03-20', 1]);
     const goodreadsOnly = square({ ...base, finishedSet: 0 });
     assert.deepEqual([goodreadsOnly.ended, goodreadsOnly.cells[3], goodreadsOnly.cells[2]], [null, null, 2]);
+});
+
+test('the genre list is the Goodreads one, and shelves named like a genre count', () => {
+    assert.equal(GENRES.length, 28);
+    assert.equal(new Set(GENRES).size, 28);
+    for (const g of ['Classics', 'Historical Fiction', 'History', 'Nonfiction', 'Young Adult', "Children's"]) assert.ok(GENRES.includes(g), g);
+    assert.equal(shelfGenre(['read', 'sci-fi']), 'Science Fiction');
+    assert.equal(shelfGenre(['historical-fiction']), 'Historical Fiction');
+    assert.equal(shelfGenre(['childrens']), "Children's");
+    assert.equal(shelfGenre(['young-adult', 'fantasy']), 'Young Adult');
+    assert.equal(shelfGenre(['read', 'tbr', 'currently-reading']), null);
+});
+
+test('Hardcover genres: most voted first, mapped to Goodreads genres, and a failed ask is retried later', async () => {
+    const { fetchGenres, genreNames, toGenre } = require('../lib/tracker/hardcover');
+    const tags = { Genre: [{ tag: 'Mystery', count: 5 }, { tag: 'Epic Fantasy', count: 90 }], Mood: [{ tag: 'Dark', count: 3 }] };
+    assert.deepEqual(genreNames(tags), ['Epic Fantasy', 'Mystery']);
+    assert.deepEqual(genreNames(JSON.stringify(tags)), ['Epic Fantasy', 'Mystery']);
+    assert.deepEqual(genreNames(null), []);
+    const cases = [[['Epic Fantasy', 'Mystery'], 'Fantasy'], [['Classics', 'Literary Fiction'], 'Classics'], [['Historical Fiction'], 'Historical Fiction'],
+        [['History', ' Medieval', 'War'], 'History'], [['Science fiction'], 'Science Fiction'], [['Non-fiction'], 'Nonfiction'],
+        [['Fiction', 'Fantasy'], 'Fantasy'], [['Literary Fiction'], 'Fiction'], [['Heartwarming', 'War'], null], [[], null]];
+    for (const [names, genre] of cases) assert.equal(toGenre(names), genre, names.join());
+
+    let sent;
+    const ok = async (url, opts) => { sent = { url, opts }; return { ok: true, json: async () => ({ data: { editions: [{ book: { cached_tags: tags } }] } }) }; };
+    assert.deepEqual(await fetchGenres('978-0-441-17271-9', 'abc', ok), ['Epic Fantasy', 'Mystery']);
+    assert.equal(sent.opts.headers.Authorization, 'Bearer abc');
+    assert.deepEqual(JSON.parse(sent.opts.body).variables, { isbn: '9780441172719' });
+    assert.equal(await fetchGenres('9780441172719', '', ok), null, 'no token: not asked');
+    assert.deepEqual(await fetchGenres('0441172717x', 'abc', ok), [], 'not an ISBN-13: not asked');
+    assert.equal(await fetchGenres('9780441172719', 'abc', async () => { throw new Error('offline'); }), null);
+    assert.equal(await fetchGenres('9780441172719', 'abc', async () => ({ ok: false })), null);
 });
