@@ -12,7 +12,6 @@ const { createAuth } = require('./lib/auth');
 const { createBackups } = require('./lib/backups');
 const { createHealthRouter } = require('./lib/health');
 const { organise, snippet } = require('./lib/search');
-const { reminders } = require('./lib/loans');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -154,14 +153,7 @@ app.set('views', './views');
 
 // Routes
 app.get('/', async (req, res) => {
-    let loans = [];
-    try {
-        loans = reminders(await store.loans(), new Date().toLocaleDateString('en-CA'));
-    } catch (err) {
-        console.error('Could not look up lent books:', err.message); // the homepage still opens without the reminder
-    }
     res.render('homepage', {
-        loans,
         title: 'My Home Library',
         welcomeMessage: 'Welcome to My Home Library',
         createDB: 'Create Database/Table(s)',
@@ -562,9 +554,9 @@ app.get('/search', async (req, res) => {
              WHERE title LIKE ? OR author LIKE ? OR isbn LIKE ? ORDER BY (status = 'read') DESC, title LIMIT ?`,
             [pattern, pattern, pattern, GLOBAL_LIMIT + 1]);
         const [noteRows] = await db.query(
-            `SELECT b.id, b.title, d.note, d.quotes, d.lent_to FROM tracker.details d JOIN tracker.books b ON b.id = d.book_id
-             WHERE d.note LIKE ? OR d.quotes LIKE ? OR d.lent_to LIKE ? LIMIT ?`,
-            [pattern, pattern, pattern, GLOBAL_LIMIT]);
+            `SELECT b.id, b.title, d.note, d.quotes FROM tracker.details d JOIN tracker.books b ON b.id = d.book_id
+             WHERE d.note LIKE ? OR d.quotes LIKE ? LIMIT ?`,
+            [pattern, pattern, GLOBAL_LIMIT]);
         const [reviewRows] = await db.query(
             `SELECT b.title, r.review FROM tracker.reviews r JOIN tracker.books b ON b.id = r.book_id WHERE r.review LIKE ? LIMIT ?`,
             [pattern, GLOBAL_LIMIT]);
@@ -576,7 +568,7 @@ app.get('/search', async (req, res) => {
             })),
             ...reviewRows.map((r) => ({ kind: 'Review', title: r.title, detail: snippet(r.review, q), link: `/tracker/bookcase?find=${encodeURIComponent(r.title)}`, linkText: 'Find on the bookcase' })),
             ...noteRows.map((n) => {
-                const field = [n.note, n.quotes, n.lent_to ? `Lent to ${n.lent_to}` : ''].find((t) => t && t.toLowerCase().includes(q.toLowerCase())) || n.note || '';
+                const field = [n.note, n.quotes].find((t) => t && t.toLowerCase().includes(q.toLowerCase())) || n.note || '';
                 return { kind: 'Note', title: n.title, detail: snippet(field, q), link: `/tracker/bookcase?find=${encodeURIComponent(n.title)}`, linkText: 'Find on the bookcase' };
             })
         ];

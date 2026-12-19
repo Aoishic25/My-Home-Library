@@ -286,9 +286,6 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 .book.face .ribbon { left: auto; right: 12%; transform: none; }
 #book-details .fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.8rem; }
 #book-details label.tick { flex-direction: row; align-items: center; }
-/* a ribbon on a book that is lent out */
-.item.lent { filter: saturate(0.55); }
-.item.lent::after { content: 'LENT'; display: block !important; position: absolute; top: auto; left: 0; right: 0; bottom: 38%; height: auto; opacity: 1; background: #b3261e; color: #fff; font-size: calc(7px * var(--s)); line-height: 1.6; text-align: center; border: 0; z-index: 3; }
 
 /* ---- More decorations that move or glow ---- */
 .grain { animation: pour 0.9s linear infinite; }

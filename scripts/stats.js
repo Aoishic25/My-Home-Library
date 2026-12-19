@@ -151,11 +151,6 @@
             el('span', '', b.text),
             b.percent === null ? '' : el('div', 'progress', Object.assign(el('span', ''), { style: `width: ${b.percent}%` })))));
 
-        const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
-        $('loans-card').hidden = !data.loans.length;
-        $('loans').replaceChildren(...data.loans.map((l) => el('li', l.due && l.due < today ? 'overdue' : '',
-            `${l.title} — ${l.lentTo}${l.due ? `, due ${l.due}` : ''}`)));
-
         $('quote-card').hidden = !data.quotes.length;
         if (data.quotes.length) {
             const pick = data.quotes[Math.floor(Math.random() * data.quotes.length)];

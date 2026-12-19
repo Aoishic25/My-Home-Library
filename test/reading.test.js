@@ -39,10 +39,10 @@ test('cleanDate accepts only real dates', () => {
 });
 
 test('cleanDetails trims and limits what is saved', () => {
-    assert.deepEqual(cleanDetails({ note: ' x ', quotes: 5, lentTo: ' ', due: '2026-01-01', signed: 1, reads: '1000', colour: 'red' }),
-        { note: 'x', quotes: '', lentTo: '', due: null, signed: true, reads: 99, colour: null });
-    const lent = cleanDetails({ lentTo: 'Sam', due: '2026-01-01', colour: '#AABBCC', reads: -2 });
-    assert.deepEqual([lent.due, lent.colour, lent.reads], ['2026-01-01', '#aabbcc', 0]);
+    assert.deepEqual(cleanDetails({ note: ' x ', quotes: 5, signed: 1, reads: '1000', colour: 'red' }),
+        { note: 'x', quotes: '', signed: true, reads: 99, colour: null });
+    const colourful = cleanDetails({ colour: '#AABBCC', reads: -2 });
+    assert.deepEqual([colourful.colour, colourful.reads], ['#aabbcc', 0]);
     assert.equal(cleanDetails({ note: 'a'.repeat(9000) }).note.length, 4000);
 });
 
@@ -102,7 +102,7 @@ test('the My Reading data keeps the year list for the picker and adds the compar
     const { createReadingRouter } = require('../lib/tracker/reading');
     const store = {
         readBooks: async () => [{ title: 'A', author: 'x', pages: 10, rating: 4, dateRead: '2025-02-02' }, { title: 'B', author: 'x', pages: 20, rating: 5, dateRead: '2026-01-02' }],
-        setting: async () => '', loans: async () => [], quotes: async () => [], sessions: async () => [], reading: async () => []
+        setting: async () => '', quotes: async () => [], sessions: async () => [], reading: async () => []
     };
     const app = express();
     app.use(createReadingRouter(store));

@@ -153,10 +153,6 @@
             }
         }
         node.style.setProperty('--h', h);
-        if (book.lentTo) {
-            node.title += ` (lent to ${book.lentTo})`;
-            node.classList.add('lent');
-        }
         if (book.signed) node.title += ' (signed)';
         if (book.page) { // a bookmark ribbon, while you are part way through
             const of = book.pages ? ` of ${book.pages} (${Math.min(100, Math.round(book.page / book.pages * 100))}%)` : '';
@@ -788,7 +784,7 @@
         const { w, h } = size(book);
         window.Pickup.show(book, {
             colour, ink: inkFor(colour), aspect: aspectOf(book), thickness: w, height: h,
-            shelf: [found.shelf.name, book.signed && 'signed', book.lentTo && `lent to ${book.lentTo}`].filter(Boolean).join(' · '),
+            shelf: [found.shelf.name, book.signed && 'signed'].filter(Boolean).join(' · '),
             faceOut: node.classList.contains('face')
         }, node, () => pick(null));
     }
@@ -876,7 +872,7 @@
                 document.getElementById('goodreads-more').textContent = gr.review && !gr.whole ? 'This is how your review starts. Import a Goodreads export to get all of it.' : '';
                 document.getElementById('goodreads-link').href = gr.link;
             }
-            for (const name of ['note', 'quotes', 'lentTo', 'due']) form.elements[name].value = saved[name] || '';
+            for (const name of ['note', 'quotes']) form.elements[name].value = saved[name] || '';
             form.elements.reads.value = saved.reads || '';
             form.elements.signed.checked = saved.signed;
             coverColour = !saved.colour;
@@ -895,12 +891,12 @@
     form.onsubmit = async (event) => {
         event.preventDefault();
         const book = editing;
-        const values = Object.fromEntries(['note', 'quotes', 'lentTo', 'due', 'reads'].map((n) => [n, form.elements[n].value]));
+        const values = Object.fromEntries(['note', 'quotes', 'reads'].map((n) => [n, form.elements[n].value]));
         values.signed = form.elements.signed.checked;
         values.colour = coverColour ? null : form.elements.colour.value;
         try {
             await api(`/books/${book.id}/details`, 'PUT', values);
-            Object.assign(book, { custom: values.colour, lentTo: values.lentTo.trim(), signed: values.signed });
+            Object.assign(book, { custom: values.colour, signed: values.signed });
             const page = Math.max(0, Math.floor(Number(form.elements.page.value)) || 0);
             if (page !== savedPage) {
                 const logged = await api(`/books/${book.id}/progress`, 'PUT', { page });
