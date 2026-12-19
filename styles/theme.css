@@ -1,0 +1,7 @@
+/* Light theme: the pages are drawn dark, so light turns every colour over, then turns pictures back */
+html.theme-light { filter: invert(1) hue-rotate(180deg); background: #fff; }
+html.theme-light img, html.theme-light video, html.theme-light canvas, html.theme-light svg, html.theme-light iframe { filter: invert(1) hue-rotate(180deg); }
+.theme-toggle { position: fixed; left: 0.8rem; bottom: 0.8rem; z-index: 99998; width: 2.4rem; height: 2.4rem; padding: 0; margin: 0; border-radius: 50%; font-size: 1.15rem; line-height: 1; cursor: pointer; color: #f4f1ea; background: rgba(20, 15, 40, 0.8); border: 1px solid rgba(255, 255, 255, 0.35); display: grid; place-items: center; transform: none; }
+.theme-toggle:hover { transform: none; box-shadow: 0 0 0 3px rgba(255, 210, 122, 0.5); }
+.theme-toggle::before { display: none; }
+@media print { .theme-toggle { display: none; } }
