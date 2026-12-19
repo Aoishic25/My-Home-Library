@@ -80,3 +80,33 @@ test('two requests at once make one backup', async () => {
     assert.equal(a, b);
     assert.equal(runs, 1);
 });
+
+test('restoring saves a safety copy first, then loads the chosen backup, even the oldest', async () => {
+    const dir = folder();
+    let clock = 0;
+    const loaded = [];
+    const load = async (config, file) => loaded.push({ file: path.basename(file), text: fs.readFileSync(file, 'utf8').slice(0, 6) });
+    const backups = createBackups({ dir, dump: goodDump, load, keep: 2, now: () => new Date(2026, 11, 18, 9, 0, clock++) });
+    const oldest = await backups.create();
+    await backups.create();
+    const safety = await backups.restore(oldest);
+    assert.equal(loaded.length, 1);
+    assert.equal(loaded[0].text, '-- fak');
+    assert.match(safety, NAME);
+    assert.ok(!backups.list().some((b) => b.name === oldest), 'the oldest was pruned by the safety copy');
+    assert.equal(fs.readdirSync(dir).filter((f) => f.endsWith('.restoring')).length, 0);
+});
+
+test('restore refuses other files and incomplete backups, and changes nothing', async () => {
+    const dir = folder();
+    let loads = 0;
+    const backups = createBackups({ dir, dump: goodDump, load: async () => { loads++; } });
+    fs.writeFileSync(path.join(dir, 'library-2026-01-01-000000.sql'), 'x'.repeat(500));
+    fs.writeFileSync(path.join(dir, 'notes.sql'), DONE);
+    await assert.rejects(() => backups.restore('../app.js'), /not one of/);
+    await assert.rejects(() => backups.restore('notes.sql'), /not one of/);
+    await assert.rejects(() => backups.restore('library-2026-01-01-000000.sql'), /incomplete/);
+    await assert.rejects(() => backups.restore('library-2030-01-01-000000.sql'), /missing/);
+    assert.equal(loads, 0);
+    assert.equal(backups.list().length, 1, 'no safety copy was made for a refused restore');
+});

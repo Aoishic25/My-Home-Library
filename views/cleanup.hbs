@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#2b2f45">
+    <script src="/pwa.js" defer></script>
+    <title>Clean up</title>
+    <link rel="stylesheet" href="/style13.css">
+    <link rel="stylesheet" href="/theme.css">
+    <script src="/theme.js"></script>
+</head>
+<body>
+    <header>
+        <a href="/">Back</a>
+        <h1>Clean up</h1>
+        <nav><a href="/health">Health</a> · <a href="/tracker">Book Tracker</a></nav>
+    </header>
+    <main>
+        <section class="card">
+            <p class="small">Books missing a page count, an ISBN or a cover. Type what you know and press Save, or press Look up to fill pages and cover from the ISBN.</p>
+            <p id="status" class="small" aria-live="polite"></p>
+        </section>
+        <section id="books"></section>
+    </main>
+    <script src="/cleanup.js"></script>
+</body>
+</html>
