@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#2b2f45">
+    <script src="/pwa.js" defer></script>
+    <title>Quick add</title>
+    <link rel="stylesheet" href="/style13.css">
+    <link rel="stylesheet" href="/theme.css">
+    <script src="/theme.js"></script>
+</head>
+<body>
+    <header>
+        <a href="/">Back</a>
+        <h1>Quick add</h1>
+        <nav><a href="/tracker/wishlist">Wishlist</a> · <a href="/watchlist">Watchlist</a> · <a href="/anime-manga">Anime &amp; Manga</a></nav>
+    </header>
+    <main>
+        <form id="quick" class="card" autocomplete="off">
+            <p class="small">Share a link or a title to this app from your phone, or type one here. Without a connection it is kept on this phone and added when you are back online.</p>
+            <label>Add to
+                <select name="kind" id="kind">
+                    <option value="book"{{#if (eq shared.kind "book")}} selected{{/if}}>Book wishlist</option>
+                    <option value="anime"{{#if (eq shared.kind "anime")}} selected{{/if}}>Anime list</option>
+                    <option value="manga"{{#if (eq shared.kind "manga")}} selected{{/if}}>Manga list</option>
+                    <option value="show"{{#if (eq shared.kind "show")}} selected{{/if}}>Cartoon / show</option>
+                    <option value="movie"{{#if (eq shared.kind "movie")}} selected{{/if}}>Movie</option>
+                </select>
+            </label>
+            <label>Title <input type="text" name="title" id="title" maxlength="250" required value="{{shared.title}}"></label>
+            <label id="author-row">Author <input type="text" name="author" id="author" maxlength="255" value="{{shared.author}}"></label>
+            <label id="count-row">Seasons <input type="number" name="count" id="count" min="1" max="999" value="1"></label>
+            <label>Link (optional) <input type="url" name="link" id="link" maxlength="500" value="{{shared.link}}"></label>
+            <button type="submit" id="add">Add</button>
+            <p id="status" class="small" aria-live="polite"></p>
+        </form>
+        <section class="card" id="waiting" hidden>
+            <h2>Waiting for a connection</h2>
+            <ul id="queue"></ul>
+        </section>
+    </main>
+    <script src="/outbox.js"></script>
+    <script src="/share.js"></script>
+</body>
+</html>

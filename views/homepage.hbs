@@ -43,10 +43,12 @@
         <button id="btn6" onclick="openNames()">Dictionary</button>
     </div>
     <form method="post" action="/logout" class="account">
+        <a href="/share">Quick add</a> ·
         <a href="/health"><span class="pulse {{dash.health.state}}" title="{{dash.health.text}}"></span> Health</a> ·
         <a href="/password">Change password</a> ·
         <button type="submit">Sign out</button>
     </form>
+    <script src="/outbox.js"></script>
     <script>
         // signing out also wipes the pages this phone saved for offline use
         document.querySelector('form.account').addEventListener('submit', function () {

@@ -386,6 +386,12 @@ In **Room options**, choose the theme (or wood) **Ink drawing** for a colouring-
 
 The top of the **Watchlist** page has a **Pick for me** card. Choose a kind (cartoons and shows, movies, anime) and a length (a quick one, a few seasons or films, a long binge) and it picks one title from your lists at random. It avoids the last few it picked, so pressing it again gives something new. Length comes from the seasons or number of films in your lists, since they hold no running times.
 
+## Quick add, share, and adding offline
+
+**Quick add** (home page, or `/share`) adds a book to the wishlist, or an anime, manga, cartoon or movie to its list, from a title and an optional link. With the app installed on a phone, **Share** in another app (for example a book or an AniList page) offers "My Home Library" and opens Quick add filled in from the link or text; you check it and press Add. Re-install the app on the phone once so it learns it can receive shares (Android Chrome; iPhone does not support this, but Quick add still works by hand).
+
+With no connection, Add keeps the item on the phone and sends it when the connection returns (the home page and Quick add page both do the sending). Items that turn out to be duplicates are turned down with a message.
+
 ## On the home page, offline, and themes
 
 - **At a glance:** the home page shows the books you are reading with how far you are, how the year's goal is going, your reading streak, and a coloured dot beside **Health** (green, amber or red).

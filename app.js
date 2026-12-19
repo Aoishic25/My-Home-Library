@@ -13,6 +13,7 @@ const { createBackups } = require('./lib/backups');
 const { buildReport, createHealthRouter } = require('./lib/health');
 const { buildDashboard } = require('./lib/dashboard');
 const { createRouletteRouter } = require('./lib/roulette');
+const { createShareRouter } = require('./lib/share');
 const { organise, snippet } = require('./lib/search');
 
 const app = express();
@@ -604,6 +605,9 @@ app.get('/global-search', (req, res) => {
     const q = req.query.q ? `?q=${encodeURIComponent(req.query.q.toString())}` : '';
     res.redirect(301, `/search${q}`);
 });
+
+// Quick add, and what other apps share to this one
+app.use(createShareRouter({ db, store }));
 
 // What to watch tonight
 app.use(createRouletteRouter({ db }));
