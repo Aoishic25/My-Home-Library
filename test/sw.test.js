@@ -44,7 +44,7 @@ function setup() {
         await Promise.all(waits);
         return res;
     };
-    return { ask, stores, go: (v) => { online = v; }, hits, message: (data) => { const w = []; listeners.message({ data, waitUntil: (p) => w.push(p) }); return Promise.all(w); } };
+    return { ask, stores, serve: (p, make) => { server[p] = make; }, go: (v) => { online = v; }, hits, message: (data) => { const w = []; listeners.message({ data, waitUntil: (p) => w.push(p) }); return Promise.all(w); } };
 }
 
 test('a page opened online is shown from the saved copy, marked, when the connection drops', async () => {
@@ -73,7 +73,18 @@ test('sign-in, downloads and live lookups are never saved or intercepted', async
 test('signing out wipes everything saved', async () => {
     const sw = setup();
     await sw.ask('/tracker');
-    assert.ok(sw.stores.get('mhl-pages-v2').size > 0);
+    assert.ok(sw.stores.get('mhl-pages-v3').size > 0);
     await sw.message('clear');
-    assert.equal(sw.stores.has('mhl-pages-v2'), false);
+    assert.equal(sw.stores.has('mhl-pages-v3'), false);
+});
+
+test('data asked for without saying JSON is still current, not the saved copy', async () => {
+    const sw = setup();
+    let version = 0;
+    sw.serve('/tracker/mosaic/data', () => new Response(`v${++version}`));
+    const ask = async () => (await sw.ask('/tracker/mosaic/data', { mode: 'cors', accept: '*/*' })).text();
+    assert.equal(await ask(), 'v1');
+    assert.equal(await ask(), 'v2', 'a refresh shows what is saved now');
+    sw.go(false);
+    assert.equal(await ask(), 'v2', 'offline, the last copy');
 });
