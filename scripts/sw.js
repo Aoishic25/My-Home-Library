@@ -58,7 +58,8 @@ self.addEventListener('fetch', (event) => {
                 if (worthKeeping(response)) event.waitUntil(remember(cache, request, response.clone()));
                 return response;
             } catch (err) {
-                const saved = await cache.match(request);
+                // the quick add page opens offline whatever a shared link added to its address
+                const saved = await cache.match(request, { ignoreSearch: url.pathname === '/share' });
                 if (saved) return request.mode === 'navigate' ? banner(saved) : saved;
                 if (request.mode === 'navigate') return new Response(OFFLINE, { headers: { 'Content-Type': 'text/html' } });
                 throw err;
