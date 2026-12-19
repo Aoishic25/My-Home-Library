@@ -12,7 +12,6 @@
     <script src="/pwa.js" defer></script>
     <title>Watchlist</title>
     <link rel="stylesheet" href="/style7.css">
-    <link rel="stylesheet" href="/roulette.css">
     <link rel="stylesheet" href="/theme.css">
     <script src="/theme.js"></script>
 </head>
@@ -24,7 +23,6 @@
     <div class="tabs">
         <button class="tab-btn {{#if showsActive}}active{{/if}}" onclick="switchTab('cartoons',this)">Cartoons</button>
         <button class="tab-btn {{#if moviesActive}}active{{/if}}" onclick="switchTab('movies',this)">Movies</button>
-        <button class="tab-btn" onclick="switchTab('next',this)">What next?</button>
     </div>
 
     <div id="tab-cartoons" class="tab-content {{#if showsActive}}active{{/if}}">
@@ -99,10 +97,6 @@
         {{/with}}
     </div>
 
-    <div id="tab-next" class="tab-content">
-        <section id="roulette" class="roulette"></section>
-    </div>
-
     <script>
         function switchTab(name,btn){
             document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
@@ -111,6 +105,5 @@
             btn.classList.add('active');
         }
     </script>
-    <script src="/roulette.js"></script>
 </body>
 </html>
