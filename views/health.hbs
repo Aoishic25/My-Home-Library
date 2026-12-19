@@ -15,7 +15,7 @@
     <header>
         <a href="/">Back</a>
         <h1>Health</h1>
-        <nav><a href="/tracker/bookcase">Bookcase</a> · <a href="/tracker">Book Tracker</a></nav>
+        <nav><a href="/tracker/cleanup">Clean up</a> · <a href="/tracker/bookcase">Bookcase</a> · <a href="/tracker">Book Tracker</a></nav>
     </header>
     <main>
         <section class="card verdict {{worst}}">
@@ -38,14 +38,21 @@
         </section>
         <section class="card">
             <h2>Backups</h2>
-            <p class="small">Saved by itself each day while the app runs, and the newest 14 are kept. To put one back, drag it onto <code>restore.cmd</code>.</p>
+            <p class="small">Saved by itself each day while the app runs, and the newest 14 are kept. Restore puts one back, replacing everything now in the library; a copy of what is there is saved first.</p>
+            {{#if restored}}<p class="note">Restored. Your library was saved first as {{restored}}. Refresh other open pages.</p>{{/if}}
+            {{#if restoreFailed}}<p class="note">{{restoreFailed}}</p>{{/if}}
             {{#if failed}}<p class="note">That backup did not work. The reason is shown above.</p>{{/if}}
             <form method="post" action="/health/backup">
                 <button type="submit" id="backup-now" {{#if running}}disabled{{/if}}>Back up now</button>
             </form>
             <ul class="files">
                 {{#each backups}}
-                <li><span><time datetime="{{iso}}">{{time}}</time> <span class="small">{{size}}</span></span> <a href="/health/backups/{{name}}" download>Download</a></li>
+                <li><span><time datetime="{{iso}}">{{time}}</time> <span class="small">{{size}}</span></span> <a href="/health/backups/{{name}}" download>Download</a>
+                    <form method="post" action="/health/restore" class="restore" onsubmit="return confirm('Replace everything in the library with this backup?')">
+                        <input type="hidden" name="name" value="{{name}}">
+                        <input name="confirm" placeholder="Type RESTORE" aria-label="Type RESTORE to restore {{name}}" size="12" autocomplete="off">
+                        <button type="submit">Restore</button>
+                    </form></li>
                 {{else}}
                 <li class="small">None yet.</li>
                 {{/each}}

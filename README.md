@@ -364,7 +364,8 @@ Your data lives in a Docker volume, and `docker compose down -v` deletes it.
 - **Back up:** double-click `backup.cmd`. It saves every database to `backups\library-<date>.sql`.
 - **Back up every day, by itself:** nothing to set up. While the app runs it saves a backup whenever the newest is more than 20 hours old (it checks twice an hour, so it catches up after the computer was off), checks the file is whole, and keeps the newest 14. The **Health** page (link on the home page) shows how it is going, lists the backups, downloads any of them and has a **Back up now** button. Only files named `library-<date>.sql` are ever tidied away.
 - **Copy them somewhere safer:** the backups folder is the one place to copy from, such as a USB stick or a OneDrive folder. `install-backups.cmd` is the older way, a Windows task that does this from outside Docker and also copies each new backup to the folder named in `backup-copy-to.txt`. It is not needed for the daily backups any more.
-- **Restore:** drag one of those files onto `restore.cmd` and type `YES`. This replaces what is there now.
+- **Restore:** on the **Health** page press **Restore** beside a backup and type `RESTORE`. This replaces what is there now; a fresh copy of the current library is saved first, so it can be undone. (`restore.cmd` still works if the app itself will not start.)
+- **Clean up** (linked from Health): lists books missing a page count, ISBN or cover; type the missing detail and Save, or press Look up to fill pages and cover from the ISBN (only the ISBN is sent).
 
 Backups hold your personal library, so `backups/` is left out of git. Keep a copy somewhere else too.
 
