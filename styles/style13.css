@@ -94,3 +94,6 @@ main.wide { width: min(980px, 96vw); }
 .edit-row select { align-self: end; }
 .edit-row label { display: grid; gap: 0.15rem; font-size: 0.7rem; }
 .edit-row label input { width: 100%; }
+/* the genre list is long: it takes the whole width, in columns */
+.key .part.genre { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: 0.5rem; }
+.key .part.genre h3 { grid-column: 1 / -1; }
