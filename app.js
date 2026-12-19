@@ -12,6 +12,7 @@ const { createAuth } = require('./lib/auth');
 const { createBackups } = require('./lib/backups');
 const { buildReport, createHealthRouter } = require('./lib/health');
 const { buildDashboard } = require('./lib/dashboard');
+const { createRouletteRouter } = require('./lib/roulette');
 const { organise, snippet } = require('./lib/search');
 
 const app = express();
@@ -603,6 +604,9 @@ app.get('/global-search', (req, res) => {
     const q = req.query.q ? `?q=${encodeURIComponent(req.query.q.toString())}` : '';
     res.redirect(301, `/search${q}`);
 });
+
+// What to watch tonight
+app.use(createRouletteRouter({ db }));
 
 // Whether everything is working, and the automatic backups
 app.use(createHealthRouter({ db, store, backups }));
