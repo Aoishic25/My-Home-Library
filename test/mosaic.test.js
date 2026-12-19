@@ -26,7 +26,7 @@ test('month is read from the finish date', () => {
 });
 
 test('every part of the legend has a colour for each of its choices', () => {
-    assert.deepEqual(LEGEND.map((p) => [p.labels.length, p.colours.length]), [[28, 28], [11, 11], [12, 12], [7, 7]]);
+    assert.deepEqual(LEGEND.map((p) => [p.labels.length, p.colours.length]), [[48, 48], [11, 11], [12, 12], [7, 7]]);
     for (const part of LEGEND) for (const c of part.colours) assert.match(c, /^#[0-9a-f]{6}$/);
 });
 
@@ -87,8 +87,8 @@ test('the Days triangle counts only between dates you set yourself', () => {
 });
 
 test('the genre list is the Goodreads one, and shelves named like a genre count', () => {
-    assert.equal(GENRES.length, 28);
-    assert.equal(new Set(GENRES).size, 28);
+    assert.equal(GENRES.length, 48);
+    assert.equal(new Set(GENRES).size, 48);
     for (const g of ['Classics', 'Historical Fiction', 'History', 'Nonfiction', 'Young Adult', "Children's"]) assert.ok(GENRES.includes(g), g);
     assert.equal(shelfGenre(['read', 'sci-fi']), 'Science Fiction');
     assert.equal(shelfGenre(['historical-fiction']), 'Historical Fiction');
@@ -105,7 +105,7 @@ test('Hardcover genres: most voted first, mapped to Goodreads genres, and a fail
     assert.deepEqual(genreNames(null), []);
     const cases = [[['Epic Fantasy', 'Mystery'], 'Fantasy'], [['Classics', 'Literary Fiction'], 'Classics'], [['Historical Fiction'], 'Historical Fiction'],
         [['History', ' Medieval', 'War'], 'History'], [['Science fiction'], 'Science Fiction'], [['Non-fiction'], 'Nonfiction'],
-        [['Fiction', 'Fantasy'], 'Fantasy'], [['Literary Fiction'], 'Fiction'], [['Heartwarming', 'War'], null], [[], null]];
+        [['Fiction', 'Fantasy'], 'Fantasy'], [['Literary Fiction'], 'Literary Fiction'], [['greek mythology', 'Fantasy'], 'Greek Mythology'], [['Mythology'], 'Mythology'], [['Romantasy'], 'Romantasy'], [['Religion'], 'Religion'], [['Heartwarming'], null], [[], null]];
     for (const [names, genre] of cases) assert.equal(toGenre(names), genre, names.join());
 
     let sent;
