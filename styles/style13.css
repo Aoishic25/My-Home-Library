@@ -91,3 +91,4 @@ main.wide { width: min(980px, 96vw); }
 .covers img { width: 100%; border-radius: 4px; display: block; }
 .nocover { display: grid; place-items: center; aspect-ratio: 2 / 3; padding: 0.3rem; font-size: 0.65rem; text-align: center; border-radius: 4px; background: rgba(255, 255, 255, 0.12); }
 .card > .row { align-items: flex-end; }
+.edit-row input.estimated { font-style: italic; opacity: 0.75; }
