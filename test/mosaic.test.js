@@ -77,6 +77,7 @@ test('Hardcover genres: most voted first, mapped to the mosaic genres, and a fai
     assert.deepEqual(genreNames(null), []);
     assert.equal(toGenre(['Epic Fantasy', 'Mystery']), 'Fantasy');
     assert.equal(toGenre(['Science fiction']), 'Sci Fi');
+    assert.equal(toGenre(['History', ' Medieval', 'War']), 'Historical');
     assert.equal(toGenre(['Cooking']), 'Other');
     assert.equal(toGenre([]), null);
 
