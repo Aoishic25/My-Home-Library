@@ -65,8 +65,8 @@
         const genre = el('select', { ariaLabel: `Genre of ${sq.title}` },
             ...(sq.genre && !sq.genreSet ? [] : [el('option', { value: '', textContent: 'Not set' })]),
             ...data.genres.map((g) => el('option', { value: g, textContent: g, selected: sq.genre === g })));
-        const started = el('input', { type: 'date', value: sq.started || '', className: sq.startedEstimated ? 'estimated' : '' });
-        const finished = el('input', { type: 'date', value: sq.finished || '' });
+        const started = el('input', { type: 'date', value: sq.started || '' });
+        const finished = el('input', { type: 'date', value: sq.ended || '' });
         started.setAttribute('aria-label', `Start date of ${sq.title}`);
         finished.setAttribute('aria-label', `End date of ${sq.title}`);
         const status = el('span', { className: 'small' });
@@ -74,25 +74,19 @@
             status.textContent = 'Saving…';
             try {
                 const res = await fetch(`/tracker/mosaic/books/${sq.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
-                    // only what you chose yourself is stored: an untouched genre or date stays as it was
-                    body: JSON.stringify({
-                        genre: !book.genreSet && genre.value === (book.genre || '') ? '' : genre.value,
-                        started: book.startedEstimated && started.value === book.started ? '' : started.value,
-                        finished: !book.finishedSet && finished.value === book.finished ? '' : finished.value
-                    }) });
+                    // a genre you did not choose yourself is not stored as if you had
+                    body: JSON.stringify({ genre: !book.genreSet && genre.value === (book.genre || '') ? '' : genre.value, started: started.value, finished: finished.value }) });
                 if (!res.ok) throw new Error((await res.json()).error);
                 await load(data.year, true); // redraw the picture and the key only, not the list you are editing
                 const fresh = data.squares.find((x) => x.id === sq.id);
-                if (!fresh) { status.textContent = `Saved. It now counts in ${finished.value.slice(0, 4)}.`; return; }
+                if (!fresh) { status.textContent = 'Saved. It now counts in another year.'; return; }
                 book = fresh;
-                started.value = fresh.started || '';
-                started.className = fresh.startedEstimated ? 'estimated' : '';
-                finished.value = fresh.finished || '';
-                status.textContent = 'Saved.';
+                const days = fresh.cells[3];
+                status.textContent = days === null ? 'Saved.' : `Saved: ${data.legend[3].labels[days]}.`;
             } catch (err) {
                 status.textContent = err.message || 'That did not save.';
                 started.value = book.started || ''; // put back what is saved
-                finished.value = book.finished || '';
+                finished.value = book.ended || '';
             }
         };
         genre.onchange = started.onchange = finished.onchange = save;
