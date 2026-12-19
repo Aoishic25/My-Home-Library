@@ -50,7 +50,7 @@
         <div class="shelves">
             <a href="/tracker" class="{{#if allActive}}active{{/if}}">All</a>
             {{#each shelves}}
-            <a href="{{this.url}}" class="{{this.kind}}{{#if this.active}} active{{/if}}"{{#if this.smart}} title="{{this.rules}}"{{/if}}>{{#if this.smart}}&#10022; {{/if}}{{this.name}} <small>{{this.total}}</small></a>
+            <a href="{{this.url}}" class="{{this.kind}}{{#if this.active}} active{{/if}}"{{#if this.smart}} title="{{this.rules}}"{{/if}}>{{#if this.smart}}&#10022; {{/if}}{{this.label}} <small>{{this.total}}</small></a>
             {{/each}}
         </div>
 
@@ -110,7 +110,7 @@
                     </form>
                     {{#if this.smart}}<small>{{this.rules}}</small>{{/if}}
                     {{else}}
-                    <span>{{this.name}}</span> <small>from Goodreads</small>
+                    <span>{{this.label}}</span> <small>from Goodreads</small>
                     {{/if}}
                 </li>
                 {{/each}}

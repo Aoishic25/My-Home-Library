@@ -261,7 +261,34 @@ window.Decor = (() => {
         + '<path d="M23 21Q22 34 29 45" stroke="#ffffff" stroke-opacity=".6" stroke-width="2.600" fill="none" stroke-linecap="round"/>'
         + '<path class="trophy-star" display="none" d="M35 -4L37.600 2.200L44.200 2.800L39.200 7.200L40.700 13.600L35 10.200L29.300 13.600L30.800 7.200L25.800 2.800L32.400 2.200Z" fill="#fff0a0"/>';
 
+    // a daisy: eight petals round a yellow heart, at x,y
+    const daisy = (x, y, r) => `<g transform="translate(${x} ${y})">` + Array.from({ length: 8 }, (_, i) =>
+        `<ellipse cx="0" cy="${-r * 0.78}" rx="${r * 0.3}" ry="${r * 0.5}" transform="rotate(${i * 45})" fill="#ffffff"/>`).join('')
+        + `<circle r="${r * 0.32}" fill="#e9b949"/></g>`;
+
+    // a pot of daisies
+    const flowersArt = () => '<g stroke="#4d8a4a" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M35 70C34 58 28 48 22 38M35 70C36 56 40 44 48 34M35 70C35 52 36 40 36 22M35 70C30 62 20 60 14 54M35 70C41 62 50 60 56 54"/></g>'
+        + '<ellipse cx="25" cy="58" rx="7" ry="3" transform="rotate(-30 25 58)" fill="#5aa05a"/><ellipse cx="46" cy="60" rx="7" ry="3" transform="rotate(30 46 60)" fill="#5aa05a"/>'
+        + daisy(22, 36, 10) + daisy(48, 32, 10) + daisy(36, 20, 11) + daisy(14, 52, 7) + daisy(56, 52, 7)
+        + '<path d="M17 70H53L49 98H21Z" fill="#cf7650"/><rect x="14" y="66" width="42" height="8" rx="2" fill="#dd8a62"/><path d="M19 84H51" stroke="#a85a38" stroke-width="1" fill="none"/>';
+
+    // a glass jar of sprigs, tied with twine
+    const SPRIGS = [[20, 26], [24, 36], [36, 22], [38, 34], [46, 36], [26, 48]];
+    const jarArt = () => '<g stroke="#4d8a4a" stroke-width="1.4" fill="none" stroke-linecap="round"><path d="M30 60C28 46 24 34 18 22M30 60C31 44 34 30 40 14M30 60C36 50 44 42 50 34"/></g>'
+        + SPRIGS.map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="4.6" ry="2.2" transform="rotate(${i % 2 ? 40 : -40} ${x} ${y})" fill="#7bb06a"/>`).join('')
+        + '<path d="M14 58H46V94Q46 98 42 98H18Q14 98 14 94Z" fill="#dcecf0" fill-opacity=".55" stroke="#8ea9b0" stroke-width="1.2"/>'
+        + '<rect x="16" y="52" width="28" height="7" rx="2" fill="#dcecf0" fill-opacity=".7" stroke="#8ea9b0" stroke-width="1.2"/>'
+        + '<path d="M16 62C24 66 36 66 44 62" stroke="#c79f45" stroke-width="2" fill="none"/><path d="M30 64L24 70M30 64L36 70" stroke="#c79f45" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+
+    // a cup of pencils
+    const pensArt = () => '<path d="M14 40L11 10L16 9L18 40Z" fill="#e0a23b"/><path d="M22 40L24 6L29 6L28 40Z" fill="#d45d5d"/><path d="M32 40L40 12L44 14L37 40Z" fill="#5b8fd0"/>'
+        + '<path d="M11 10L13.500 3L16 9Z" fill="#f2d8b0"/><path d="M24 6L26.500 0L29 6Z" fill="#f2d8b0"/><path d="M40 12L44.500 6L44 14Z" fill="#f2d8b0"/>'
+        + '<path d="M8 38H46L43 68Q43 70 41 70H13Q11 70 11 68Z" fill="#9a8fc4"/><path d="M27 62C21 57 20 51 24 50C26 50 27 52 27 53C27 52 28 50 30 50C34 51 33 57 27 62Z" fill="#fbf8f2"/>';
+
     const ART = {
+        flowers: { name: 'Pot of daisies', w: 70, h: 100, svg: flowersArt() },
+        jar: { name: 'Jar of sprigs', w: 60, h: 100, svg: jarArt() },
+        pens: { name: 'Cup of pencils', w: 54, h: 72, svg: pensArt() },
         plant: { name: 'Plant', w: 62, h: 108, svg: plant() },
         lamp: { name: 'Lamp', w: 66, h: 132, svg: '<rect x="17" y="123" width="32" height="8" rx="3" fill="#a8854a"/><path d="M27 124C12 117 10 97 22 85C27 80 29 74 29 68H37C37 74 39 80 44 85C56 97 54 117 39 124Z" fill="#3f7f8c"/><path d="M21 92Q15 105 24 117" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M15 103Q33 110 51 103" stroke="#d9b96a" stroke-width="1.5" fill="none"/><rect x="30" y="56" width="6" height="13" fill="#b8975a"/><ellipse class="bulb" cx="33" cy="61" rx="26" ry="3.5" fill="#fff6cf"/><path class="shade" d="M17 16H49L61 60Q33 66 5 60Z" fill="#f4d79a"/><path d="M41 16H49L61 60Q54 62 48 62Z" fill="#8a5a20" opacity=".22"/><path d="M19 17L10 60M26 17L21 62M33 17V63M40 17L45 62M47 17L56 60" stroke="#b88a42" stroke-opacity=".4" fill="none"/><path d="M17 16H49" stroke="#b8894a" stroke-width="3" stroke-linecap="round"/><path d="M5 60Q33 66 61 60" stroke="#b8894a" stroke-width="3" fill="none"/><path d="M33 15V10" stroke="#b8975a" stroke-width="2"/><circle cx="33" cy="9" r="3" fill="#b8975a"/>' },
         cat: { name: 'Sleeping cat', w: 108, h: 58, svg: curled() + stretching() + sitting() + walking() },
@@ -288,7 +315,8 @@ window.Decor = (() => {
         trophy: [92, 150], window: [150, 195], tree: [120, 194], stockings: [112, 187],
         plant: [112, 195], lamp: [107, 214], cat: [190, 102], ivy: [120, 206], bookend: [70, 158],
         candle: [58, 140], globe: [128, 192], teacup: [95, 105], hourglass: [80, 157], orb: [116, 140],
-        owl: [106, 159], frame: [140, 174], lantern: [86, 183], pumpkin: [150, 122], clock: [135, 154]
+        owl: [106, 159], frame: [140, 174], lantern: [86, 183], pumpkin: [150, 122], clock: [135, 154],
+        flowers: [104, 148], jar: [88, 147], pens: [74, 100]
     };
 
     const mix = (hex, to, amount) => '#' + [0, 2, 4].map((i) => {
@@ -301,7 +329,8 @@ window.Decor = (() => {
         trophy: [86, 35, 19], window: [102, 40, 34], tree: [98, 31, 26], stockings: [100, 30, 28],
         plant: [106, 31, 16], lamp: [131, 33, 17], cat: [57, 56, 44], ivy: [120, 35, 14], bookend: [88, 21, 18],
         candle: [82, 17, 15], globe: [102, 34, 20], teacup: [66, 28, 26], hourglass: [92, 24, 20], orb: [78, 33, 22],
-        owl: [80.5, 28, 22], frame: [89, 37, 33], lantern: [95, 23, 17], pumpkin: [62, 38, 30], clock: [80, 35, 33]
+        owl: [80.5, 28, 22], frame: [89, 37, 33], lantern: [95, 23, 17], pumpkin: [62, 38, 30], clock: [80, 35, 33],
+        flowers: [98, 35, 20], jar: [98, 30, 16], pens: [70, 27, 19]
     };
 
     // flames and lit glass give light, so they are not shaded
@@ -326,15 +355,37 @@ window.Decor = (() => {
         return { defs: [...gradients.values()].join(''), art };
     }
 
-    function draw(type) {
+    // Ink drawing: every fill turns white and every shape gets a black outline, like a colouring page.
+    // Dark parts (eyes, stripes, outlines) stay dark.
+    const luminance = (hex) => {
+        const c = hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex;
+        return 0.299 * parseInt(c.slice(1, 3), 16) + 0.587 * parseInt(c.slice(3, 5), 16) + 0.114 * parseInt(c.slice(5, 7), 16);
+    };
+    const GREY = { '#6f5b46': '#d6d6d6' }; // the far side of the cat, so it can be told from the near side
+    const INNER = ['#8d765c', '#fbf8f2', '#97806a']; // the fill of her legs, drawn as a thick line on a darker one
+    const OUTLINES = ['#6a5541']; // the cat's outline colour is a mid brown but must stay dark
+    const DARK = '#1b1b1b';
+    function inkify(svg) {
+        const tone = (hex) => GREY[hex.toLowerCase()] || (OUTLINES.includes(hex.toLowerCase()) || luminance(hex) < 62 ? DARK : '#ffffff');
+        return svg
+            .replace(/fill="url\(#[^"]*\)"/g, 'fill="#ffffff"')
+            .replace(/fill="(#[0-9a-fA-F]{3,6})"/g, (m, hex) => `fill="${tone(hex)}"`)
+            // a coloured line becomes black; only white and the cat's own fur colours (her inner legs) stay light
+            .replace(/stroke="(#[0-9a-fA-F]{3,6})"/g, (m, hex) => `stroke="${GREY[hex.toLowerCase()] || (INNER.includes(hex.toLowerCase()) || luminance(hex) > 215 ? '#ffffff' : DARK)}"`)
+            // a shape with a fill and no stroke of its own gets an outline
+            .replace(/<(path|rect|circle|ellipse|polygon)\b([^<>]*?)(\/?)>/g, (m, tag, attrs, close) => (/fill="#/.test(attrs) && !/stroke=/.test(attrs)
+                ? `<${tag}${attrs} stroke="${DARK}" stroke-width="1" stroke-linejoin="round"${close}>` : m));
+    }
+
+    function draw(type, ink = false) {
         const item = ART[type];
         const w = SIZES[type][0];
         const [bottom, middle, half] = FOOT[type];
         // the cat is drawn flat on purpose, so she gets no shading
-        const { defs, art } = type === 'cat' ? { defs: '', art: item.svg } : shaded(type, item.svg, item.w, bottom);
+        const { defs, art } = ink ? { defs: '', art: inkify(item.svg) } : type === 'cat' ? { defs: '', art: item.svg } : shaded(type, item.svg, item.w, bottom);
         // one soft shadow where it stands, leaning away from the light
         const soft = `<radialGradient id="${type}-shadow"><stop offset=".45" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`;
-        const shadow = `<ellipse cx="${middle + 2}" cy="${bottom - 0.5}" rx="${half * 1.3}" ry="3" fill="url(#${type}-shadow)"/>`;
+        const shadow = ink ? '' : `<ellipse cx="${middle + 2}" cy="${bottom - 0.5}" rx="${half * 1.3}" ry="3" fill="url(#${type}-shadow)"/>`;
         return {
             // the box ends where the drawing touches, so it stands on the plank
             name: item.name, w, h: Math.round(w * bottom / item.w),
@@ -342,5 +393,6 @@ window.Decor = (() => {
         };
     }
 
+    window.DecorInk = Object.fromEntries(Object.keys(ART).map((type) => [type, draw(type, true)]));
     return Object.fromEntries(Object.keys(ART).map((type) => [type, draw(type)]));
 })();

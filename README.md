@@ -370,6 +370,10 @@ Backups hold your personal library, so `backups/` is left out of git. Keep a cop
 
 ---
 
+## The ink drawing bookcase
+
+In **Room options**, choose the theme (or wood) **Ink drawing** for a colouring-book bookcase: white paper, black outlines, a double frame with flourishes, thin shelves on brackets, and decorations redrawn in line art. Books are outlined; the ones you have read are coloured in with their spine colour (turn that off with **Colour in read books**, kept per device). The Goodreads shelf `to-read` is shown as **Want to read** everywhere.
+
 ## On the home page, offline, and themes
 
 - **At a glance:** the home page shows the books you are reading with how far you are, how the year's goal is going, your reading streak, and a coloured dot beside **Health** (green, amber or red).
