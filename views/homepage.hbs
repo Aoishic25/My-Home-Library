@@ -13,10 +13,26 @@
     <script src="/pwa.js" defer></script>
     <title>{{title}}</title>
     <link rel="stylesheet" href="/style1.css">
+    <link rel="stylesheet" href="/theme.css">
+    <script src="/theme.js"></script>
 </head>
 
 <body>
     <h1>{{welcomeMessage}}</h1>
+    {{#if dash}}
+    <section class="dash">
+        {{#each dash.reading}}
+        <a class="now" href="/tracker/stats">
+            {{#if cover}}<img src="{{cover}}" alt="" referrerpolicy="no-referrer">{{/if}}
+            <span><strong>{{title}}</strong><small>{{author}}</small>
+            {{#if percent}}<span class="bar"><i style="width: {{percent}}%"></i></span>{{/if}}
+            <small>{{text}}</small></span>
+        </a>
+        {{/each}}
+        {{#if dash.goal}}<a class="line" href="/tracker/stats"><strong>{{dash.goal.text}}</strong> · {{dash.goal.pace}}</a>{{/if}}
+        {{#if dash.streak}}<a class="line" href="/tracker/stats"><strong>{{dash.streak.text}}</strong>{{#if dash.streak.nudge}} · {{dash.streak.nudge}}{{/if}}</a>{{/if}}
+    </section>
+    {{/if}}
     <div class="container">
         <button id="btn1" onclick="openPhpMyAdmin()">{{createDB}}</button>
         <button id="btn2" onclick="openAddData()">{{addDatabutton}}</button>
@@ -27,11 +43,16 @@
         <button id="btn6" onclick="openNames()">Dictionary</button>
     </div>
     <form method="post" action="/logout" class="account">
-        <a href="/health">Health</a> ·
+        <a href="/health"><span class="pulse {{dash.health.state}}" title="{{dash.health.text}}"></span> Health</a> ·
         <a href="/password">Change password</a> ·
         <button type="submit">Sign out</button>
     </form>
     <script>
+        // signing out also wipes the pages this phone saved for offline use
+        document.querySelector('form.account').addEventListener('submit', function () {
+            if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('clear');
+        });
+
         function openPhpMyAdmin() {
             window.open(`http://${window.location.hostname}:8000/`, "_blank"); // the computer the site came from
         }

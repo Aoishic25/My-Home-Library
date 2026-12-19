@@ -6,7 +6,7 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    height: 100vh;
+    min-height: 100vh;
     background-image: url('bg1.jpg');
     background-size: cover;
     background-position: center;
@@ -154,3 +154,17 @@ button:active {
 .account a { color: inherit; }
 .account button { padding: 0; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
 
+
+/* At a glance */
+.dash { display: grid; gap: 0.6rem; width: min(560px, 92vw); margin: 0 auto 0.5rem; }
+.dash .now { display: flex; gap: 0.8rem; align-items: center; padding: 0.6rem 0.8rem; border-radius: 12px; color: #f4f1ea; text-decoration: none; background: rgba(20, 15, 40, 0.65); border: 1px solid rgba(255, 255, 255, 0.12); }
+.dash .now img { width: 42px; border-radius: 4px; flex: none; }
+.dash .now > span { display: grid; gap: 0.15rem; flex: 1; min-width: 0; }
+.dash small { opacity: 0.75; }
+.dash .bar { display: block; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+.dash .bar i { display: block; height: 100%; background: #ffd27a; }
+.dash .line { padding: 0.5rem 0.9rem; border-radius: 12px; color: #f4f1ea; text-decoration: none; font-size: 0.9rem; background: rgba(20, 15, 40, 0.65); }
+.dash .line strong { color: #ffd27a; }
+.pulse { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #6fcf97; }
+.pulse.warn { background: #ffd27a; }
+.pulse.bad { background: #ff9b8a; }
