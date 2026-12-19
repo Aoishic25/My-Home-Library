@@ -28,7 +28,7 @@ test('month is read from the finish date', () => {
 });
 
 test('every part of the legend has a colour for each of its choices', () => {
-    assert.deepEqual(LEGEND.map((p) => [p.labels.length, p.colours.length]), [[12, 12], [11, 11], [12, 12], [14, 14]]);
+    assert.deepEqual(LEGEND.map((p) => [p.labels.length, p.colours.length]), [[13, 13], [11, 11], [12, 12], [14, 14]]);
     for (const part of LEGEND) for (const c of part.colours) assert.match(c, /^#[0-9a-f]{6}$/);
 });
 
@@ -50,8 +50,8 @@ test('tally counts each choice', () => {
 });
 
 test('what you type for a book is checked', () => {
-    assert.deepEqual(cleanExtras({ genre: 'Sci Fi', started: '2026-02-03' }), { genre: 'Sci Fi', started: '2026-02-03' });
-    assert.deepEqual(cleanExtras({ genre: '', started: '' }), { genre: null, started: null });
+    assert.deepEqual(cleanExtras({ genre: 'Sci Fi', started: '2026-02-03' }), { genre: 'Sci Fi', started: '2026-02-03', finished: null });
+    assert.deepEqual(cleanExtras({ genre: '', started: '' }), { genre: null, started: null, finished: null });
     assert.throws(() => cleanExtras({ genre: 'Cooking' }), /genres/);
     assert.throws(() => cleanExtras({ started: '3 Feb' }), /real date/);
 });
@@ -113,4 +113,15 @@ test('with no ISBN, Hardcover is searched by title and only an agreeing hit is u
         : reply(hits)());
     assert.deepEqual(await lookUpGenres({ isbn: '9780141439518', title: 'Beloved', author: 'Toni Morrison' }, 'tok', both), ['Classics', 'Literary Fiction']);
     assert.deepEqual(await lookUpGenres({ isbn: '', title: 'Beloved', author: 'Toni Morrison' }, 'tok', both), ['Classics', 'Literary Fiction']);
+});
+
+test('Fiction is a genre of its own, and both dates are checked', () => {
+    const { toGenre } = require('../lib/tracker/hardcover');
+    assert.equal(toGenre(['Fiction', 'Classics']), 'Fiction');
+    assert.equal(toGenre(['Fiction', 'Fantasy']), 'Fantasy');
+    assert.equal(toGenre(['Non-fiction']), 'Other');
+    assert.equal(shelfGenre(['fiction']), 'Fiction');
+    assert.equal(cleanExtras({ started: '2026-01-01', finished: '2026-01-05' }).finished, '2026-01-05');
+    assert.throws(() => cleanExtras({ started: '2026-01-06', finished: '2026-01-05' }), /after it was finished/);
+    assert.throws(() => cleanExtras({ finished: 'soon' }), /real date/);
 });
