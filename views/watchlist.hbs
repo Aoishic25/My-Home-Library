@@ -12,6 +12,7 @@
     <script src="/pwa.js" defer></script>
     <title>Watchlist</title>
     <link rel="stylesheet" href="/style7.css">
+    <link rel="stylesheet" href="/roulette.css">
     <link rel="stylesheet" href="/theme.css">
     <script src="/theme.js"></script>
 </head>
@@ -20,17 +21,7 @@
         <a href="/" class="back-btn">Back</a>
         <h1>Watchlist</h1>
     </header>
-    <section class="roulette" aria-label="What should I watch tonight?">
-        <strong>What should I watch tonight?</strong>
-        <label>Kind
-            <select id="kind"><option value="any">Anything</option><option value="show">Cartoons and shows</option><option value="movie">Movies</option><option value="anime">Anime</option></select>
-        </label>
-        <label>Length
-            <select id="length"><option value="any">Any</option><option value="short">A quick one (a film, or one season)</option><option value="medium">A few seasons or films</option><option value="long">A long binge</option></select>
-        </label>
-        <button type="button" id="pick">Pick for me</button>
-        <p id="result" aria-live="polite"></p>
-    </section>
+    <section id="roulette" class="roulette"></section>
     <div class="tabs">
         <button class="tab-btn {{#if showsActive}}active{{/if}}" onclick="switchTab('cartoons',this)">Cartoons</button>
         <button class="tab-btn {{#if moviesActive}}active{{/if}}" onclick="switchTab('movies',this)">Movies</button>

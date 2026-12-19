@@ -1,0 +1,13 @@
+/* What should I watch tonight? */
+.roulette { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.8rem; width: min(900px, 94vw); margin: 0 auto 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: rgba(20, 15, 40, 0.65); border: 1px solid rgba(255, 255, 255, 0.12); color: #f4f1ea; }
+.roulette > strong { flex: 1 1 100%; color: #ffd27a; }
+.roulette label { display: grid; gap: 0.25rem; font-size: 0.8rem; }
+.roulette select, .roulette button { font: inherit; padding: 0.45rem 0.7rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.45); color: inherit; cursor: pointer; }
+.roulette button { background: #ffd27a; color: #2a1d05; border: 0; font-weight: 600; }
+.roulette button:disabled { opacity: 0.5; cursor: default; }
+#result { flex: 1 1 100%; display: grid; gap: 0.15rem; min-height: 2.4rem; }
+#result strong { font-size: 1.3rem; color: #fff; }
+#result span { font-size: 0.85rem; opacity: 0.8; }
+.roulette input { font: inherit; padding: 0.45rem 0.7rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.45); color: inherit; }
+.roulette .anilist { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; font-size: 0.8rem; }
+.roulette .anilist span { flex: 1 1 100%; opacity: 0.8; }

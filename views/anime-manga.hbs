@@ -12,6 +12,7 @@
     <script src="/pwa.js" defer></script>
     <title>Anime & Manga</title>
     <link rel="stylesheet" href="/style6.css">
+    <link rel="stylesheet" href="/roulette.css">
     <link rel="stylesheet" href="/theme.css">
     <script src="/theme.js"></script>
 </head>
@@ -20,6 +21,8 @@
         <a href="/" class="back-btn">Back</a>
         <h1>Anime &amp; Manga</h1>
     </header>
+
+    <section id="roulette" class="roulette"></section>
 
     <div class="tabs">
         <button class="tab-btn {{#if animeActive}}active{{/if}}" onclick="switchTab('anime',this)">Anime</button>
@@ -122,5 +125,6 @@
             btn.classList.add('active');
         }
     </script>
+    <script src="/roulette.js"></script>
 </body>
 </html>
