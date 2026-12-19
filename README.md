@@ -163,7 +163,7 @@ Created automatically the first time it is needed, and not reachable through the
 | `shelves`, `shelf_books` | Shelves and what is on them |
 | `layout` | Where each book and decoration stands in the bookcase |
 | `spines` | Spine pictures you uploaded |
-| `details` | Your notes, quotes, loans and other details per book |
+| `details` | Your notes, quotes and other details per book |
 | `settings` | Theme, yearly goals, Goodreads link and last sync |
 
 ---
@@ -347,7 +347,7 @@ Because it is `https`, the phone now offers a real **Install app** below.
 
 Scanning a book **you already have** shows your Goodreads rating, links to the book on Goodreads and lets you note the page you are on.
 
-**Removing on Goodreads:** Sync also removes books you have taken off your shelves, except ones with your own notes, quotes or a loan. Books added by scanning are never removed. If you move books to a brand-new exclusive shelf, import an export so the app learns about it.
+**Removing on Goodreads:** Sync also removes books you have taken off your shelves, except ones with your own notes or quotes. Books added by scanning are never removed. If you move books to a brand-new exclusive shelf, import an export so the app learns about it.
 
 **Staying in step with Goodreads:** the app syncs by itself every 2 minutes while it runs, and when you open or return to a tracker page. **My reviews** (linked from the tracker and bookcase) lists all your reviews in one place.
 
@@ -465,7 +465,7 @@ Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are 
 | Find a book | Type part of a title or author in **Find a book**; press **Enter** for the next match |
 | Go back to your look | Choose **Your own** under **Theme** to return to the wood, wall and wallpaper you last set yourself |
 | Keep favourites | Select a book, then **☆ Top 12**; the shelf is made for you |
-| Note something about a book | Select it, then **Details…**: your Goodreads review, notes, quotes, lent to, signed, times read, spine colour |
+| Note something about a book | Select it, then **Details…**: your Goodreads review, notes, quotes, signed, times read, spine colour |
 | Save a shelf as an image | **Save picture** above the shelf |
 
 Arrangements and looks are saved in the database, so they are the same on every device. Syncing and importing keep them.
@@ -474,7 +474,7 @@ Arrangements and looks are saved in the database, so they are the same on every 
 
 ## My Reading
 
-**My Reading** (linked from the tracker and the bookcase) shows a yearly goal (with how far ahead of or behind an even pace you are, where that pace leads, and your reading streak), a calendar of the covers you finished, a wrap-up, and the books you have lent out. Books lent out that are overdue, or due within three days, also show as a reminder on the homepage. Finish dates come from the CSV import; a sync records the day it first sees a book marked read. Your notes are never changed by syncing, but an import that no longer lists a book removes them with it.
+**My Reading** (linked from the tracker and the bookcase) shows a yearly goal (with how far ahead of or behind an even pace you are, where that pace leads, and your reading streak), a calendar of the covers you finished, a wrap-up and a wrap-up. Finish dates come from the CSV import; a sync records the day it first sees a book marked read. Your notes are never changed by syncing, but an import that no longer lists a book removes them with it.
 
 ---
 
@@ -482,7 +482,7 @@ Arrangements and looks are saved in the database, so they are the same on every 
 
 - Track your Goodreads shelves, with covers, ratings and your own or rule-based shelves
 - Arrange and decorate a 3D bookcase with themes, wallpapers and designed spines
-- Keep a yearly goal, a reading calendar, notes, quotes and loans
+- Keep a yearly goal, a reading calendar, notes and quotes
 - View anime and manga in a tabbed interface with Series/Movie badges and Japanese titles
 - Browse your Watchlist (shows and movies) in a tabbed layout
 - Names, Anime/Manga and Watchlist are paginated server-side (50, 25 and 25 per page) with Prev/Next controls
