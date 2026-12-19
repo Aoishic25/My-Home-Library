@@ -4,7 +4,7 @@
 // current. Each one is also saved on the phone, so that without a connection the last copy you saw
 // opens, marked as such. Nothing is sent from here and nothing is saved before you have looked at
 // it. Signing out wipes everything saved (see the sign-out button on the home page).
-const STATIC = 'mhl-static-v2';
+const STATIC = 'mhl-static-v3';
 const PAGES = 'mhl-pages-v2';
 const KEEP = 80; // pages and data kept, oldest dropped first
 const NEVER = /^\/(login|logout|setup|password)\b|^\/health\/backups|\/sync|\/scan\//; // sign-in, downloads, live lookups
@@ -65,9 +65,21 @@ self.addEventListener('fetch', (event) => {
                 throw err;
             }
         }
-        // styles, scripts, pictures: shown at once from the phone, refreshed in the background
         const cache = await caches.open(STATIC);
         const saved = await cache.match(request);
+        // scripts and styles come fresh whenever there is a connection, so an update shows at once;
+        // the saved copy is only for when there is none
+        if (/\.(js|css)$/.test(url.pathname)) {
+            try {
+                const response = await fetch(request);
+                if (worthKeeping(response)) event.waitUntil(cache.put(request, response.clone()));
+                return response;
+            } catch (err) {
+                if (saved) return saved;
+                throw err;
+            }
+        }
+        // pictures: shown at once from the phone, refreshed in the background
         const fresh = fetch(request).then((response) => {
             if (worthKeeping(response)) cache.put(request, response.clone());
             return response;
