@@ -93,3 +93,22 @@ test('Hardcover genres: most voted first, mapped to the mosaic genres, and a fai
     assert.equal(await fetchGenres('9780441172719', 'abc', async () => ({ ok: false })), null);
     assert.equal(await fetchGenres('9780441172719', 'abc', async () => ({ ok: true, json: async () => ({ errors: [{}] }) })), null);
 });
+
+test('with no ISBN, Hardcover is searched by title and only an agreeing hit is used', async () => {
+    const { fetchGenresByTitle, lookUpGenres } = require('../lib/tracker/hardcover');
+    const doc = (title, authors, genres, users) => ({ title, author_names: authors, genres, users_count: users });
+    const reply = (docs) => async () => ({ ok: true, json: async () => ({ data: { search: { results: { hits: docs.map((document) => ({ document })) } } } }) });
+    const hits = [doc('A Crown of Stories: Beloved Writer Toni Morrison', ['Carole Weatherford'], ['Biography'], 9),
+        doc('Beloved', ['Toni Morrison'], ['Classics', 'Literary Fiction'], 500), doc('Beloved', ['Someone Else'], ['Romance'], 900)];
+    assert.deepEqual(await fetchGenresByTitle('Beloved (Vintage)', 'Toni Morrison', 'tok', reply(hits)), ['Classics', 'Literary Fiction']);
+    assert.deepEqual(await fetchGenresByTitle('Beloved', 'Toni Morrison', 'tok', reply([hits[0]])), [], 'a different book is not accepted');
+    assert.deepEqual(await fetchGenresByTitle('Beloved', '', 'tok', reply(hits)), [], 'no author: not asked');
+    assert.equal(await fetchGenresByTitle('Beloved', 'Toni Morrison', '', reply(hits)), null);
+    assert.equal(await fetchGenresByTitle('Beloved', 'Toni Morrison', 'tok', async () => { throw new Error('offline'); }), null);
+    // an ISBN Hardcover does not know falls back to the title; one it does know does not
+    const both = async (url, opts) => (JSON.parse(opts.body).variables.isbn
+        ? { ok: true, json: async () => ({ data: { editions: [] } }) }
+        : reply(hits)());
+    assert.deepEqual(await lookUpGenres({ isbn: '9780141439518', title: 'Beloved', author: 'Toni Morrison' }, 'tok', both), ['Classics', 'Literary Fiction']);
+    assert.deepEqual(await lookUpGenres({ isbn: '', title: 'Beloved', author: 'Toni Morrison' }, 'tok', both), ['Classics', 'Literary Fiction']);
+});
