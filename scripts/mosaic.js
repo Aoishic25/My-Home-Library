@@ -58,6 +58,13 @@
             }))));
     }
 
+    // The real number of days between your two dates (the colours stop at "14+", this does not)
+    const took = (book) => {
+        if (!book.started || !book.ended) return '';
+        const days = Math.round((Date.parse(book.ended) - Date.parse(book.started)) / 86400000);
+        return days < 0 ? '' : `${Math.max(1, days)} day${days > 1 ? 's' : ''}`;
+    };
+
     // One row of the editor. Saving one row changes only that row; the others are left exactly as they are.
     function editRow(sq) {
         let book = sq; // what is saved for this row now
@@ -69,7 +76,7 @@
         const finished = el('input', { type: 'date', value: sq.ended || '' });
         started.setAttribute('aria-label', `Start date of ${sq.title}`);
         finished.setAttribute('aria-label', `End date of ${sq.title}`);
-        const status = el('span', { className: 'small' });
+        const status = el('span', { className: 'small', textContent: took(sq) });
         const save = async () => {
             status.textContent = 'Saving…';
             try {
@@ -81,8 +88,7 @@
                 const fresh = data.squares.find((x) => x.id === sq.id);
                 if (!fresh) { status.textContent = 'Saved. It now counts in another year.'; return; }
                 book = fresh;
-                const days = fresh.cells[3];
-                status.textContent = days === null ? 'Saved.' : `Saved: ${data.legend[3].labels[days]}.`;
+                status.textContent = took(fresh) ? `Saved: ${took(fresh)}.` : 'Saved.';
             } catch (err) {
                 status.textContent = err.message || 'That did not save.';
                 started.value = book.started || ''; // put back what is saved
