@@ -102,6 +102,8 @@ test('with no ISBN, Hardcover is searched by title and only an agreeing hit is u
         doc('Beloved', ['Toni Morrison'], ['Classics', 'Literary Fiction'], 500), doc('Beloved', ['Someone Else'], ['Romance'], 900)];
     assert.deepEqual(await fetchGenresByTitle('Beloved (Vintage)', 'Toni Morrison', 'tok', reply(hits)), ['Classics', 'Literary Fiction']);
     assert.deepEqual(await fetchGenresByTitle('Beloved', 'Toni Morrison', 'tok', reply([hits[0]])), [], 'a different book is not accepted');
+    const popularButEmpty = [doc('Beloved', ['Toni Morrison'], [], 900), doc('Beloved', ['Toni Morrison'], ['Classics'], 5)];
+    assert.deepEqual(await fetchGenresByTitle('Beloved', 'Toni Morrison', 'tok', reply(popularButEmpty)), ['Classics'], 'an entry with genres beats a more read empty one');
     assert.deepEqual(await fetchGenresByTitle('Beloved', '', 'tok', reply(hits)), [], 'no author: not asked');
     assert.equal(await fetchGenresByTitle('Beloved', 'Toni Morrison', '', reply(hits)), null);
     assert.equal(await fetchGenresByTitle('Beloved', 'Toni Morrison', 'tok', async () => { throw new Error('offline'); }), null);
