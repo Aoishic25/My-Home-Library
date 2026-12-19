@@ -58,44 +58,47 @@
             }))));
     }
 
-    // How long a book took, as a start date counted back from the day it was finished
-    const TOOK = [['1 day', 1], ['2 days', 2], ['3 days', 3], ['5 days', 5], ['A week', 7], ['2 weeks', 14], ['3 weeks', 21], ['A month', 30]];
-    const back = (finished, days) => {
-        const d = new Date(`${finished}T00:00:00Z`);
-        d.setUTCDate(d.getUTCDate() - (days === 1 ? 0 : days));
-        return d.toISOString().slice(0, 10);
-    };
-
     // One row of the editor. Saving one row changes only that row; the others are left exactly as they are.
     function editRow(sq) {
-        const autoText = (book) => (book.genre && !book.genreSet ? book.genre : 'Not set');
-        const first = el('option', { value: '', textContent: autoText(sq) });
-        const genre = el('select', { ariaLabel: `Genre of ${sq.title}` }, first,
-            ...data.genres.map((g) => el('option', { value: g, textContent: g, selected: sq.genreSet && sq.genre === g })));
-        const started = el('input', { type: 'date', ariaLabel: `Started ${sq.title}`, value: sq.started || '', max: sq.finished,
-            className: sq.startedEstimated ? 'estimated' : '', title: sq.startedEstimated ? 'Worked out from when you finished the book before. Change it if you know the real day.' : '' });
-        const took = el('select', { ariaLabel: `How long ${sq.title} took`, title: 'Fills in the start date from how long it took' },
-            el('option', { value: '', textContent: 'Took…' }), ...TOOK.map(([label, days]) => el('option', { value: days, textContent: label })));
+        let book = sq; // what is saved for this row now
+        // each genre is listed once; "Not set" is there for a book with none, or to undo your own pick
+        const genre = el('select', { ariaLabel: `Genre of ${sq.title}` },
+            ...(sq.genre && !sq.genreSet ? [] : [el('option', { value: '', textContent: 'Not set' })]),
+            ...data.genres.map((g) => el('option', { value: g, textContent: g, selected: sq.genre === g })));
+        const started = el('input', { type: 'date', value: sq.started || '', className: sq.startedEstimated ? 'estimated' : '' });
+        const finished = el('input', { type: 'date', value: sq.finished || '' });
+        started.setAttribute('aria-label', `Start date of ${sq.title}`);
+        finished.setAttribute('aria-label', `End date of ${sq.title}`);
         const status = el('span', { className: 'small' });
         const save = async () => {
             status.textContent = 'Saving…';
             try {
                 const res = await fetch(`/tracker/mosaic/books/${sq.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
-                    // an estimate you did not touch is not saved as if you had typed it
-                    body: JSON.stringify({ genre: genre.value, started: sq.startedEstimated && started.value === sq.started ? '' : started.value }) });
+                    // only what you chose yourself is stored: an untouched genre or date stays as it was
+                    body: JSON.stringify({
+                        genre: !book.genreSet && genre.value === (book.genre || '') ? '' : genre.value,
+                        started: book.startedEstimated && started.value === book.started ? '' : started.value,
+                        finished: !book.finishedSet && finished.value === book.finished ? '' : finished.value
+                    }) });
                 if (!res.ok) throw new Error((await res.json()).error);
                 await load(data.year, true); // redraw the picture and the key only, not the list you are editing
                 const fresh = data.squares.find((x) => x.id === sq.id);
-                if (fresh) first.textContent = autoText(fresh);
+                if (!fresh) { status.textContent = `Saved. It now counts in ${finished.value.slice(0, 4)}.`; return; }
+                book = fresh;
+                started.value = fresh.started || '';
+                started.className = fresh.startedEstimated ? 'estimated' : '';
+                finished.value = fresh.finished || '';
                 status.textContent = 'Saved.';
             } catch (err) {
                 status.textContent = err.message || 'That did not save.';
+                started.value = book.started || ''; // put back what is saved
+                finished.value = book.finished || '';
             }
         };
-        genre.onchange = save;
-        started.onchange = save;
-        took.onchange = () => { if (took.value && sq.finished) { started.value = back(sq.finished, Number(took.value)); took.value = ''; save(); } };
-        return el('div', { className: 'edit-row' }, el('span', { className: 'what', textContent: sq.title }), genre, started, took, status);
+        genre.onchange = started.onchange = finished.onchange = save;
+        return el('div', { className: 'edit-row' }, el('span', { className: 'what', textContent: sq.title }), genre,
+            el('label', {}, el('span', { textContent: 'Start date' }), started),
+            el('label', {}, el('span', { textContent: 'End date' }), finished), status);
     }
 
     function drawEditor() {

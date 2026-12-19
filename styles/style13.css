@@ -77,7 +77,7 @@ main.wide { width: min(980px, 96vw); }
 .edit-row .what { grid-column: 1 / -1; font-size: 0.88rem; font-weight: 600; }
 .edit-row .small { grid-column: 1 / -1; }
 .edit-row .small:empty { display: none; }
-@media (min-width: 640px) { .edit-row { grid-template-columns: 1fr 11rem 10rem 6.5rem; } .edit-row .what { grid-column: auto; } }
+@media (min-width: 640px) { .edit-row { grid-template-columns: 1fr 11rem 10rem 10rem; } .edit-row .what { grid-column: auto; } }
 
 /* Year in review */
 .fact { display: grid; gap: 0.1rem; }
@@ -92,3 +92,6 @@ main.wide { width: min(980px, 96vw); }
 .nocover { display: grid; place-items: center; aspect-ratio: 2 / 3; padding: 0.3rem; font-size: 0.65rem; text-align: center; border-radius: 4px; background: rgba(255, 255, 255, 0.12); }
 .card > .row { align-items: flex-end; }
 .edit-row input.estimated { font-style: italic; opacity: 0.75; }
+.edit-row select { align-self: end; }
+.edit-row label { display: grid; gap: 0.15rem; font-size: 0.7rem; }
+.edit-row label input { width: 100%; }
