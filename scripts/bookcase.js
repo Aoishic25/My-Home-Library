@@ -14,7 +14,8 @@
         'Rose parlour': { wood: 'white', wall: '#e8c3c6', paper: 'hearts' },
         'Reading conservatory': { wood: 'oak', wall: '#2f4b3c', paper: 'leaves' },
         'Old bookshop': { wood: 'walnut', wall: '#7c4a32', paper: 'brick' },
-        'Lilac study': { wood: 'white', wall: '#cebff8', paper: 'trellis' }
+        'Lilac study': { wood: 'white', wall: '#cebff8', paper: 'trellis' },
+        'Ink drawing': { wood: 'ink', wall: '#fdfcf8', paper: 'plain' }
     };
 
     // the wood, wall and wallpaper in use, and whether a ready-made theme matches them
@@ -153,6 +154,7 @@
             }
         }
         node.style.setProperty('--h', h);
+        if (book.status === 'read') node.classList.add('done'); // coloured in, in the ink drawing
         if (book.signed) node.title += ' (signed)';
         if (book.page) { // a bookmark ribbon, while you are part way through
             const of = book.pages ? ` of ${book.pages} (${Math.min(100, Math.round(book.page / book.pages * 100))}%)` : '';
@@ -229,8 +231,8 @@
         cat: 'tap to wake it', orb: 'tap to pick your next read', hourglass: 'tap to time your reading'
     };
 
-    function decorNode(type) {
-        const decor = DECOR[type];
+    function decorNode(type, ink) {
+        const decor = (ink ? window.DecorInk : DECOR)[type];
         const node = el('div', { className: 'item decor', title: HINTS[type] ? `${decor.name}: ${HINTS[type]}` : decor.name });
         node.style.setProperty('--w', decor.w);
         node.style.setProperty('--h', decor.h);
@@ -264,7 +266,7 @@
     }
 
     function itemNode(shelf, item, index) {
-        const node = item.decor ? decorNode(item.decor) : bookNode(data.books[item.book], item.o);
+        const node = item.decor ? decorNode(item.decor, (shelf.wood || data.theme.wood) === 'ink') : bookNode(data.books[item.book], item.o);
         if (item.decor && item.o === 'off') node.classList.add('off');
         if (item.decor && WEATHER.includes(item.o)) node.classList.add(`weather-${item.o}`);
         node.dataset.shelf = shelf.id;
@@ -406,7 +408,7 @@
         };
 
         const head = el('div', { className: 'shelf-head' },
-            el('h2', {}, `${shelf.name} `, el('small', { textContent: `${books} · ${kind}` })),
+            el('h2', {}, `${shelf.label || shelf.name} `, el('small', { textContent: `${books} · ${kind}` })),
             undo, more, tools);
         tools.append(
             chooser('Sort by…', [['original', 'Original order'], ['author', 'Author'], ['title', 'Title'], ['colour', 'Colour'], ['height', 'Height']],
@@ -448,6 +450,8 @@
         document.documentElement.style.setProperty('--ink-wall', light ? 'rgba(45, 25, 60, 0.3)' : 'rgba(255, 244, 214, 0.24)');
         document.getElementById('theme').value = themeName() || '';
 
+        document.body.classList.toggle('ink-room', theme.wood === 'ink');
+        document.body.classList.toggle('colour-in', localStorage.getItem('colourIn') !== 'no');
         document.body.dataset.paper = theme.paper;
         document.getElementById('paper').value = theme.paper;
         const before = places();
@@ -458,7 +462,7 @@
             cases.append(el('p', { textContent: 'No shelves yet. Open “Book Tracker” to bring in your books.' }));
         }
         document.getElementById('hidden-shelves').replaceChildren(...data.shelves.filter((s) => s.hidden).map((shelf) => {
-            const show = el('button', { type: 'button', textContent: `Show ${shelf.name}` });
+            const show = el('button', { type: 'button', textContent: `Show ${shelf.label || shelf.name}` });
             show.onclick = () => { shelf.hidden = false; saveOptions(shelf); };
             return show;
         }));
@@ -784,7 +788,7 @@
         const { w, h } = size(book);
         window.Pickup.show(book, {
             colour, ink: inkFor(colour), aspect: aspectOf(book), thickness: w, height: h,
-            shelf: [found.shelf.name, book.signed && 'signed'].filter(Boolean).join(' · '),
+            shelf: [found.shelf.label || found.shelf.name, book.signed && 'signed'].filter(Boolean).join(' · '),
             faceOut: node.classList.contains('face')
         }, node, () => pick(null));
     }
@@ -1071,7 +1075,7 @@
         for (const list of jumps) {
             list.replaceChildren(option('', 'Jump to…'),
                 ...(list === floating ? [option('top', '↑ Top of the page')] : []),
-                ...shelves.map((s) => option(s.id, `${s.name} (${s.items.filter((i) => i.book).length})`)));
+                ...shelves.map((s) => option(s.id, `${s.label || s.name} (${s.items.filter((i) => i.book).length})`)));
         }
     }
 
@@ -1120,7 +1124,7 @@
         const all = matches(words);
         const shown = all.filter((p) => !p.shelf.hidden);
         if (!shown.length) {
-            found.textContent = all.length ? `On a hidden shelf: ${all[0].shelf.name}` : 'No match';
+            found.textContent = all.length ? `On a hidden shelf: ${all[0].shelf.label || all[0].shelf.name}` : 'No match';
             return;
         }
         at = (at + step + shown.length) % shown.length;
@@ -1175,6 +1179,13 @@
             send('/bookcase/theme', 'PUT', data.theme);
         };
     }
+    // in the ink drawing, books you have read are coloured in; kept on this device
+    const colourIn = document.getElementById('colour-in');
+    colourIn.value = localStorage.getItem('colourIn') === 'no' ? 'no' : 'yes';
+    colourIn.onchange = () => {
+        localStorage.setItem('colourIn', colourIn.value);
+        document.body.classList.toggle('colour-in', colourIn.value === 'yes');
+    };
     document.getElementById('new-shelf').onsubmit = async (event) => {
         event.preventDefault();
         const input = document.getElementById('new-name');

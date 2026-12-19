@@ -66,3 +66,16 @@ test('imageType recognises pictures by content, not by name', () => {
     assert.equal(imageType(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>')), null);
     assert.equal(imageType('text'), null);
 });
+
+test('the ink drawing is a valid wood, and the new decorations can be saved', () => {
+    const { WOODS, DECOR } = require('../lib/tracker/bookcase');
+    assert.ok(WOODS.includes('ink'));
+    for (const type of ['flowers', 'jar', 'pens']) assert.ok(DECOR.includes(type), type);
+    assert.equal(cleanTheme({ wood: 'ink', wall: '#fdfcf8', paper: 'plain' }).wood, 'ink');
+});
+
+test('the to-read shelf is shown as Want to read', () => {
+    const { shelfLabel } = require('../lib/tracker/shelves');
+    assert.equal(shelfLabel('to-read'), 'Want to read');
+    assert.equal(shelfLabel('tbr'), 'tbr');
+});
