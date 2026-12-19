@@ -4,8 +4,8 @@
 // current. Each one is also saved on the phone, so that without a connection the last copy you saw
 // opens, marked as such. Nothing is sent from here and nothing is saved before you have looked at
 // it. Signing out wipes everything saved (see the sign-out button on the home page).
-const STATIC = 'mhl-static-v3';
-const PAGES = 'mhl-pages-v2';
+const STATIC = 'mhl-static-v4';
+const PAGES = 'mhl-pages-v3';
 const KEEP = 80; // pages and data kept, oldest dropped first
 const NEVER = /^\/(login|logout|setup|password)\b|^\/health\/backups|\/sync|\/scan\//; // sign-in, downloads, live lookups
 
@@ -49,7 +49,9 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(request.url);
     if (request.method !== 'GET' || url.origin !== self.location.origin || NEVER.test(url.pathname)) return;
 
-    const page = request.mode === 'navigate' || (request.headers.get('Accept') || '').includes('application/json');
+    // Only files that don't hold your library (styles, scripts, pictures) may be answered from the saved
+    // copy first. Everything else is a page or its data and must be current.
+    const page = request.mode === 'navigate' || !/\.(js|css|png|jpe?g|gif|svg|webp|ico|woff2?|ttf|webmanifest)$/i.test(url.pathname);
     event.respondWith((async () => {
         if (page) {
             const cache = await caches.open(PAGES);

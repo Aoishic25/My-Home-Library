@@ -89,7 +89,9 @@
                 finished.value = book.ended || '';
             }
         };
-        genre.onchange = started.onchange = finished.onchange = save;
+        genre.onchange = save;
+        // a date box reports a change at the first digit of the year (0002): wait for the whole year
+        started.onchange = finished.onchange = (event) => { const v = event.target.value; if (!v || v >= '1900') save(); };
         return el('div', { className: 'edit-row' }, el('span', { className: 'what', textContent: sq.title }), genre,
             el('label', {}, el('span', { textContent: 'Start date' }), started),
             el('label', {}, el('span', { textContent: 'End date' }), finished), status);
@@ -100,7 +102,7 @@
     }
 
     async function load(year, keepEditor) {
-        const res = await fetch(`/tracker/mosaic/data${year ? `?year=${year}` : ''}`);
+        const res = await fetch(`/tracker/mosaic/data${year ? `?year=${year}` : ''}`, { cache: 'no-store', headers: { Accept: 'application/json' } });
         if (!res.ok) { $('summary').textContent = 'The mosaic could not be loaded.'; return; }
         data = await res.json();
         $('year').replaceChildren(...data.years.map((y) => el('option', { value: y, textContent: y, selected: y === data.year })));
