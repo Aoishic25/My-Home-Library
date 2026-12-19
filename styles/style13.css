@@ -59,3 +59,21 @@ main a { color: #a5b4fc; }
 .files a { color: #a5b4fc; font-size: 0.85rem; }
 .note { color: #ff9b8a; font-size: 0.9rem; }
 code { font-size: 0.85em; background: rgba(0, 0, 0, 0.35); padding: 0.1rem 0.3rem; border-radius: 4px; }
+
+/* Reading mosaic */
+main.wide { width: min(980px, 96vw); }
+.mosaic { display: grid; grid-template-columns: repeat(var(--cols, 8), 1fr); background: #fff; border: 2px solid #1b1b1b; border-radius: 4px; }
+.mosaic .tile { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.mosaic .line { stroke: #1b1b1b; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.mosaic .dim { opacity: 0.12; }
+.key { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+.key h3 { font-size: 0.9rem; color: #ffd27a; font-style: italic; margin-bottom: 0.3rem; }
+.key .pick { display: flex; align-items: center; gap: 0.5rem; width: 100%; padding: 0.15rem 0.3rem; border: 0; background: none; font-size: 0.82rem; text-align: left; }
+.key .pick.on { background: rgba(255, 210, 122, 0.25); border-radius: 6px; }
+.key .pick small { margin-left: auto; opacity: 0.7; }
+.swatch { flex: none; width: 0.95rem; height: 0.95rem; border: 1.5px solid #1b1b1b; border-radius: 3px; }
+.editor { display: grid; gap: 0.5rem; }
+.edit-row { display: grid; grid-template-columns: 1fr auto auto; gap: 0.5rem; align-items: center; }
+.edit-row .what { grid-column: 1 / -1; font-size: 0.88rem; font-weight: 600; }
+.edit-row .small { grid-column: 1 / -1; }
+@media (min-width: 640px) { .edit-row { grid-template-columns: 1fr 11rem 10rem; } .edit-row .what { grid-column: auto; } .edit-row .small { grid-column: auto; } }

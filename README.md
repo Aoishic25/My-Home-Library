@@ -374,6 +374,10 @@ Backups hold your personal library, so `backups/` is left out of git. Keep a cop
 
 In **Room options**, choose the theme (or wood) **Ink drawing** for a colouring-book bookcase: white paper, black outlines, a double frame with flourishes, thin shelves on brackets, and decorations redrawn in line art. Books are outlined; the ones you have read are coloured in with their spine colour (turn that off with **Colour in read books**, kept per device). The Goodreads shelf `to-read` is shown as **Want to read** everywhere.
 
+## Reading mosaic
+
+**Reading mosaic** (linked from the tracker and the bookcase) draws every book you finished in a year as a square split into four triangles: its genre (top), pages (right), the month you finished it (bottom) and the days it took (left), coloured like a colouring page. Tap a choice in the key to find those triangles. Genres are guessed from Open Library by ISBN only (nothing else about you or your library is sent) and every one can be set by hand; so can the day you started. A book you are reading is stamped with the day it was first seen, so from now on the Days triangle fills itself in. Books finished before that have no start date until you add one.
+
 ## On the home page, offline, and themes
 
 - **At a glance:** the home page shows the books you are reading with how far you are, how the year's goal is going, your reading streak, and a coloured dot beside **Health** (green, amber or red).
