@@ -67,3 +67,28 @@ test('a genre comes only from a Goodreads shelf named like one', () => {
     assert.equal(shelfGenre(), null);
     for (const g of ['Romance', 'Thriller', 'Horror']) assert.ok(GENRES.includes(g));
 });
+
+test('Hardcover genres: most voted first, mapped to the mosaic genres, and a failed ask is retried later', async () => {
+    const { fetchGenres, genreNames, toGenre } = require('../lib/tracker/hardcover');
+    const tags = { Genre: [{ tag: 'Mystery', count: 5 }, { tag: 'Epic Fantasy', count: 90 }], Mood: [{ tag: 'Dark', count: 3 }] };
+    assert.deepEqual(genreNames(tags), ['Epic Fantasy', 'Mystery']);
+    assert.deepEqual(genreNames(JSON.stringify(tags)), ['Epic Fantasy', 'Mystery']);
+    assert.deepEqual(genreNames([{ category: 'Genre', tag: 'Horror', count: 1 }, { category: 'Mood', tag: 'Dark' }]), ['Horror']);
+    assert.deepEqual(genreNames(null), []);
+    assert.equal(toGenre(['Epic Fantasy', 'Mystery']), 'Fantasy');
+    assert.equal(toGenre(['Science fiction']), 'Sci Fi');
+    assert.equal(toGenre(['Cooking']), 'Other');
+    assert.equal(toGenre([]), null);
+
+    let sent;
+    const ok = async (url, opts) => { sent = { url, opts }; return { ok: true, json: async () => ({ data: { editions: [{ book: { cached_tags: tags } }] } }) }; };
+    assert.deepEqual(await fetchGenres('978-0-441-17271-9', 'abc', ok), ['Epic Fantasy', 'Mystery']);
+    assert.equal(sent.opts.headers.Authorization, 'Bearer abc');
+    assert.deepEqual(JSON.parse(sent.opts.body).variables, { isbn: '9780441172719' });
+    assert.equal(await fetchGenres('9780441172719', '', ok), null, 'no token: not asked');
+    assert.deepEqual(await fetchGenres('0441172717x', 'abc', ok), [], 'not an ISBN-13: not asked');
+    assert.deepEqual(await fetchGenres('9780441172719', 'abc', async () => ({ ok: true, json: async () => ({ data: { editions: [] } }) })), []);
+    assert.equal(await fetchGenres('9780441172719', 'abc', async () => { throw new Error('offline'); }), null);
+    assert.equal(await fetchGenres('9780441172719', 'abc', async () => ({ ok: false })), null);
+    assert.equal(await fetchGenres('9780441172719', 'abc', async () => ({ ok: true, json: async () => ({ errors: [{}] }) })), null);
+});
