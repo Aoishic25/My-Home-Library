@@ -58,7 +58,7 @@
             }))));
     }
 
-    // The real number of days between your two dates (the colours stop at "14+", this does not)
+    // The real number of days between your two dates (the colours group days into ranges, this does not)
     const took = (book) => {
         if (!book.started || !book.ended) return '';
         const days = Math.round((Date.parse(book.ended) - Date.parse(book.started)) / 86400000);

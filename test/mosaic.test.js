@@ -13,11 +13,9 @@ test('pages fall into the eleven bands of the sheet', () => {
     assert.equal(pageBucket(null), null);
 });
 
-test('days: finishing the same day is 1, and 14 or more is the last band', () => {
-    assert.equal(daysBucket('2026-03-01', '2026-03-01'), 0);
-    assert.equal(daysBucket('2026-03-01', '2026-03-04'), 2);
-    assert.equal(daysBucket('2026-03-01', '2026-03-14'), 12);
-    assert.equal(daysBucket('2026-01-01', '2026-06-01'), 13);
+test('days fall into ranges, and finishing the same day counts as 1', () => {
+    const after = (days) => daysBucket('2026-01-01', new Date(Date.UTC(2026, 0, 1 + days)).toISOString().slice(0, 10));
+    assert.deepEqual([0, 1, 3, 4, 7, 8, 14, 15, 21, 22, 30, 31, 60, 61, 400].map(after), [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6]);
     assert.equal(daysBucket('2026-03-05', '2026-03-01'), null); // started after it was finished
     assert.equal(daysBucket(null, '2026-03-01'), null);
 });
@@ -28,7 +26,7 @@ test('month is read from the finish date', () => {
 });
 
 test('every part of the legend has a colour for each of its choices', () => {
-    assert.deepEqual(LEGEND.map((p) => [p.labels.length, p.colours.length]), [[13, 13], [11, 11], [12, 12], [14, 14]]);
+    assert.deepEqual(LEGEND.map((p) => [p.labels.length, p.colours.length]), [[13, 13], [11, 11], [12, 12], [7, 7]]);
     for (const part of LEGEND) for (const c of part.colours) assert.match(c, /^#[0-9a-f]{6}$/);
 });
 
@@ -38,7 +36,7 @@ test('a square uses your genre over the shelf, and leaves unknown triangles empt
     assert.equal(square({ ...base, genre: null, shelves: 'read\u001fromance' }).cells[0], 0);
     assert.equal(square({ ...base, genre: null, shelves: 'read\u001ftbr' }).cells[0], null);
     assert.equal(square({ ...base, genre: null, shelves: null }).cells[0], null);
-    assert.equal(square({ ...base, started: '2026-07-20' }).cells[3], 7);
+    assert.equal(square({ ...base, started: '2026-07-20' }).cells[3], 2);
 });
 
 test('tally counts each choice', () => {
@@ -129,7 +127,7 @@ test('Fiction is a genre of its own, and both dates are checked', () => {
 test('the Days triangle counts only between dates you set yourself', () => {
     const base = { id: 1, title: 'T', author: 'A', pages: 300, dateRead: '2026-03-20', started: '2026-03-15' };
     const mine = square({ ...base, finishedSet: 1 });
-    assert.deepEqual([mine.ended, mine.cells[3]], ['2026-03-20', 4]);
+    assert.deepEqual([mine.ended, mine.cells[3]], ['2026-03-20', 1]);
     const goodreadsOnly = square({ ...base, finishedSet: 0 });
     assert.deepEqual([goodreadsOnly.ended, goodreadsOnly.cells[3], goodreadsOnly.cells[2]], [null, null, 2]);
 });
