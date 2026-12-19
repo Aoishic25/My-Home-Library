@@ -382,6 +382,10 @@ In **Room options**, choose the theme (or wood) **Ink drawing** for a colouring-
 
 **Year in review** (linked from the tracker, the bookcase and the mosaic) tells your year: books and pages, goal, hours timed, busiest month, favourite genre and author, longest, shortest and fastest read, average rating, a month-by-month chart and every cover. **Save as a picture** makes a tall image of it to keep or share; on a phone it opens the share sheet.
 
+## What to watch tonight
+
+The top of the **Watchlist** page has a **Pick for me** card. Choose a kind (cartoons and shows, movies, anime) and a length (a quick one, a few seasons or films, a long binge) and it picks one title from your lists at random. It avoids the last few it picked, so pressing it again gives something new. Length comes from the seasons or number of films in your lists, since they hold no running times.
+
 ## On the home page, offline, and themes
 
 - **At a glance:** the home page shows the books you are reading with how far you are, how the year's goal is going, your reading streak, and a coloured dot beside **Health** (green, amber or red).
