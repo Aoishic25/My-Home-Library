@@ -72,7 +72,8 @@
         const first = el('option', { value: '', textContent: autoText(sq) });
         const genre = el('select', { ariaLabel: `Genre of ${sq.title}` }, first,
             ...data.genres.map((g) => el('option', { value: g, textContent: g, selected: sq.genreSet && sq.genre === g })));
-        const started = el('input', { type: 'date', ariaLabel: `Started ${sq.title}`, value: sq.started || '', max: sq.finished });
+        const started = el('input', { type: 'date', ariaLabel: `Started ${sq.title}`, value: sq.started || '', max: sq.finished,
+            className: sq.startedEstimated ? 'estimated' : '', title: sq.startedEstimated ? 'Worked out from when you finished the book before. Change it if you know the real day.' : '' });
         const took = el('select', { ariaLabel: `How long ${sq.title} took`, title: 'Fills in the start date from how long it took' },
             el('option', { value: '', textContent: 'Took…' }), ...TOOK.map(([label, days]) => el('option', { value: days, textContent: label })));
         const status = el('span', { className: 'small' });
@@ -80,7 +81,8 @@
             status.textContent = 'Saving…';
             try {
                 const res = await fetch(`/tracker/mosaic/books/${sq.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ genre: genre.value, started: started.value }) });
+                    // an estimate you did not touch is not saved as if you had typed it
+                    body: JSON.stringify({ genre: genre.value, started: sq.startedEstimated && started.value === sq.started ? '' : started.value }) });
                 if (!res.ok) throw new Error((await res.json()).error);
                 await load(data.year, true); // redraw the picture and the key only, not the list you are editing
                 const fresh = data.squares.find((x) => x.id === sq.id);
