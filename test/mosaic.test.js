@@ -33,7 +33,7 @@ test('every part of the legend has a colour for each of its choices', () => {
 });
 
 test('a square uses your genre over the shelf, and leaves unknown triangles empty', () => {
-    const base = { id: 1, title: 'T', author: 'A', pages: 352, dateRead: '2026-07-28', started: null };
+    const base = { id: 1, title: 'T', author: 'A', pages: 352, dateRead: '2026-07-28', started: null, finishedSet: true };
     assert.deepEqual(square({ ...base, genre: 'Fantasy', shelves: 'romance' }).cells, [3, 3, 6, null]);
     assert.equal(square({ ...base, genre: null, shelves: 'read\u001fromance' }).cells[0], 0);
     assert.equal(square({ ...base, genre: null, shelves: 'read\u001ftbr' }).cells[0], null);
@@ -124,4 +124,12 @@ test('Fiction is a genre of its own, and both dates are checked', () => {
     assert.equal(cleanExtras({ started: '2026-01-01', finished: '2026-01-05' }).finished, '2026-01-05');
     assert.throws(() => cleanExtras({ started: '2026-01-06', finished: '2026-01-05' }), /after it was finished/);
     assert.throws(() => cleanExtras({ finished: 'soon' }), /real date/);
+});
+
+test('the Days triangle counts only between dates you set yourself', () => {
+    const base = { id: 1, title: 'T', author: 'A', pages: 300, dateRead: '2026-03-20', started: '2026-03-15' };
+    const mine = square({ ...base, finishedSet: 1 });
+    assert.deepEqual([mine.ended, mine.cells[3]], ['2026-03-20', 4]);
+    const goodreadsOnly = square({ ...base, finishedSet: 0 });
+    assert.deepEqual([goodreadsOnly.ended, goodreadsOnly.cells[3], goodreadsOnly.cells[2]], [null, null, 2]);
 });
