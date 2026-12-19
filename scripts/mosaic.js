@@ -68,7 +68,7 @@
 
     // One row of the editor. Saving one row changes only that row; the others are left exactly as they are.
     function editRow(sq) {
-        const autoText = (book) => (book.genre && !book.genreSet ? `${book.genre} (auto)` : 'Not set');
+        const autoText = (book) => (book.genre && !book.genreSet ? book.genre : 'Not set');
         const first = el('option', { value: '', textContent: autoText(sq) });
         const genre = el('select', { ariaLabel: `Genre of ${sq.title}` }, first,
             ...data.genres.map((g) => el('option', { value: g, textContent: g, selected: sq.genreSet && sq.genre === g })));
