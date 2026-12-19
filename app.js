@@ -610,7 +610,7 @@ app.get('/global-search', (req, res) => {
 app.use(createShareRouter({ db, store }));
 
 // What to watch tonight
-app.use(createRouletteRouter({ db }));
+app.use(createRouletteRouter({ db, store }));
 
 // Whether everything is working, and the automatic backups
 app.use(createHealthRouter({ db, store, backups }));
