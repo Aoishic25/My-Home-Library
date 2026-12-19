@@ -1,4 +1,4 @@
-// The "What should I watch or read next?" card on the watchlist and anime & manga pages
+// The "What next?" tab on the anime & manga page
 (function () {
     const $ = (id) => document.getElementById(id);
     const recent = []; // what was just picked, so asking again gives something new
@@ -10,7 +10,7 @@
     box.setAttribute('aria-label', 'What should I watch or read next?');
     box.append(
         el('strong', { textContent: 'What should I watch or read next?' }),
-        el('label', {}, 'Kind', select('kind', [['any', 'Anything'], ['show', 'Cartoons and shows'], ['movie', 'Movies'], ['anime', 'Anime'], ['manga', 'Manga']])),
+        el('label', {}, 'Kind', select('kind', [['any', 'Anime or manga'], ['anime', 'Anime'], ['manga', 'Manga']])),
         el('label', {}, 'Length', select('length', [['any', 'Any'], ['short', 'A quick one'], ['medium', 'In between'], ['long', 'A long binge']])),
         el('button', { type: 'button', id: 'pick', textContent: 'Pick for me' }),
         el('p', { id: 'result' }),
@@ -19,9 +19,6 @@
             el('button', { type: 'button', id: 'anilist-save', textContent: 'Use my Planning lists' }),
             el('span', { id: 'anilist-status' })));
     $('result').setAttribute('aria-live', 'polite');
-    // the anime & manga page starts on anime
-    if (location.pathname === '/anime-manga') $('kind').value = 'anime';
-
     async function api(url, options) {
         const res = await fetch(url, { cache: 'no-store', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, ...options });
         const reply = await res.json();

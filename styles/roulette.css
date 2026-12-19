@@ -1,13 +1,16 @@
-/* What should I watch tonight? */
-.roulette { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.8rem; max-width: 900px; padding: 0.9rem 1rem; border-radius: 0 12px 12px 12px; background: rgba(20, 15, 40, 0.65); border: 1px solid rgba(255, 255, 255, 0.12); color: #f4f1ea; }
-.roulette > strong { flex: 1 1 100%; color: #ffd27a; }
-.roulette label { display: grid; gap: 0.25rem; font-size: 0.8rem; }
-.roulette select, .roulette button { font: inherit; padding: 0.45rem 0.7rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.45); color: inherit; cursor: pointer; }
-.roulette button { background: #ffd27a; color: #2a1d05; border: 0; font-weight: 600; }
+/* The What next? tab: its own glass panel, lettered like the anime and manga tables */
+.roulette { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; padding: 0.9rem 1.2rem 1.2rem; max-width: 900px; background: rgba(20, 15, 40, 0.65); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 0 12px 12px 12px; color: whitesmoke; font-size: 0.9rem; }
+.roulette > strong, .roulette label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; color: white; text-shadow: 0 0 10px rgba(135, 206, 235, 1); }
+.roulette > strong { flex: 1 1 100%; }
+.roulette label { display: grid; gap: 0.35rem; }
+.roulette select, .roulette input, .roulette button { font-family: 'Lato', sans-serif; font-size: 0.9rem; letter-spacing: normal; text-shadow: none; padding: 0.45rem 0.8rem; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(5, 20, 35, 0.45); color: whitesmoke; }
+.roulette select, .roulette button { cursor: pointer; }
+.roulette option { background: #140f28; }
+.roulette button { font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif; font-size: 0.82rem; letter-spacing: 0.08em; background: rgba(200, 169, 110, 0.15); border-color: rgba(255, 255, 255, 0.35); }
+.roulette button:hover:not(:disabled) { color: rgba(127, 255, 212, 0.9); }
 .roulette button:disabled { opacity: 0.5; cursor: default; }
-#result { flex: 1 1 100%; display: grid; gap: 0.15rem; min-height: 2.4rem; }
-#result strong { font-size: 1.3rem; color: #fff; }
-#result span { font-size: 0.85rem; opacity: 0.8; }
-.roulette input { font: inherit; padding: 0.45rem 0.7rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.45); color: inherit; }
-.roulette .anilist { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; font-size: 0.8rem; }
-.roulette .anilist span { flex: 1 1 100%; opacity: 0.8; }
+#result { flex: 1 1 100%; display: grid; gap: 0.2rem; min-height: 2.4rem; }
+#result strong { font-size: 0.9rem; color: azure; }
+#result span { font-size: 0.8rem; color: whitesmoke; opacity: 0.8; }
+.roulette .anilist { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; }
+.roulette .anilist span { flex: 1 1 100%; font-size: 0.8rem; opacity: 0.8; }
