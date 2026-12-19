@@ -61,7 +61,7 @@
     function drawEditor() {
         $('editor').replaceChildren(...(data.squares.length ? data.squares.map((sq) => {
             const genre = el('select', { ariaLabel: `Genre of ${sq.title}` },
-                el('option', { value: '', textContent: sq.genre && !sq.genreSet ? `${sq.genre} (guessed)` : 'Not set' }),
+                el('option', { value: '', textContent: sq.genre && !sq.genreSet ? `${sq.genre} (Goodreads shelf)` : 'Not set' }),
                 ...data.genres.map((g) => el('option', { value: g, textContent: g, selected: sq.genreSet && sq.genre === g })));
             const started = el('input', { type: 'date', ariaLabel: `Started ${sq.title}`, value: sq.started || '', max: sq.finished });
             const status = el('span', { className: 'small' });

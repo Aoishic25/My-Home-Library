@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { LEGEND, cleanExtras, daysBucket, monthBucket, pageBucket, square, tally } = require('../lib/tracker/mosaic');
-const { GENRES, fetchCategories, guessGenre } = require('../lib/tracker/genres');
+const { GENRES, shelfGenre } = require('../lib/tracker/genres');
 
 test('pages fall into the eleven bands of the sheet', () => {
     assert.equal(pageBucket(80), 0);
@@ -32,11 +32,12 @@ test('every part of the legend has a colour for each of its choices', () => {
     for (const part of LEGEND) for (const c of part.colours) assert.match(c, /^#[0-9a-f]{6}$/);
 });
 
-test('a square uses your genre over the guess, and leaves unknown triangles empty', () => {
+test('a square uses your genre over the shelf, and leaves unknown triangles empty', () => {
     const base = { id: 1, title: 'T', author: 'A', pages: 352, dateRead: '2026-07-28', started: null };
-    assert.deepEqual(square({ ...base, genre: 'Fantasy', genreGuess: 'Romance' }).cells, [3, 3, 6, null]);
-    assert.equal(square({ ...base, genre: null, genreGuess: 'Romance' }).cells[0], 0);
-    assert.equal(square({ ...base, genre: null, genreGuess: null }).cells[0], null);
+    assert.deepEqual(square({ ...base, genre: 'Fantasy', shelves: 'romance' }).cells, [3, 3, 6, null]);
+    assert.equal(square({ ...base, genre: null, shelves: 'read\u001fromance' }).cells[0], 0);
+    assert.equal(square({ ...base, genre: null, shelves: 'read\u001ftbr' }).cells[0], null);
+    assert.equal(square({ ...base, genre: null, shelves: null }).cells[0], null);
     assert.equal(square({ ...base, started: '2026-07-20' }).cells[3], 7);
 });
 
@@ -55,31 +56,14 @@ test('what you type for a book is checked', () => {
     assert.throws(() => cleanExtras({ started: '3 Feb' }), /real date/);
 });
 
-test('genres are guessed from catalogue categories', () => {
-    assert.equal(guessGenre(['Fiction / Fantasy / Epic']), 'Fantasy');
-    assert.equal(guessGenre(['Fiction / Historical / General']), 'Historical');
-    assert.equal(guessGenre(['Fiction / Thrillers / Suspense']), 'Thriller');
-    assert.equal(guessGenre(['Biography & Autobiography / Personal Memoirs']), 'Memoir');
-    assert.equal(guessGenre(['Fiction / Science Fiction / Space Opera']), 'Sci Fi');
-    assert.equal(guessGenre(['Fiction / Romance / Contemporary']), 'Romance');
-    assert.equal(guessGenre(['Fiction / Literary']), 'Contemporary');
-    assert.equal(guessGenre(['Cooking']), 'Other');
-    assert.equal(guessGenre([]), null);
+test('a genre comes only from a Goodreads shelf named like one', () => {
+    assert.equal(shelfGenre(['read', 'fantasy']), 'Fantasy');
+    assert.equal(shelfGenre(['Historical-Fiction']), 'Historical');
+    assert.equal(shelfGenre(['science-fiction']), 'Sci Fi');
+    assert.equal(shelfGenre(['sci fi']), 'Sci Fi');
+    assert.equal(shelfGenre(['true-crime', 'fantasy']), 'True Crime');
+    assert.equal(shelfGenre(['read', 'tbr', 'history', 'currently-reading']), null);
+    assert.equal(shelfGenre([]), null);
+    assert.equal(shelfGenre(), null);
     for (const g of ['Romance', 'Thriller', 'Horror']) assert.ok(GENRES.includes(g));
-});
-
-test('only the ISBN is sent to the catalogue, and a failed lookup is retried later', async () => {
-    let asked;
-    const ok = async (url) => { asked = url; return { ok: true, json: async () => ({ 'ISBN:9780441172719': { subjects: [{ name: 'Fiction' }, { name: 'Science fiction' }] } }) }; };
-    assert.deepEqual(await fetchCategories('9780441172719', ok), ['Fiction', 'Science fiction']);
-    assert.match(asked, /bibkeys=ISBN:9780441172719&/);
-    assert.deepEqual(await fetchCategories('9780441172719', async () => ({ ok: true, json: async () => ({}) })), []);
-    assert.equal(await fetchCategories('9780441172719', async () => { throw new Error('offline'); }), null);
-    assert.equal(await fetchCategories('9780441172719', async () => ({ ok: false })), null);
-    assert.deepEqual(await fetchCategories('not-an-isbn', ok), []);
-});
-
-test('Open Library subjects map to a genre', () => {
-    assert.equal(guessGenre(['Dune (Imaginary place)', 'Fiction', 'Science fiction', 'American literature']), 'Sci Fi');
-    assert.equal(guessGenre(['epic fiction', 'quests', 'heroes and heroines']), 'Fantasy');
 });

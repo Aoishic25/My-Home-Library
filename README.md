@@ -377,7 +377,7 @@ In **Room options**, choose the theme (or wood) **Ink drawing** for a colouring-
 
 ## Reading mosaic
 
-**Reading mosaic** (linked from the tracker and the bookcase) draws every book you finished in a year as a square split into four triangles: its genre (top), pages (right), the month you finished it (bottom) and the days it took (left), coloured like a colouring page. Tap a choice in the key to find those triangles. Genres are guessed from Open Library by ISBN only (nothing else about you or your library is sent) and every one can be set by hand; so can the day you started. A book you are reading is stamped with the day it was first seen, so from now on the Days triangle fills itself in. Books finished before that have no start date until you add one.
+**Reading mosaic** (linked from the tracker and the bookcase) draws every book you finished in a year as a square split into four triangles: its genre (top), pages (right), the month you finished it (bottom) and the days it took (left), coloured like a colouring page. Tap a choice in the key to find those triangles. A book's genre is the Goodreads shelf you put it on (a shelf named fantasy, romance, sci-fi, historical-fiction, true-crime, and so on); nothing is guessed, and any can be set by hand; so can the day you started. A book you are reading is stamped with the day it was first seen, so from now on the Days triangle fills itself in. Books finished before that have no start date until you add one.
 
 ## Year in review
 
