@@ -21,10 +21,10 @@
         <a href="/" class="back-btn">Back</a>
         <h1>Watchlist</h1>
     </header>
-    <section id="roulette" class="roulette"></section>
     <div class="tabs">
         <button class="tab-btn {{#if showsActive}}active{{/if}}" onclick="switchTab('cartoons',this)">Cartoons</button>
         <button class="tab-btn {{#if moviesActive}}active{{/if}}" onclick="switchTab('movies',this)">Movies</button>
+        <button class="tab-btn" onclick="switchTab('next',this)">What next?</button>
     </div>
 
     <div id="tab-cartoons" class="tab-content {{#if showsActive}}active{{/if}}">
@@ -97,6 +97,10 @@
         </nav>
         {{/if}}
         {{/with}}
+    </div>
+
+    <div id="tab-next" class="tab-content">
+        <section id="roulette" class="roulette"></section>
     </div>
 
     <script>

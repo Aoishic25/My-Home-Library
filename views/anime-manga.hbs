@@ -22,11 +22,10 @@
         <h1>Anime &amp; Manga</h1>
     </header>
 
-    <section id="roulette" class="roulette"></section>
-
     <div class="tabs">
         <button class="tab-btn {{#if animeActive}}active{{/if}}" onclick="switchTab('anime',this)">Anime</button>
         <button class="tab-btn {{#if mangaActive}}active{{/if}}" onclick="switchTab('manga',this)">Manga</button>
+        <button class="tab-btn" onclick="switchTab('next',this)">What next?</button>
     </div>
 
     <div id="tab-anime" class="tab-content {{#if animeActive}}active{{/if}}">
@@ -115,6 +114,10 @@
         </nav>
         {{/if}}
         {{/with}}
+    </div>
+
+    <div id="tab-next" class="tab-content">
+        <section id="roulette" class="roulette"></section>
     </div>
 
     <script>
