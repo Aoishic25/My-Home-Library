@@ -64,80 +64,94 @@ window.Decor = (() => {
     // with true cat proportions: a small head, long body, round haunches. She faces left.
     // It has three resting poses: asleep, stretching and sitting up. Only the first shows until
     // a tap; style11.css plays the others.
-    const FUR = '#8d765c', FUR_DARK = '#3f3129', FUR_FAR = '#6f5b46', EDGE = '#6a5541', WHITE = '#fbf8f2', PINK = '#eeaca2', SOCK_FAR = '#d8d0c3';
+    const FUR = '#867665', FUR_DARK = '#342a24', FUR_FAR = '#66594c', EDGE = '#5d5045', WHITE = '#fbf8f2', PINK = '#eeaca2', SOCK_FAR = '#d8d0c3';
+    const GINGER = '#bb8a60';
     const path = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
     const line = (d, colour, wide, extra = '') => `<path d="${d}" stroke="${colour}" stroke-width="${wide}" stroke-linecap="round" fill="none"${extra}/>`;
-    const stripes = (d, wide = 2.8) => line(d, FUR_DARK, wide);
-    const paw = (x, y, fill = WHITE) => `<ellipse cx="${x}" cy="${y}" rx="5.4" ry="2.8" fill="${fill}"/>` + line(`M${x - 1.8} ${y + 0.4}v2M${x + 1.4} ${y + 0.4}v2`, '#b3a99b', 0.6);
+    // fine, broken tabby markings, like hers
+    const stripes = (d, wide = 1.5) => line(d, FUR_DARK, wide);
+    const flecks = (d) => line(d, FUR_DARK, 0.8, ' opacity=".65"');
+    // a patch of colour or a shape that melts into the one under it: no outline of its own, even in ink
+    const patch = (d, fill) => `<path d="${d}" fill="${fill}" stroke="none"/>`;
+    const paw = (x, y, fill = WHITE) => `<ellipse cx="${x}" cy="${y}" rx="5.2" ry="2.7" fill="${fill}"/>` + line(`M${x - 1.8} ${y + 0.4}v2M${x + 1.4} ${y + 0.4}v2`, '#b3a99b', 0.6);
 
-    // the head, drawn around 0,0 so each pose can put it where it belongs: wide and rounded, full in
-    // the cheeks, with soft-tipped ears at the corners
+    // the head, drawn around 0,0 so each pose can put it where it belongs: wide, with tufted cheeks,
+    // a ginger patch over one eye and the tabby M on her forehead
     const ear = (side) => {
         const x = (v) => (v * side).toFixed(1);
-        return `<g class="ear ${side < 0 ? 'left' : 'right'}">` + path(`M${x(14.5)} -1C${x(15)} -11 ${x(14)} -18.5 ${x(12)} -18.5C${x(10)} -18.5 ${x(6.5)} -14 ${x(4)} -9.5Z`, FUR)
-            + path(`M${x(12.5)} -6C${x(13)} -11 ${x(12.5)} -15.5 ${x(11.5)} -15.5C${x(10)} -15 ${x(8)} -12.5 ${x(6.5)} -9.5Z`, PINK) + '</g>';
+        return `<g class="ear ${side < 0 ? 'left' : 'right'}">` + path(`M${x(14.5)} -2C${x(15.5)} -10 ${x(15)} -18 ${x(13)} -18.5C${x(10.500)} -18 ${x(6)} -14 ${x(3.500)} -9.5Z`, FUR)
+            + patch(`M${x(12.5)} -7C${x(13)} -11 ${x(13)} -15.5 ${x(12)} -15.5C${x(10)} -15 ${x(8)} -12.5 ${x(6.500)} -9.5Z`, PINK)
+            + line(`M${x(9)} -10l${x(1.500)} 2.500M${x(10.500)} -11l${x(1)} 3`, '#f3ede2', 0.5) + '</g>';
     };
     const catHead = (eyes, mouth = '') => ear(-1) + ear(1)
-        + path('M0 -11.500C9 -11.500 14.500 -6.500 15.500 0C16.300 5 14 8 10 10C7 11.500 4 12 0 12C-4 12 -7 11.500 -10 10C-14 8 -16.300 5 -15.500 0C-14.500 -6.500 -9 -11.500 0 -11.500Z', FUR)
-        + stripes('M-4.500 -10.500L-3.500 -6.500M0 -11.500V-7.500M4.500 -10.500L3.500 -6.500M-15 1.500L-11 2.500M-14.500 5L-11 5M15 1.500L11 2.500M14.500 5L11 5', 1.6)
-        + path('M0 -6C1.500 -6 1.500 0 3.500 2C10 2.500 10 11.500 0 12C-10 11.500 -10 2.500 -3.500 2C-1.500 0 -1.500 -6 0 -6Z', WHITE)
+        + path('M0 -11.500C8 -11.500 13.500 -8 14.800 -1.500C15.400 2 17 4.500 18 6.500C15.500 6.500 14.500 7 13.500 8C10.500 11 5 12.200 0 12.200C-5 12.200 -10.500 11 -13.500 8C-14.500 7 -15.500 6.500 -18 6.500C-17 4.500 -15.400 2 -14.800 -1.500C-13.500 -8 -8 -11.500 0 -11.500Z', FUR)
+        + patch('M2 -10.500C7 -10.500 12.500 -7 13.500 -2C14 2 11 3.500 8 2.500C4 1 2.500 -4 2 -10.500Z', GINGER)
+        + stripes('M-6 -10L-4.500 -6.500L-2 -9L0 -5.500L2 -9L4.500 -6.500L6 -10M-15 1L-11 2M-15.500 4.500L-11.500 5M15 1L11 2M15.500 4.500L11.500 5', 1.2)
+        + flecks('M-10 -5l2 1M-9 -7.500l1.500 1.500M9 -6l-2 1')
+        + patch('M0 -5C1.200 -5 1.500 0 3.500 2C9 2.500 11 9.500 0 12.200C-11 9.500 -9 2.500 -3.500 2C-1.500 0 -1.200 -5 0 -5Z', WHITE)
         + eyes + path('M-1.700 4H1.700L0 6Z', PINK) + line('M0 6V7.500Q-1.500 9.500 -3.200 8M0 7.500Q1.500 9.500 3.200 8', '#6b5346', 0.7)
-        + line('M-7 5.500L-21 3.500M-7 7.500L-20 9M7 5.500L21 3.500M7 7.500L20 9', '#efe9de', 0.5) + mouth;
+        + line('M-7 5.500L-22 3.500M-7 7.500L-21 9.500M7 5.500L22 3.500M7 7.500L21 9.500', '#efe9de', 0.5) + mouth;
     const eyeLine = (d) => line(d, FUR_DARK, 1.2);
     const asleep = eyeLine('M-9.500 -0.500Q-6.500 2.500 -3.500 -0.500M3.500 -0.500Q6.500 2.500 9.500 -0.500');
     const squeezed = eyeLine('M-9.500 1Q-6.500 -2.500 -3.500 1M3.500 1Q6.500 -2.500 9.500 1');
-    const eye = (x) => `<ellipse cx="${x}" cy="-0.500" rx="3.200" ry="3" fill="#cfc74e" stroke="${FUR_DARK}" stroke-width=".8"/><ellipse cx="${x}" cy="-0.500" rx="1.200" ry="2.400" fill="#1d1209"/><circle cx="${x - 0.900}" cy="-1.600" r=".8" fill="#fff"/>`;
+    const eye = (x) => `<ellipse cx="${x}" cy="-0.500" rx="3.300" ry="3" fill="#bfc25a" stroke="${FUR_DARK}" stroke-width=".9"/><ellipse cx="${x}" cy="-0.500" rx="1.200" ry="2.400" fill="#1d1209"/><circle cx="${x - 0.900}" cy="-1.600" r=".8" fill="#fff"/>`;
     const open = eye(-6.500) + eye(6.500);
     const yawn = '<g class="yawn"><path d="M-3.500 7Q0 5 3.500 7Q4 15 0 15.500Q-4 15 -3.500 7Z" fill="#6e2a20"/><ellipse cx="0" cy="13" rx="2" ry="1.600" fill="#e8847c"/><path d="M-2.600 6.800L-1.900 9L-1 6.400ZM1 6.400L1.900 9L2.600 6.800Z" fill="#fff"/></g>';
 
     // a tail: one smooth stroke, ringed, with a dark tip (the last curve of it)
-    const tail = (d, tip, wide) => line(d, FUR, wide) + `<path d="${d}" stroke="${FUR_DARK}" stroke-width="${wide}" stroke-dasharray="3 5" fill="none"/>` + line(tip, FUR_DARK, wide);
+    const tail = (d, tip, wide) => line(d, FUR, wide) + `<path d="${d}" stroke="${FUR_DARK}" stroke-width="${wide}" stroke-dasharray="3.400 3.600" fill="none"/>` + line(tip, FUR_DARK, wide);
 
-    // lying down with her front paws out and her tail brought round
+    // lying down with her front paws out and her tail brought round: one soft loaf
     const curled = () => '<g class="pose-curled"><g class="breathe">'
-        + path('M28 55C20 40 32 25 54 23C78 20 99 31 100 44C101 52 95 55 86 55Z', FUR)
-        + stripes('M52 24Q49 31 53 37M63 23Q61 30 66 36M74 25Q74 31 80 36')
-        + path('M66 55C62 41 76 33 87 37C98 42 100 55 89 55Z', '#97806a') + line('M66 55C62 41 76 33 87 37', EDGE, 0.9)
-        + stripes('M84 39Q82 44 86 47M93 43Q90 47 94 50', 2.4)
-        + path('M30 55C28 46 36 42 46 44C54 46 56 52 54 55Z', WHITE) + '</g>'
+        + path('M24 55.500C17 52 17 43 24 37C30 31 39 30 46 28C55 21 68 19 79 22C93 26 102 37 101 46C100 53 94 55.500 86 55.500Z', FUR)
+        + patch('M71 29C77 25 88 29 88 35C87 41 79 39 74 40C69 40 66 33 71 29Z', GINGER)
+        + stripes('M45 29Q41 34 44 40M52 25Q48 32 52 39M59 23Q56 29 60 35M66 22Q63 26 66 31M82 25Q79 30 82 34M91 30Q87 35 90 39M97 38Q93 42 95 46M76 43Q73 48 76 52M84 41Q81 47 84 52M91 44Q89 48 92 51')
+        + flecks('M49 34l2 2M56 30l1.500 2.500M63 38l2 1.500M70 24l2 2M75 33l2 1M86 33l1.500 2M93 45l2 1.500M56 43l2 1')
+        + line('M66 55C60 46 67 36 79 36C89 36 95 43 96 50', EDGE, 0.8)
+        + patch('M26 55.500C22 47 31 42 41 43C51 44 56 50 59 55.500Z', WHITE) + patch('M68 55.500C73 49 83 49 89 55.500Z', WHITE) + '</g>'
         + `<g transform="translate(31 41)"><g class="cat-head"><g class="eyes-shut">${catHead(asleep)}</g><g class="eyes-open" display="none">${catHead(open)}</g></g></g>`
         + paw(21, 53.500) + paw(38, 53.500)
-        + `<g class="nap-tail">${tail('M97 47C100 56 82 53 60 53', 'M64 53H60', 6.500)}</g></g>`;
+        + `<g class="nap-tail">${tail('M98 47C100 57 82 53 60 53', 'M64 53H60', 6.800)}</g></g>`;
 
     // the play bow: chest nearly on the floor, front legs reaching out flat, the back sweeping up
     // to a high rump over upright hind legs
     const stretching = () => '<g class="pose-stretch" display="none">'
-        + `<g class="tail">${tail('M93 14C104 9 104 -7 96 -12C91 -15 86 -12 88 -8', 'M96 -12C91 -15 86 -12 88 -8', 6.500)}</g>`
+        + `<g class="tail">${tail('M93 14C104 9 104 -7 96 -12C91 -15 86 -12 88 -8', 'M96 -12C91 -15 86 -12 88 -8', 6.800)}</g>`
         // the two far legs, behind the body
         + path('M74 28C68 38 69 45 71 51C68 52 68 54.500 71 54.500H78C80 53 79 50 78 48C77 43 80 38 84 34Z', FUR_FAR)
         + path('M42 35C30 38 19 43 8 44.500C2 45 1 50 7 50.500C20 51 36 48 46 43Z', FUR_FAR)
         + `<ellipse cx="6.500" cy="47.700" rx="4" ry="2.500" fill="${SOCK_FAR}"/>` + `<ellipse cx="73" cy="53" rx="4.500" ry="2" fill="${SOCK_FAR}"/>`
         // the body, one line from the shoulders up over the back
-        + path('M24 40C30 32 42 33 53 27C64 20 70 6 83 6C95 6 101 17 99 28C98 34 94 38 92 42L80 42C74 36 69 36 64 39C56 44 50 52 40 53C30 54 24 49 24 40Z', FUR)
-        + stripes('M50 29Q53 35 59 38M62 19Q64 27 71 30M74 8Q74 15 80 20')
-        + path('M64 39C56 44 50 52 40 53C34 53.500 29 52 27 48C36 51 45 47 51 43C56 39 60 38 64 39Z', WHITE)
-        // near hind leg: a full thigh, then down to the paw
-        + path('M74 23C76 11 95 11 99 24C101 33 96 37 94 41C92 45 93 48 93 51C94 54 91 55 88 55H83C80 54 81 51 84 50C85 47 84 44 82 41C76 37 72 31 74 23Z', '#97806a')
-        + line('M82 41C76 37 72 31 74 23', EDGE, 0.9)
-        + stripes('M93 22L98 21M93 28L98.500 29', 2.2)
-        + path('M84 50C81 51 80 54 83 55H89C93 55 94 53 93 50C90 51 87 51 84 50Z', WHITE)
+        + path('M24 40C28 31 40 33 52 27C63 20 70 6 83 6C95 6 101 17 99 28C98 34 94 38 92 42L80 42C74 36 69 36 64 39C56 44 50 52 40 53C30 54 24 49 24 40Z', FUR)
+        + patch('M66 14C72 7 84 9 84 16C83 23 73 21 69 24C63 26 61 19 66 14Z', GINGER)
+        + stripes('M45 31Q45 38 50 42M53 27Q53 34 59 39M62 19Q62 27 68 31M71 10Q69 17 74 23M80 7Q78 14 82 19M90 9Q87 15 90 19')
+        + flecks('M57 33l1.500 2M66 27l2 1.500M76 15l1 2.500M86 20l2 1')
+        + patch('M64 39C56 44 50 52 40 53C34 53.500 29 52 27 48C36 51 45 47 51 43C56 39 60 38 64 39Z', WHITE)
+        // near hind leg: a full thigh flowing out of the back, then down to the paw
+        + patch('M74 23C76 11 95 11 99 24C101 33 96 37 94 41C92 45 93 48 93 51C94 54 91 55 88 55H83C80 54 81 51 84 50C85 47 84 44 82 41C76 37 72 31 74 23Z', FUR)
+        + line('M99 24C101 33 96 37 94 41C92 45 93 48 93 51C94 54 91 55 88 55H83C80 54 81 51 84 50C85 47 84 44 82 41C77 37 73 32 74 24', EDGE, 0.8)
+        + stripes('M92 19Q96 20 98 23M92 26Q96 27 99 29M90 33Q93 34 96 35')
+        + patch('M84 50C81 51 80 54 83 55H89C93 55 94 53 93 50C90 51 87 51 84 50Z', WHITE)
         // near front leg, stretched out from the shoulder
-        + path('M46 40C38 44 24 46 4 49C-5 50 -5 55 1 55C18 55.500 40 54 50 47Z', FUR)
-        + line('M46 40C38 44 24 46 4 49', EDGE, 0.9)
-        + path('M14 47.700L4 49C-5 50 -5 55 1 55L15 55C12 53 12 50 14 47.700Z', WHITE) + line('M-1 52.500v2M2.500 53v2', '#b3a99b', 0.6)
+        + patch('M50 36C40 44 24 46 4 49C-5 50 -5 55 1 55C18 55.500 40 55 54 45Z', FUR)
+        + line('M50 36C40 44 24 46 4 49C-5 50 -5 55 1 55C18 55.500 40 55 52 46', EDGE, 0.8)
+        + patch('M14 47.700L4 49C-5 50 -5 55 1 55L15 55C12 53 12 50 14 47.700Z', WHITE) + line('M-1 52.500v2M2.500 53v2', '#b3a99b', 0.6)
         + `<g transform="translate(33 29)">${catHead(squeezed, yawn)}</g></g>`;
 
-    // sitting up tall on straight front legs, tail curled beside her
-    const sitLeg = (x) => line(`M${x} 28V52`, EDGE, 8.400) + line(`M${x} 28V52`, FUR, 7.200) + line(`M${x} 40V52`, WHITE, 7.200) + paw(x, 53.500);
+    // sitting up: a soft pear shape, shoulders running into round haunches, tail curled beside her
     const sitting = () => '<g class="pose-sit" display="none">'
-        + `<g class="tail">${tail('M68 52C82 58 93 50 89 40C88 36 83 36 83 40', 'M89 40C88 36 83 36 83 40', 6.500)}</g>`
-        + path('M54 9C46 9 43 18 42 25C38 31 37 40 39 46C44 41 64 41 69 46C71 40 70 31 66 25C65 18 62 9 54 9Z', FUR)
-        + path('M41 55C29 54 29 37 40 33C47 37 47 49 45 55ZM67 55C79 54 79 37 68 33C61 37 61 49 63 55Z', '#97806a')
-        + line('M45 55C47 49 47 37 40 33M63 55C61 49 61 37 68 33', EDGE, 0.9)
-        + stripes('M32 41L38 43M32 47L37 48M76 41L70 43M76 47L71 48M43 23L47 26M65 23L61 26', 2.2)
-        + paw(35, 54) + paw(73, 54) + sitLeg(49) + sitLeg(59)
-        + '<path class="chest" d="M54 16C47 18 44 27 46 34C49 39 59 39 62 34C64 27 61 18 54 16Z" fill="#fbf8f2"/>'
-        + `<g transform="translate(54 6)"><g class="sit-head">${catHead(`<g class="sit-eyes">${open}</g>`)}</g></g></g>`;
+        + `<g class="tail">${tail('M70 52C84 58 95 50 91 40C90 36 85 36 85 40', 'M91 40C90 36 85 36 85 40', 6.800)}</g>`
+        + path('M45 16C45 24 37 29 35 37C28 41 26 55.500 40 55.500H68C82 55.500 80 41 73 37C71 29 63 24 63 16C58 12 50 12 45 16Z', FUR)
+        + patch('M66 34C73 33 78 40 76 46C73 50 67 48 66 43C64 39 63 35 66 34Z', GINGER)
+        + stripes('M43 24Q45 27 48 28M39 31Q42 33 45 34M65 24Q63 27 60 28M69 31Q66 33 63 34M31 43Q35 43 38 45M30 48Q34 48 37 50M77 43Q73 43 70 45M78 48Q74 48 71 50')
+        + flecks('M37 38l2 1.500M71 39l-2 1.500M41 45l1.500 2M67 50l-1.500 2')
+        + line('M44 55C45 47 42 40 35 40M64 55C63 47 66 40 73 40', EDGE, 0.8)
+        + paw(36, 54) + paw(72, 54)
+        + '<path d="M47 30C46 38 48 45 47.500 52C45 55.500 53 56.500 54 53C55 56.500 63 55.500 60.500 52C60 45 62 38 61 30Z" fill="#fbf8f2"/>'
+        + line('M54 38V53', '#cfc6b8', 0.8)
+        + '<path class="chest" d="M54 20C48 22 44 27 46 33C49 39 59 39 62 33C64 27 60 22 54 20Z" fill="#fbf8f2" stroke="none"/>'
+        + paw(50, 54) + paw(58, 54)
+        + `<g transform="translate(54 12)"><g class="sit-head">${catHead(`<g class="sit-eyes">${open}</g>`)}</g></g></g>`;
 
     // ---- her walk ----
     // Each paw is planted for most of the step and slides back exactly as far as she moves forward,
@@ -176,7 +190,9 @@ window.Decor = (() => {
         const bone = (colour, wide, extra = '') => line(d, colour, wide, ` class="bone"${extra}`);
         // thicker at the thigh and shoulder than at the ankle
         const upper = ' pathLength="100" stroke-dasharray="38 200"';
-        return `<g class="leg ${name}">` + (far ? bone(FUR_FAR, 8, upper) + bone(FUR_FAR, 5.400) : bone(EDGE, 9.800, upper) + bone(EDGE, 7.400) + bone(FUR, 8.600, upper) + bone(FUR, 6.200))
+        return `<g class="leg ${name}">` + (far ? bone(FUR_FAR, 8.600, upper) + bone(FUR_FAR, 5.400)
+            // outlined only below the shoulder or thigh, so the top of the leg flows into her body
+            : bone(EDGE, 7.400, ' pathLength="100" stroke-dasharray="62 200" stroke-dashoffset="-38"') + bone(FUR, 10.400, upper) + bone(FUR, 6.200))
             // the white sock: only the last part of the leg
             + (far ? '' : bone(WHITE, 6.200, ' pathLength="100" stroke-dasharray="34 200" stroke-dashoffset="-68"'))
             + `<g class="paw" transform="${at}"><ellipse rx="${far ? 4.2 : 5}" ry="${far ? 2.4 : 2.8}" fill="${far ? SOCK_FAR : WHITE}"/></g></g>`;
@@ -188,9 +204,9 @@ window.Decor = (() => {
         const m = (f + h) / 2;
         const y = (v, d) => (v + d).toFixed(1);
         return {
-            fur: `M34 ${y(12, f)}C39 ${y(6, f * 1.5)} 46 ${y(7, f * 1.5)} 51 ${y(10, f)}C58 ${y(13, m)} 63 ${y(13, m)} 70 ${y(10, h)}C76 ${y(7, h)} 84 ${y(6, h)} 90 ${y(9, h)}C98 ${y(12, h)} 99 ${y(22, h)} 94 ${y(29, h)}C90 ${y(33, h)} 82 ${y(31, h)} 76 ${y(29, h)}C70 ${y(26, m)} 64 ${y(27, m)} 58 ${y(30, m)}C52 ${y(35, f)} 46 ${y(39, f)} 38 ${y(38, f)}C31 ${y(37, f)} 30 ${y(22, f)} 34 ${y(12, f)}Z`,
-            belly: `M76 ${y(29, h)}C70 ${y(26, m)} 64 ${y(27, m)} 58 ${y(30, m)}C52 ${y(35, f)} 46 ${y(39, f)} 38 ${y(38, f)}C35 ${y(37.500, f)} 33 ${y(35, f)} 32 ${y(32, f)}C40 ${y(35, f)} 50 ${y(31, f)} 58 ${y(26, m)}C64 ${y(22, m)} 70 ${y(24, m)} 76 ${y(29, h)}Z`,
-            stripes: `M51 ${y(9, f)}Q49 ${y(15, f)} 52 ${y(20, f)}M60 ${y(12, m)}Q58 ${y(17, m)} 62 ${y(22, m)}M69 ${y(11, m)}Q67 ${y(16, m)} 71 ${y(21, m)}`
+            fur: `M24 ${y(14, f)}C30 ${y(7, f)} 42 ${y(6, f * 1.5)} 51 ${y(10, f)}C58 ${y(13, m)} 63 ${y(13, m)} 70 ${y(10, h)}C76 ${y(7, h)} 84 ${y(6, h)} 90 ${y(9, h)}C98 ${y(12, h)} 99 ${y(22, h)} 94 ${y(29, h)}C90 ${y(33, h)} 82 ${y(31, h)} 76 ${y(29, h)}C70 ${y(26, m)} 64 ${y(27, m)} 58 ${y(30, m)}C52 ${y(35, f)} 46 ${y(39, f)} 38 ${y(38, f)}C30 ${y(37, f)} 27 ${y(29, f)} 26 ${y(23, f)}C25 ${y(20, f)} 24 ${y(17, f)} 24 ${y(14, f)}Z`,
+            belly: `M76 ${y(29, h)}C70 ${y(26, m)} 64 ${y(27, m)} 58 ${y(30, m)}C52 ${y(35, f)} 46 ${y(39, f)} 38 ${y(38, f)}C32 ${y(37, f)} 28 ${y(31, f)} 27 ${y(23, f)}C32 ${y(31, f)} 45 ${y(33, f)} 58 ${y(26, m)}C64 ${y(22, m)} 70 ${y(24, m)} 76 ${y(29, h)}Z`,
+            stripes: `M47 ${y(9, f)}Q45 ${y(14, f)} 48 ${y(18, f)}M53 ${y(11, f)}Q50 ${y(17, f)} 54 ${y(23, f)}M59 ${y(12, m)}Q57 ${y(16, m)} 60 ${y(20, m)}M65 ${y(12, m)}Q62 ${y(18, m)} 66 ${y(23, m)}M71 ${y(10, h)}Q69 ${y(14, h)} 72 ${y(18, h)}`
         };
     }
     window.CatGait.torso = torso;
@@ -199,9 +215,11 @@ window.Decor = (() => {
     const walking = () => '<g class="pose-walk" display="none">'
         + `<g class="tail">${tail('M93 14C105 12 99 -3 104 -11C106 -15 101 -17 99 -14', 'M104 -11C106 -15 101 -17 99 -14', 6.500)}</g>`
         + walkLeg('ff', true) + walkLeg('fb', true)
-        + `<g class="trunk"><path class="fur" d="${torso().fur}" fill="${FUR}"/><path class="stripes" d="${torso().stripes}" stroke="${FUR_DARK}" stroke-width="2.8" stroke-linecap="round" fill="none"/><path class="belly" d="${torso().belly}" fill="${WHITE}"/></g>`
+        + `<g class="trunk"><path class="fur" d="${torso().fur}" fill="${FUR}"/><path class="stripes" d="${torso().stripes}" stroke="${FUR_DARK}" stroke-width="1.6" stroke-linecap="round" fill="none"/><path class="belly" d="${torso().belly}" fill="${WHITE}" stroke="none"/></g>`
         + walkLeg('nf') + walkLeg('nb')
-        + '<g class="haunch">' + path('M82 10C90 7 96 13 96 21C96 28 91 33 86 35C82 36 79 36 77 35C75 31 76 23 77 17C78 13 80 11 82 10Z', '#97806a') + line('M77 35C75 31 76 23 77 17', EDGE, 0.9) + '</g>'
+        + '<g class="haunch">' + patch('M82 10C90 7 96 13 96 21C96 28 91 33 86 35C82 36 79 36 77 35C75 31 76 23 77 17C78 13 80 11 82 10Z', FUR)
+        + patch('M81 11C88 9 93 14 92 19C90 23 84 21 81 23C77 24 77 14 81 11Z', GINGER)
+        + stripes('M88 14Q92 16 95 19M87 22Q91 23 95 25M85 28Q88 29 91 30') + line('M77 35C75 31 76 23 77 17', EDGE, 0.8) + line('M96 21C96 28 91 33 86 35', EDGE, 0.8) + '</g>'
         + `<g transform="translate(29 10)"><g class="walk-head">${catHead(open)}</g></g></g>`;
 
     // ---- the window: the sky, hills and weather follow the time of day (style11.css sets the colours) ----
@@ -361,9 +379,9 @@ window.Decor = (() => {
         const c = hex.length === 4 ? `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}` : hex;
         return 0.299 * parseInt(c.slice(1, 3), 16) + 0.587 * parseInt(c.slice(3, 5), 16) + 0.114 * parseInt(c.slice(5, 7), 16);
     };
-    const GREY = { '#6f5b46': '#d6d6d6' }; // the far side of the cat, so it can be told from the near side
-    const INNER = ['#8d765c', '#fbf8f2', '#97806a']; // the fill of her legs, drawn as a thick line on a darker one
-    const OUTLINES = ['#6a5541']; // the cat's outline colour is a mid brown but must stay dark
+    const GREY = { '#66594c': '#d6d6d6' }; // the far side of the cat, so it can be told from the near side
+    const INNER = ['#867665', '#fbf8f2']; // the fill of her legs, drawn as a thick line on a darker one
+    const OUTLINES = ['#5d5045']; // the cat's outline colour is a mid brown but must stay dark
     const DARK = '#1b1b1b';
     function inkify(svg) {
         const tone = (hex) => GREY[hex.toLowerCase()] || (OUTLINES.includes(hex.toLowerCase()) || luminance(hex) < 62 ? DARK : '#ffffff');

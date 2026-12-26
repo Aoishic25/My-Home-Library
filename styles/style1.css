@@ -36,7 +36,7 @@ h1 {
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
 
 /* The cat asleep on the top edge of the first card */
-.dash .book, .tiles { position: relative; }
+.dash .book, .shelf, .tiles { position: relative; }
 .perch { position: absolute; right: 14px; bottom: calc(100% - 3px); width: 104px; pointer-events: none; line-height: 0; }
 .perch svg { display: block; width: 100%; height: auto; }
 
@@ -50,6 +50,16 @@ h1 {
 .account summary { cursor: pointer; opacity: 0.7; }
 .account button { padding: 0; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
 
+
+/* The last books you finished, standing on a little shelf that opens the bookcase */
+.shelf { box-sizing: border-box; display: flex; align-items: flex-end; gap: 6px; width: min(560px, 92vw); margin: 0.6rem auto 0.8rem; padding: 0 10px; border-bottom: 9px solid #8a5a35; border-radius: 3px; box-shadow: 0 8px 12px -6px rgba(0, 0, 0, 0.7); }
+.shelf .books { display: flex; flex: 1; min-width: 0; align-items: flex-end; gap: 6px; color: #f4f1ea; text-decoration: none; }
+.shelf img, .shelf .bound { flex: 1; min-width: 0; max-width: 62px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 2px 4px 0 0; box-shadow: 2px 0 5px rgba(0, 0, 0, 0.55); transition: transform 0.2s ease; }
+.shelf .bound { box-sizing: border-box; overflow: hidden; padding: 4px; font-size: 0.6rem; line-height: 1.2; background: #5b3a6e; }
+.shelf .books:hover > *, .shelf .books:focus-visible > * { transform: translateY(-4px); }
+.shelf .empty { padding: 0.8rem; }
+.shelf .add { flex: none; width: 40px; height: 40px; margin-bottom: 8px; border-radius: 50%; font-size: 1.7rem; line-height: 38px; text-align: center; text-decoration: none; color: #222; background: #ffd27a; }
+@media (prefers-reduced-motion: reduce) { .shelf img, .shelf .bound { transition: none; } }
 
 /* At a glance */
 .dash { display: grid; gap: 0.6rem; width: min(560px, 92vw); margin: 0 auto 0.5rem; }

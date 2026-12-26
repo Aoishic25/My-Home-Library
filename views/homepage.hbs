@@ -45,6 +45,18 @@
         {{#if dash.streak}}<a class="line" href="/tracker/stats"><strong>{{dash.streak.text}}</strong>{{#if dash.streak.nudge}} · {{dash.streak.nudge}}{{/if}}</a>{{/if}}
     </section>
     {{/if}}
+    {{#if dash}}
+    <div class="shelf">
+        <a class="books" href="/tracker/bookcase" aria-label="Open your bookcase">
+            {{#each dash.recent}}
+            {{#if cover}}<img src="{{cover}}" alt="{{title}}" referrerpolicy="no-referrer">{{else}}<span class="bound">{{title}}</span>{{/if}}
+            {{else}}
+            <span class="empty">Your bookcase</span>
+            {{/each}}
+        </a>
+        <a class="add" href="/tracker/scan" aria-label="Scan a book" title="Scan a book">+</a>
+    </div>
+    {{/if}}
     <nav class="tiles" aria-label="Sections">
         <a class="tile" href="/search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Search</span></a>
         <a class="tile" href="/tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.600-5-2-8-1.500v14c3-.5 6-.1 8 1.500 2-1.600 5-2 8-1.500v-14c-3-.5-6-.1-8 1.500zM12 6v14"/></svg><span>Book Tracker</span></a>
@@ -70,7 +82,7 @@
         const hour = new Date().getHours();
         document.getElementById('greeting').textContent = hour < 5 ? 'Still reading?' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
         // your cat, asleep on top of whatever comes first
-        const perch = document.querySelector('.dash .book') || document.querySelector('.tiles');
+        const perch = document.querySelector('.dash .book') || document.querySelector('.shelf') || document.querySelector('.tiles');
         const cat = document.createElement('div');
         cat.className = 'perch';
         cat.innerHTML = window.Decor.cat.svg;
