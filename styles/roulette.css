@@ -14,3 +14,15 @@
 #result span { font-size: 0.8rem; color: whitesmoke; opacity: 0.8; }
 .roulette .anilist { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: flex-end; }
 .roulette .anilist span { flex: 1 1 100%; font-size: 0.8rem; opacity: 0.8; }
+
+/* The In progress tab uses the same panel */
+#current .row { flex: 1 1 100%; display: grid; gap: 0.25rem; }
+#current .row span { font-size: 0.8rem; opacity: 0.8; }
+#current .bar { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+#current .bar i { display: block; height: 100%; background: rgba(127, 255, 212, 0.9); }
+
+@media (max-width: 600px) {
+    /* four tabs on one row */
+    .tabs { flex-wrap: nowrap; }
+    .tabs .tab-btn { flex: 1 1 auto; padding-left: 0.4rem; padding-right: 0.4rem; white-space: nowrap; letter-spacing: 0; }
+}

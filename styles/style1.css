@@ -173,3 +173,5 @@ button:active {
 .pulse { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #6fcf97; }
 .pulse.warn { background: #ffd27a; }
 .pulse.bad { background: #ff9b8a; }
+.dash .page-form button[hidden] { display: none; }
+.dash .done-note { margin: 0; padding: 0 0.8rem 0.7rem; color: #f4f1ea; font-size: 0.85rem; }
