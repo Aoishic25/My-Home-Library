@@ -2,7 +2,7 @@
   "name": "My Home Library",
   "short_name": "Library",
   "description": "My books, bookcase and reading.",
-  "start_url": "/tracker/bookcase",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#1d1a30",
