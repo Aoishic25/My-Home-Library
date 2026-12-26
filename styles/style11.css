@@ -139,7 +139,7 @@ input[type="color"] { width: 2.2rem; height: 1.6rem; border: 0; background: none
 #hidden-shelves { width: min(1200px, 96vw); margin: 0 auto; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 @media (max-width: 600px) {
-    :root { --s: 0.72; }
+    :root { --s: 0.82; }
     .top { padding: 0.75rem; }
     .room { margin-left: 0; }
 }
@@ -523,3 +523,32 @@ body.ink-room::before, body.ink-room::after { display: none !important; }
 .wood-ink .ribbon { background: #1b1b1b; }
 .ink-room .item:focus-visible, .ink-room .item.picked { filter: drop-shadow(0 0 5px #e0a800); }
 @media (max-width: 600px) { .case.wood-ink { margin: 20px 14px 28px; } }
+
+/* ---- ratings and year markers ---- */
+.links { display: contents; }
+.spine .stars { flex: none; writing-mode: horizontal-tb; font-size: calc(10px * var(--s)); line-height: 1; color: inherit; text-overflow: clip; }
+.spine.pictured .stars, .face .stars { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); padding: 1px 3px; border-radius: 3px; background: rgba(0, 0, 0, 0.7); color: #ffd27f; }
+.face .stars { font-size: calc(11px * var(--s)); }
+.year-mark { display: flex; align-items: flex-end; height: var(--row); margin: 0 4px var(--plank) 8px; }
+.year-mark span { writing-mode: vertical-rl; transform: rotate(180deg); padding: 10px 3px; border-radius: 4px; font: bold 0.8rem Georgia, 'Times New Roman', serif; letter-spacing: 0.12em; color: #3a2b0b; background: linear-gradient(135deg, #f7e3a1, #c79f45 45%, #f2d884 60%, #a8822f); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5); }
+.wood-ink .year-mark span { background: #fff; color: #1b1b1b; border: 1.5px solid #1b1b1b; box-shadow: none; }
+
+/* ---- a phone: one Menu button, and each shelf's name beside its Options ---- */
+@media (max-width: 600px) {
+    .top:not(.menu-open) .links, .top:not(.menu-open) > .jump, .top:not(.menu-open) > #room-options, .top:not(.menu-open) > .room { display: none; }
+    .top.menu-open .links { display: flex; flex-wrap: wrap; gap: 0.5rem; width: 100%; order: 1; }
+    .top.menu-open > .jump, .top.menu-open > #room-options, .top.menu-open > .room { order: 2; }
+    .top #menu { margin-left: auto; }
+    .top .finder { flex: 1 1 100%; }
+    .top .finder input { flex: 1; width: 100%; }
+    .shelf-head h2, .ink-room .shelf-head h2 { flex: 1 1 0; min-width: 0; width: auto; margin: 0; }
+    .ink-room .shelf-head h2 { font-size: 1.6rem; }
+    .shelf-head .more, .shelf-head .undo { flex: none; }
+    .shelf-tools { order: 1; }
+}
+@media (max-width: 600px) {
+    /* books grow to be readable; decorations keep their old size, so a shelf does not wrap sooner */
+    .decor { width: calc(var(--w) * 0.72px); height: calc(var(--h) * 0.72px); }
+    .top .finder, .top .finder input { max-width: none; }
+}
+@media (max-width: 600px) { .spine.piled .by { display: none; } .spine.piled .title { max-width: none; } }
