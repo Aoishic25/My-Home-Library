@@ -30,5 +30,7 @@ test('Hardcover: the same author only, and a second half is not a new book', asy
     assert.equal(await askHardcover(q, 't', get([entry('Tad Williams', 'The Next One by Tad Williams')])), 'The Next One');
     assert.equal(await askHardcover(q, 't', get([entry('Someone Else', 'Wrong')])), undefined);
     assert.equal(await askHardcover(q, '', get([])), undefined);
-    assert.equal(await askHardcover(q, 't', get([entry('Tad Williams', 'Harry Potter and the Cursed Child')])), null);
+    assert.equal(await askHardcover(q, 't', get([entry('Tad Williams', 'Гаррі Поттер і прокляте дитя')])), null);
+    const potter = { names: ['Harry Potter'], number: 7, author: 'J.K. Rowling', title: 'Harry Potter and the Deathly Hallows' };
+    assert.equal(await askHardcover(potter, 't', get([entry('J.K. Rowling', 'Harry Potter y el legado maldito')])), null);
 });
