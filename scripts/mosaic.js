@@ -144,7 +144,7 @@
     }
 
     function drawEditor() {
-        $('editor').replaceChildren(...(data.squares.length ? data.squares.map(editRow) : [el('p', { className: 'small', textContent: 'Finished books will be listed here.' })]));
+        $('editor').replaceChildren(...(data.squares.length ? data.squares.map((sq) => editRow(sq)) : [el('p', { className: 'small', textContent: 'Finished books will be listed here.' })]));
     }
 
     // The mosaic as a picture to keep or share: the squares, the summary and what the colours mean
