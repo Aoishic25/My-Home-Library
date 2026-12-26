@@ -108,9 +108,7 @@ main.wide { width: min(980px, 96vw); }
 .highlights .fact { align-content: start; }
 .highlights .fact span { font-size: 0.75rem; }
 .highlights .fact strong { font-size: 0.95rem; }
-.key .pick.used span:nth-child(2) { font-weight: 700; }
 #share { margin-left: auto; padding: 0.35rem 0.8rem; font-size: 0.85rem; }
-.key .part.genre .pick:not(.used):not(.on) { opacity: 0.55; }
 .year-line { display: grid; grid-template-columns: 3rem 1fr; gap: 0.2rem 0.6rem; align-items: center; }
 .year-line .track i { display: block; height: 0.7rem; background: #ffd27a; border-radius: 3px; }
 .year-line .small { grid-column: 2; }
