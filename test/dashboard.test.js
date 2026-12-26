@@ -47,3 +47,9 @@ test('a streak of one day is not worth showing', () => {
     const out = buildDashboard({ reading: [], books: [], sessions: [{ day: day(0) }], target: 0, health: null, now: NOW });
     assert.equal(out.streak, null);
 });
+
+test('the little shelf holds the six books finished most recently, newest first', () => {
+    const books = Array.from({ length: 8 }, (_, n) => ({ title: `b${n}`, cover: null, dateRead: day(n) })).reverse();
+    const out = buildDashboard({ reading: [], books: [...books, { title: 'undated', dateRead: null }], sessions: [], target: 0, health: null, now: NOW });
+    assert.deepEqual(out.recent.map((b) => b.title), ['b0', 'b1', 'b2', 'b3', 'b4', 'b5']);
+});
