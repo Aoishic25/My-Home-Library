@@ -6,7 +6,7 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#2b2f45">
     <script src="/pwa.js" defer></script>
-    <title>Monthly recap</title>
+    <title>Reading recap</title>
     <link rel="stylesheet" href="/style13.css">
     <link rel="stylesheet" href="/theme.css">
     <script src="/theme.js"></script>
@@ -14,14 +14,20 @@
 <body>
     <header>
         <a href="/">Back</a>
-        <h1>Monthly recap</h1>
+        <h1>Reading recap</h1>
         <nav><a href="/tracker/year">Year in review</a> · <a href="/tracker/mosaic">Reading mosaic</a></nav>
     </header>
     <main>
         <section class="card">
             <div class="row">
+                <label>Show
+                    <select id="span">
+                        <option value="month">A month</option>
+                        <option value="year">A year</option>
+                    </select>
+                </label>
                 <label>Year <select id="year"></select></label>
-                <label>Month <select id="month"></select></label>
+                <label id="month-label">Month <select id="month"></select></label>
                 <label>Shape
                     <select id="shape">
                         <option value="post">Post (4:5)</option>
@@ -30,12 +36,13 @@
                 </label>
                 <label>Style
                     <select id="style">
-                        <option value="cover">From the cover</option>
-                        <option value="cream">Cream paper</option>
-                        <option value="night">Midnight</option>
+                        <option value="paper">Ink drawing</option>
+                        <option value="academia">Dark academia</option>
+                        <option value="lilac">Lilac study</option>
                     </select>
                 </label>
             </div>
+            <label>Sign it <input type="text" id="sign" maxlength="40" placeholder="from my shelf"></label>
             <div class="row">
                 <button type="button" id="share" disabled>Share or save</button>
             </div>
@@ -43,6 +50,7 @@
             <canvas id="picture" style="width: 100%; border-radius: 10px;" hidden></canvas>
         </section>
     </main>
+    <script src="/decor.js"></script>
     <script src="/recap.js"></script>
     <script src="/autosync.js"></script>
 </body>

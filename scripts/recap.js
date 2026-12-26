@@ -1,9 +1,15 @@
-// The monthly recap: a picture of the month's books, made for Instagram. It is drawn on a canvas
-// in this browser from your covers; nothing is uploaded anywhere until you share it yourself.
+// The reading recap: a picture of a month's or a year's books, made for Instagram. Your covers stand
+// on drawn shelves, a series side by side, with the cat from your bookcase asleep underneath. It is
+// drawn on a canvas in this browser; nothing is uploaded anywhere until you share it yourself.
 (() => {
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const SERIF = 'Georgia, "Times New Roman", serif';
-    const SANS = '"Trebuchet MS", "Segoe UI", Arial, sans-serif';
+    const SCRIPT = '"Segoe Script", "Dancing Script", "Snell Roundhand", cursive';
+    const STYLES = {
+        paper: { back: ['#fdfbf5', '#f3eee1'], ink: '#1b1b1b', soft: '#6b655c', accent: '#8a5a3c', wood: '#ffffff', edge: '#1b1b1b' },
+        academia: { back: ['#3a2c27', '#1f1714'], ink: '#f6ead2', soft: '#c4ae8c', accent: '#e0b660', wood: '#6b4a33', edge: '#1a100b' },
+        lilac: { back: ['#e4dbfb', '#c9bbee'], ink: '#35254f', soft: '#66557f', accent: '#8a3d6b', wood: '#fbf8ff', edge: '#35254f' }
+    };
     const $ = (id) => document.getElementById(id);
     const canvas = $('picture');
     const covers = new Map(); // address -> promise of the picture, or of null
@@ -49,188 +55,199 @@
         ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, x, y, w, h);
     }
 
-    function cover(ctx, book, image, x, y, w, h, tilt) {
+    function cover(ctx, book, image, x, y, w, h) {
         ctx.save();
-        ctx.translate(x + w / 2, y + h / 2);
-        ctx.rotate(tilt);
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-        ctx.shadowBlur = 45;
-        ctx.shadowOffsetY = 24;
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = w / 12;
+        ctx.shadowOffsetX = w / 30;
         ctx.fillStyle = '#5b3d52';
-        ctx.fillRect(-w / 2, -h / 2, w, h);
+        ctx.fillRect(x, y, w, h);
         ctx.shadowColor = 'transparent';
         if (image) {
-            fill(ctx, image, -w / 2, -h / 2, w, h);
+            fill(ctx, image, x, y, w, h);
         } else { // no cover: a plain cloth one with the title
             ctx.fillStyle = '#fdf6e9';
             ctx.textAlign = 'center';
             const size = Math.round(w / 9);
             ctx.font = `700 ${size}px ${SERIF}`;
-            lines(ctx, book.title.replace(/\s*\(.*\)$/, ''), w * 0.82, 4).forEach((line, i) => ctx.fillText(line, 0, -size * 1.5 + i * size * 1.25));
+            lines(ctx, book.title.replace(/\s*\(.*\)$/, ''), w * 0.82, 4).forEach((line, i) => ctx.fillText(line, x + w / 2, y + h * 0.35 + i * size * 1.25));
         }
-        // the light down the spine
-        const spine = ctx.createLinearGradient(-w / 2, 0, -w / 2 + w * 0.09, 0);
-        spine.addColorStop(0, 'rgba(0, 0, 0, 0.35)');
-        spine.addColorStop(0.55, 'rgba(255, 255, 255, 0.18)');
-        spine.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        ctx.fillStyle = spine;
-        ctx.fillRect(-w / 2, -h / 2, w * 0.09, h);
         ctx.restore();
     }
 
-    function stars(ctx, rating, x, y, size, colours) {
-        ctx.textAlign = 'center';
-        ctx.font = `${size}px ${SERIF}`;
-        const step = size * 1.05;
-        for (let i = 0; i < 5; i++) {
-            ctx.fillStyle = i < rating ? colours.accent : colours.faint;
-            ctx.fillText('★', x + (i - 2) * step, y);
-        }
+    // the cat from the bookcase, curled up asleep
+    function cat() {
+        const holder = document.createElement('div');
+        holder.innerHTML = window.Decor.cat.svg;
+        const svg = holder.querySelector('svg');
+        svg.querySelectorAll('[display="none"]').forEach((part) => part.remove());
+        const [, , w, h] = svg.getAttribute('viewBox').split(' ').map(Number);
+        svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        svg.setAttribute('width', w * 6);
+        svg.setAttribute('height', h * 6);
+        return load(`data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`);
     }
 
-    function background(ctx, W, H, style, image) {
-        const cream = style === 'cream';
-        const paint = ctx.createLinearGradient(0, 0, 0, H);
-        paint.addColorStop(0, cream ? '#f8f1e4' : style === 'night' ? '#232a52' : '#3b2436');
-        paint.addColorStop(1, cream ? '#eadcc3' : style === 'night' ? '#0e1024' : '#170f1c');
-        ctx.fillStyle = paint;
-        ctx.fillRect(0, 0, W, H);
-        if (style === 'cover' && image) { // the top book, blurred, behind everything
-            // shrinking it very small and stretching it again blurs it in every browser
-            const small = document.createElement('canvas');
-            small.width = 18;
-            small.height = Math.round(18 * H / W);
-            fill(small.getContext('2d'), image, 0, 0, small.width, small.height);
-            const middle = document.createElement('canvas');
-            middle.width = small.width * 6;
-            middle.height = small.height * 6;
-            const m = middle.getContext('2d');
-            m.imageSmoothingQuality = 'high';
-            m.drawImage(small, 0, 0, middle.width, middle.height);
-            ctx.imageSmoothingQuality = 'high';
-            ctx.drawImage(middle, 0, 0, W, H);
-            const shade = ctx.createLinearGradient(0, 0, 0, H);
-            shade.addColorStop(0, 'rgba(14, 8, 20, 0.62)');
-            shade.addColorStop(0.5, 'rgba(14, 8, 20, 0.42)');
-            shade.addColorStop(1, 'rgba(14, 8, 20, 0.82)');
-            ctx.fillStyle = shade;
-            ctx.fillRect(0, 0, W, H);
+    // a drawn plank: two lines and a little grain, like the ink bookcase
+    function plank(ctx, x, y, w, look) {
+        ctx.fillStyle = look.wood;
+        ctx.strokeStyle = look.edge;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, 16, 3);
+        ctx.fill();
+        ctx.stroke();
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let gx = x + 30; gx < x + w - 60; gx += 170) {
+            ctx.moveTo(gx, y + 8);
+            ctx.quadraticCurveTo(gx + 30, y + 5, gx + 62, y + 9);
         }
-        return cream
-            ? { ink: '#2d2118', soft: '#7a6754', accent: '#a8502f', faint: 'rgba(45, 33, 24, 0.18)', line: 'rgba(45, 33, 24, 0.3)' }
-            : { ink: '#fdf6e9', soft: 'rgba(253, 246, 233, 0.72)', accent: '#f2c66d', faint: 'rgba(253, 246, 233, 0.22)', line: 'rgba(253, 246, 233, 0.35)' };
+        ctx.stroke();
     }
 
-    // books: the month's, best rated first. images: their covers, in the same order.
-    function draw(books, images, year, month, shape, style) {
+    // the number of covers in a row that makes them largest
+    function arrange(count, width, height, under) {
+        let best = null;
+        for (let columns = 1; columns <= Math.min(count, 12); columns++) {
+            const rows = Math.ceil(count / columns);
+            const gap = columns > 6 ? 10 : 22;
+            const h = Math.min(height / rows - under, (width - gap * (columns - 1)) / columns * 1.5, 620);
+            if (!best || h > best.h + 1) best = { columns, rows, gap, h, w: h / 1.5 };
+        }
+        return best;
+    }
+
+    // what: {over, title, books}; images are the covers, in the same order
+    function draw(what, images, sleeper, shape, look, sign) {
         const W = 1080;
         const H = shape === 'story' ? 1920 : 1350;
-        const top = shape === 'story' ? 190 : 0; // Instagram covers the top and bottom of a story
+        const top = shape === 'story' ? 170 : 0; // Instagram covers the top and bottom of a story
         canvas.width = W;
         canvas.height = H;
         const ctx = canvas.getContext('2d');
-        const colours = background(ctx, W, H, style, images.find(Boolean));
-        const spaced = (text, y, size, gap) => {
+        const paint = ctx.createLinearGradient(0, 0, 0, H);
+        paint.addColorStop(0, look.back[0]);
+        paint.addColorStop(1, look.back[1]);
+        ctx.fillStyle = paint;
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = look.ink; // a hand-ruled double frame
+        ctx.lineWidth = 3;
+        ctx.strokeRect(28, 28, W - 56, H - 56);
+        ctx.lineWidth = 1;
+        ctx.strokeRect(40, 40, W - 80, H - 80);
+
+        const centred = (text, y, font, colour, gap = 0) => {
             ctx.textAlign = 'center';
-            ctx.font = `600 ${size}px ${SANS}`;
+            ctx.font = font;
+            ctx.fillStyle = colour;
             ctx.letterSpacing = `${gap}px`;
             ctx.fillText(text, W / 2 + gap / 2, y);
             ctx.letterSpacing = '0px';
         };
+        centred(what.over, top + 118, `italic 36px ${SERIF}`, look.accent, 2);
+        const size = what.title.length > 7 ? 118 : 150;
+        centred(what.title.toUpperCase(), top + 250, `400 ${size}px ${SERIF}`, look.ink, 10);
+        ctx.strokeStyle = look.accent; // a flourish with a star in the middle
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (const side of [-1, 1]) {
+            ctx.moveTo(W / 2 + side * 34, top + 298);
+            ctx.bezierCurveTo(W / 2 + side * 110, top + 270, W / 2 + side * 190, top + 326, W / 2 + side * 260, top + 292);
+        }
+        ctx.stroke();
+        centred('✦', top + 310, `34px ${SERIF}`, look.accent);
 
-        ctx.fillStyle = colours.accent;
-        spaced('WHAT I READ IN', top + 100, 28, 10);
-        ctx.fillStyle = colours.ink;
-        ctx.textAlign = 'center';
-        ctx.font = `italic 700 ${month === 9 ? 140 : 165}px ${SERIF}`;
-        ctx.fillText(MONTHS[month - 1], W / 2, top + 250);
-        ctx.fillStyle = colours.soft;
-        spaced(String(year), top + 305, 32, 16);
-
-        // the covers, as large as they can be
-        const shown = books.slice(0, books.length > 12 ? 11 : 12);
-        const cells = books.length > 12 ? 12 : shown.length;
-        const area = { y: top + 335, h: (shape === 'story' ? 1030 : 705), w: 940 };
-        const columns = cells === 1 ? 1 : cells === 2 ? 2 : cells === 3 ? 3 : cells === 4 ? (shape === 'story' ? 2 : 4) : cells <= 6 ? 3 : 4;
-        const rows = Math.ceil(cells / columns);
-        const gapX = columns === 4 && cells === 4 ? -10 : 40; // four in a row sit close, so they can be large
-        const gapY = cells === 1 ? 0 : 52;
-        const rated = 40; // room under each cover for its stars
-        const h = Math.min((area.h - gapY * (rows - 1)) / rows - rated, ((area.w - gapX * (columns - 1)) / columns) * 1.5, 640);
-        const w = h / 1.5;
-        const startY = area.y + (area.h - rows * (h + rated) - gapY * (rows - 1)) / 2;
-        for (let i = 0; i < cells; i++) {
-            const row = Math.floor(i / columns);
-            const inRow = Math.min(columns, cells - row * columns);
-            const x = W / 2 - (inRow * w + (inRow - 1) * gapX) / 2 + (i % columns) * (w + gapX);
-            const y = startY + row * (h + rated + gapY);
-            const tilt = cells === 1 ? -0.025 : [-0.03, 0.022, -0.016, 0.028][i % 4];
-            if (i >= shown.length) {
-                ctx.fillStyle = colours.faint;
-                ctx.fillRect(x, y, w, h);
-                ctx.fillStyle = colours.ink;
+        // the shelves
+        const books = what.books;
+        const area = { y: top + 350, h: shape === 'story' ? 1090 : 720, w: 920 };
+        const under = books.length > 14 ? 78 : 90; // the plank, stars and series name below each row
+        const grid = arrange(books.length, area.w, area.h, under);
+        const startY = area.y + (area.h - grid.rows * (grid.h + under)) / 2;
+        for (let row = 0; row < grid.rows; row++) {
+            const first = row * grid.columns;
+            const inRow = books.slice(first, first + grid.columns);
+            const left = W / 2 - (inRow.length * grid.w + (inRow.length - 1) * grid.gap) / 2;
+            const y = startY + row * (grid.h + under);
+            const floor = y + grid.h;
+            const at = (i) => left + i * (grid.w + grid.gap);
+            inRow.forEach((book, i) => cover(ctx, book, images[first + i], at(i), y, grid.w, grid.h));
+            const shelf = Math.max(inRow.length * (grid.w + grid.gap) + 60, grid.rows > 1 ? area.w : 620);
+            plank(ctx, (W - shelf) / 2, floor, shelf, look);
+            const star = Math.max(9, Math.min(26, grid.w / 7));
+            inRow.forEach((book, i) => {
+                if (!book.rating) return;
                 ctx.textAlign = 'center';
-                ctx.font = `700 ${Math.round(w / 3)}px ${SERIF}`;
-                ctx.fillText(`+${books.length - shown.length}`, x + w / 2, y + h / 2 + w / 9);
-                continue;
+                ctx.font = `${star}px ${SERIF}`;
+                ctx.fillStyle = look.accent;
+                ctx.fillText('★'.repeat(book.rating), at(i) + grid.w / 2, floor + 18 + star);
+            });
+            // a series is named under its books, with a bracket holding them together
+            for (let i = 0; i < inRow.length;) {
+                let end = i + 1;
+                while (end < inRow.length && inRow[end].series && inRow[end].series === inRow[i].series) end++;
+                if (end - i > 1) {
+                    const from = at(i) + 6;
+                    const to = at(end - 1) + grid.w - 6;
+                    const by = floor + 24 + star;
+                    ctx.strokeStyle = look.soft;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(from, by);
+                    ctx.lineTo(from, by + 7);
+                    ctx.lineTo(to, by + 7);
+                    ctx.lineTo(to, by);
+                    ctx.stroke();
+                    ctx.textAlign = 'center';
+                    // smaller lettering for a long name, so it is not cut short
+                    let type = books.length > 14 ? 21 : 26;
+                    ctx.font = `italic ${type}px ${SERIF}`;
+                    while (type > 12 && ctx.measureText(inRow[i].series).width > to - from + 40) ctx.font = `italic ${--type}px ${SERIF}`;
+                    ctx.fillStyle = look.ink;
+                    ctx.fillText(lines(ctx, inRow[i].series, to - from + 40, 1)[0], (from + to) / 2, by + 9 + type);
+                }
+                i = end;
             }
-            cover(ctx, shown[i], images[i], x, y, w, h, tilt);
-            if (shown[i].rating) stars(ctx, shown[i].rating, x + w / 2, y + h + 40, Math.max(22, Math.min(40, w / 8)), colours);
         }
 
-        // the numbers
-        const base = area.y + area.h + (shape === 'story' ? 80 : 30);
+        // the cat asleep on her own little shelf, with the numbers beside her
+        const base = area.y + area.h + (shape === 'story' ? 170 : 140);
+        if (sleeper) ctx.drawImage(sleeper, 110, base - 250 * sleeper.height / sleeper.width + 3, 250, 250 * sleeper.height / sleeper.width);
+        plank(ctx, 90, base, 300, look);
         const pages = books.reduce((sum, b) => sum + (b.pages || 0), 0);
         const rates = books.filter((b) => b.rating);
-        const numbers = [[books.length, books.length === 1 ? 'BOOK' : 'BOOKS']];
-        if (pages) numbers.push([pages.toLocaleString('en'), 'PAGES']);
-        if (rates.length) numbers.push([`${(rates.reduce((s, b) => s + b.rating, 0) / rates.length).toFixed(1).replace('.0', '')}★`, 'AVG RATING']);
-        ctx.fillStyle = colours.line;
-        ctx.fillRect(140, base, W - 280, 2);
-        numbers.forEach(([value, label], i) => {
-            const x = W / 2 + (i - (numbers.length - 1) / 2) * 300;
-            ctx.textAlign = 'center';
-            ctx.fillStyle = colours.ink;
-            ctx.font = `700 78px ${SERIF}`;
-            ctx.fillText(String(value), x, base + 100);
-            ctx.fillStyle = colours.soft;
-            ctx.font = `600 22px ${SANS}`;
-            ctx.letterSpacing = '5px';
-            ctx.fillText(label, x, base + 140);
-            ctx.letterSpacing = '0px';
-        });
+        const facts = [`${books.length} ${books.length === 1 ? 'book' : 'books'}`];
+        if (pages) facts.push(`${pages.toLocaleString('en')} pages`);
+        if (rates.length) facts.push(`${(rates.reduce((s, b) => s + b.rating, 0) / rates.length).toFixed(1).replace('.0', '')}★`);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = look.ink;
+        ctx.font = `32px ${SERIF}`;
+        ctx.fillText(facts.join('  ·  '), W - 90, base - 46);
+        ctx.fillStyle = look.accent;
+        ctx.font = `34px ${SCRIPT}`;
+        ctx.fillText(`~ ${sign} ~`, W - 90, base + 14);
+    }
 
-        // one line about the favourite, or the only book
-        const best = books[0];
-        const note = books.length === 1 ? best.title : best.rating ? `Favourite: ${best.title}` : '';
-        if (note) {
-            ctx.textAlign = 'center';
-            ctx.fillStyle = colours.ink;
-            ctx.font = `italic 34px ${SERIF}`;
-            const [line] = lines(ctx, note.replace(/\s*\([^()]*#\d+\)/, ''), W - 180, 1);
-            ctx.fillText(line, W / 2, base + 210);
+    // what to put on the picture, from the choices on the page
+    function chosen() {
+        if ($('span').value === 'year') {
+            const all = data.year === 'all';
+            return { over: all ? 'every book on my' : 'a year on my shelf', title: all ? 'Read Shelf' : String(data.year), books: data.all, name: `${data.year}` };
         }
-        const genres = [...new Set(books.map((b) => b.genre).filter(Boolean))].slice(0, 3);
-        const under = [books.length === 1 ? best.author : '', ...genres].filter(Boolean).join('  ·  ');
-        if (under) {
-            ctx.fillStyle = colours.soft;
-            ctx.font = `26px ${SANS}`;
-            ctx.textAlign = 'center';
-            ctx.fillText(lines(ctx, under, W - 180, 1)[0], W / 2, base + 256);
-        }
+        const month = Number($('month').value);
+        return { over: `what I read in ${data.year}`, title: MONTHS[month - 1] || '', books: data.months[month] || [], name: `${data.year}-${String(month).padStart(2, '0')}` };
     }
 
     async function show() {
-        const month = Number($('month').value);
-        const books = [...(data.months[month] || [])].sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        const what = chosen();
         $('share').disabled = true;
-        canvas.hidden = !books.length;
-        if (!books.length) { $('status').textContent = 'No books finished yet.'; return; }
+        canvas.hidden = !what.books.length;
+        if (!what.books.length) { $('status').textContent = 'No books finished yet.'; return; }
         const turn = ++drawing;
         $('status').textContent = 'Drawing…';
-        const images = await Promise.all(books.slice(0, 12).map((b) => load(b.cover)));
+        const [sleeper, ...images] = await Promise.all([cat(), ...what.books.map((b) => load(b.cover))]);
         if (turn !== drawing) return;
-        draw(books, images, data.year, month, $('shape').value, $('style').value);
+        draw(what, images, sleeper, $('shape').value, STYLES[$('style').value], $('sign').value.trim() || 'from my shelf');
         $('status').textContent = '';
         $('share').disabled = false;
     }
@@ -239,7 +256,10 @@
         const res = await fetch(`/tracker/recap/data${wanted ? `?year=${wanted}` : ''}`);
         data = await res.json();
         if (!res.ok) throw new Error(data.error);
-        $('year').replaceChildren(...(data.years.length ? data.years : [data.year]).map((y) => new Option(y, y)));
+        const whole = $('span').value === 'year';
+        $('month-label').hidden = whole;
+        const years = data.years.length ? data.years : [data.year];
+        $('year').replaceChildren(...years.map((y) => new Option(y, y)), ...(whole ? [new Option('All years', 'all')] : []));
         $('year').value = data.year;
         const months = Object.keys(data.months).map(Number).sort((a, b) => b - a);
         $('month').replaceChildren(...months.map((m) => new Option(`${MONTHS[m - 1]} (${data.months[m].length})`, m)));
@@ -250,7 +270,7 @@
 
     $('share').onclick = () => canvas.toBlob(async (blob) => {
         if (!blob) return failed(new Error('The picture could not be made.'));
-        const name = `reading-${data.year}-${String($('month').value).padStart(2, '0')}.png`;
+        const name = `reading-${chosen().name}.png`;
         const file = new File([blob], name, { type: 'image/png' });
         if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) { // a phone; a computer saves it
             try { await navigator.share({ files: [file] }); return; } catch (err) { if (err.name === 'AbortError') return; }
@@ -260,7 +280,11 @@
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }, 'image/png');
 
+    $('sign').value = localStorage.getItem('recapSign') || '';
+    $('sign').onchange = () => { localStorage.setItem('recapSign', $('sign').value); show().catch(failed); };
     $('year').onchange = () => year($('year').value).catch(failed);
+    // "All years" belongs to the year picture only
+    $('span').onchange = () => year(data.year === 'all' && $('span').value === 'month' ? '' : data.year).catch(failed);
     ['month', 'shape', 'style'].forEach((id) => { $(id).onchange = () => show().catch(failed); });
     year().catch(failed);
 })();

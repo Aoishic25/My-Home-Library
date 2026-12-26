@@ -529,7 +529,7 @@ Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are 
 | Log the page you are on | On the home page, type it under the book you are reading and choose **Save** |
 | Finish a book | On the home page choose **I finished it** (it appears on the last page). Mark it read on Goodreads too, or the next sync puts it back |
 | What you are watching and reading | **Anime & Manga → In progress** shows your AniList episode and chapter |
-| Share your month on Instagram | **Monthly recap**: pick the month, shape (post or story) and style, then **Share or save** |
+| Share your reading on Instagram | **Reading recap**: a month, a year or all years, as a post or story; sign it, then **Share or save** |
 | Next in a series | The home page names the next book of a series you have started |
 | Jump to a shelf | Pick one from **Jump to…** at the top, or from the corner once you have scrolled down |
 | More decorations | A **window** that shows the real time of day (tap it for snow or rain), a **Christmas tree** with twinkling lights (tap to switch them off) and a rack of **stockings**; tap the **picture frame** for a quote from your books |
