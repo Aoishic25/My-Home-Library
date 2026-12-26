@@ -331,3 +331,5 @@ h3{ font-size:.9rem; letter-spacing:.08em; text-transform:uppercase; color:#a5b4
 .mine a{ color:#a5b4fc; text-decoration:none; white-space:nowrap; font-size:.85rem; }
 .mine a:hover{ color:#fff; }
 @media (max-width:600px){ .mine li{ grid-template-columns:1fr; } }
+/* a phone: the header reaches both edges despite the page padding */
+@media (max-width: 600px) { nav { width: calc(100% + 2rem); margin: 0 -1rem; } }

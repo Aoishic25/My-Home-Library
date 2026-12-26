@@ -16,6 +16,12 @@ A personal web application for cataloguing and browsing a home library collectio
 - [Book Tracker](#book-tracker)
 - [Bookcase](#bookcase)
 - [My Reading](#my-reading)
+- [On your phone](#on-your-phone)
+- [Scanning books](#scanning-books)
+- [Backups](#backups)
+- [Reading mosaic](#reading-mosaic)
+- [Year in review](#year-in-review)
+- [What next?](#what-next)
 - [Features](#features)
 
 ---
@@ -27,7 +33,7 @@ My Home Library is a Node.js web application that serves as a personal digital c
 - **The catalogue:** four MySQL databases of books (by genre and series), media (anime, manga, movies, shows and videogames), authors and names, which you can search, browse, edit and add to.
 - **The [Book Tracker](#book-tracker):** your Goodreads shelves, shown as a list, as a [bookcase](#bookcase) you arrange and decorate, and as a record of your [reading](#my-reading).
 
-The site has no login: anyone who can reach it can change its data. Keep it on your own computer or a network you trust.
+The site is behind one password, which you choose the first time you open it (**Change password** and **Sign out** are on the home page). It is still meant for your own computer, home network or private Tailscale address, not the open internet.
 
 ---
 
@@ -56,6 +62,15 @@ My-Home-Library/
 ├── app.js                  # Entry point and the catalogue's routes
 ├── lib/
 │   ├── schema.js           # Whitelist of databases/tables/columns allowed in SQL
+│   ├── auth.js             # The site password and signing in
+│   ├── backups.js          # Daily backups and restore
+│   ├── health.js           # The Health page
+│   ├── cleanup.js          # Books with missing details
+│   ├── dashboard.js        # The home page's "at a glance"
+│   ├── search.js           # Search Everything
+│   ├── share.js            # Quick add and sharing into the app
+│   ├── anilist.js          # Your AniList Planning lists
+│   ├── roulette.js         # The "What next?" picker
 │   └── tracker/            # Book tracker, mounted at /tracker
 │       ├── routes.js       # Tracker page, shelves, import and sync
 │       ├── store.js        # The `tracker` database: tables and queries
@@ -65,7 +80,14 @@ My-Home-Library/
 │       ├── shelves.js      # Shelf kinds and smart-shelf rules
 │       ├── match.js        # Marks books you also have in the catalogue
 │       ├── bookcase.js     # Arrangements, looks and spine pictures
-│       └── reading.js      # Goal, wrap-up, book details and Top 12
+│       ├── reading.js      # Goal, wrap-up, book details and Top 12
+│       ├── progress.js     # Pace through the book you are reading
+│       ├── scan.js         # Barcode scanning and the wishlist
+│       ├── pages.js        # Fills in missing page counts
+│       ├── genres.js       # The genre list
+│       ├── hardcover.js    # Genres and page counts from Hardcover
+│       ├── mosaic.js       # The Reading mosaic
+│       └── year.js         # Year in review
 ├── views/                  # Handlebars templates, one per page
 ├── scripts/                # Browser scripts
 │   ├── bookcase.js         # Draws the bookcase; drag, sort, decorate
@@ -75,9 +97,10 @@ My-Home-Library/
 │   ├── share.js            # Saves a shelf as a picture
 │   ├── stats.js            # The My Reading page
 │   └── autosync.js         # Syncs while a tracker page is open
-├── styles/                 # style1.css (homepage) to style12.css (My Reading)
+├── styles/                 # One stylesheet per page, plus theme.css
 ├── assets/                 # Background images
 ├── test/                   # Unit tests (`npm test`)
+├── .github/workflows/      # Runs the tests on GitHub
 ├── backup.cmd              # Double-click to save a copy of all your data
 ├── restore.cmd             # Drag a backup onto it to put it back
 ├── install-backups.cmd     # Optional: a Windows task that also copies backups to another folder
@@ -164,6 +187,7 @@ Created automatically the first time it is needed, and not reachable through the
 | `layout` | Where each book and decoration stands in the bookcase |
 | `spines` | Spine pictures you uploaded |
 | `details` | Your notes, quotes and other details per book |
+| `extras` | The mosaic's genre and start and end dates |
 | `settings` | Theme, yearly goals, Goodreads link and last sync |
 
 ---
@@ -174,9 +198,17 @@ Created automatically the first time it is needed, and not reachable through the
 |---|---|---|
 | `/` | GET | Homepage |
 | `/index` | GET | Database selector |
-| `/tables` | POST | Show tables in selected database |
+| `/tables` | GET, POST | Show tables in selected database |
 | `/form` | POST | Data entry form for selected table |
 | `/submit` | POST | Insert form data into database |
+| `/setup`, `/login`, `/password` | GET, POST | Choose the site password, sign in, change it; `/logout` (POST) signs out |
+| `/health` | GET | Health and backups; `/health/backup` and `/health/restore` (POST) |
+| `/tracker/cleanup` | GET | Books missing a page count, ISBN or cover |
+| `/tracker/scan`, `/tracker/wishlist` | GET | Scan a barcode; books you want |
+| `/tracker/mosaic` | GET | Reading mosaic; data from `/tracker/mosaic/data?year=` |
+| `/tracker/year` | GET | Year in review; data from `/tracker/year/data?year=` |
+| `/share` | GET | Quick add; `/share/add` (POST) saves it |
+| `/watchlist/roulette` | GET | One random pick (`?kind=&length=`); `/watchlist/anilist` holds your AniList username |
 | `/tracker` | GET | Book tracker: imported books by shelf (`?shelf=&page=`) |
 | `/tracker/bookcase` | GET | The visual bookcase; its changes are saved through `/tracker/bookcase/*` |
 | `/tracker/books/:bookId/spine` | PUT, DELETE | Your own spine picture (JPEG, PNG or WebP, up to 1 MB) |
@@ -333,7 +365,7 @@ With the site running, connect the phone to the same Wi-Fi as the computer (or c
 
 Because it is `https`, the phone now offers a real **Install app** below.
 
-**As an app:** in Chrome on Android choose ⋮ → **Install app** (or **Add to Home Screen**); in Safari on iPhone choose Share → **Add to Home Screen**. The library then opens full screen from its own icon, on the bookcase. It needs the computer to be on and reachable; the app keeps no copy of your library on the phone.
+**As an app:** in Chrome on Android choose ⋮ → **Install app** (or **Add to Home Screen**); in Safari on iPhone choose Share → **Add to Home Screen**. The library then opens full screen from its own icon, on the bookcase. It needs the computer to be on and reachable; offline you only see pages you have already opened (see [On the home page](#on-the-home-page-offline-and-themes)).
 
 ---
 
@@ -377,15 +409,24 @@ In **Room options**, choose the theme (or wood) **Ink drawing** for a colouring-
 
 ## Reading mosaic
 
-**Reading mosaic** (linked from the tracker and the bookcase) draws every book you finished in a year as a square split into four triangles: its genre (top), pages (right), the month you finished it (bottom) and the days it took (left), coloured like a colouring page. Tap a choice in the key to find those triangles. A book's genre is, in order: the one you pick by hand; your Goodreads shelf named like one of the Goodreads genres (fantasy, romance, science-fiction, historical-fiction, young-adult, and so on); or Hardcover's reader-voted genre for it. For Hardcover, make a free account, copy your token from Settings > API into `.env` as `HARDCOVER_TOKEN=...`, and run `docker compose up -d app`; the ISBN is sent, or the title and author for a book with no ISBN, and a book is only matched when the title and the author's surname both agree. Nothing is guessed; You set the start and end date of each book yourself; the Days triangle counts the days between them and stays empty until both are set. Your end date is used for the month and year too (Goodreads’ own date is not changed).
+**Reading mosaic** (linked from the tracker and the bookcase) draws every book you finished in a year as a square split into four triangles: its genre (top), pages (right), the month you finished it (bottom) and the days it took (left).
+
+- **Tap a square** to see the book and set its genre and dates there; the list below does the same for every book.
+- **The key** lists the genres you have used that year, and every choice for the other three. Tap one to find those triangles.
+- **Summary:** top genre, pages read, fastest and longest read.
+- **Save as picture** makes an image of the squares, summary and colours; on a phone it opens the share sheet.
+
+A book's genre is the one you pick by hand; else your Goodreads shelf named like a genre; else Hardcover's reader-voted genre. For Hardcover, make a free account, copy your token from Settings > API into `.env` as `HARDCOVER_TOKEN=...`, and run `docker compose up -d app`. The ISBN is sent, or the title and author for a book with no ISBN.
+
+You set each book's start and end date. The Days triangle stays empty until both are set. Your end date also decides the month and year (Goodreads' own date is not changed).
 
 ## Year in review
 
-**Year in review** (linked from the tracker, the bookcase and the mosaic) tells your year: books and pages, goal, hours timed, busiest month, favourite genre and author, longest, shortest and fastest read, average rating, a month-by-month chart and every cover. **Save as a picture** makes a tall image of it to keep or share; on a phone it opens the share sheet.
+**Year in review** (linked from the tracker, the bookcase and the mosaic) tells your year: books and pages, goal, hours timed, busiest month, favourite genre and author, longest, shortest and fastest read, average rating, a month-by-month chart and every cover. **Year by year** compares your years, and this year with last year by the same date. **Save as a picture** makes a tall image to keep or share.
 
-## What to watch tonight
+## What next?
 
-The top of the **Watchlist** page has a **Pick for me** card. Choose a kind (cartoons and shows, movies, anime) and a length (a quick one, a few seasons or films, a long binge) and it picks one title from your lists at random. It avoids the last few it picked, so pressing it again gives something new. Length comes from the seasons or number of films in your lists, since they hold no running times.
+The **What next?** tab on **Anime & Manga** picks one anime or manga at random, by kind and length, avoiding its last few picks. Save your AniList username there and it picks from your AniList **Planning** lists (the profile must be public; only the username is sent). Without a username it uses the library's own lists.
 
 ## Quick add, share, and adding offline
 
@@ -407,19 +448,18 @@ With no connection, Add keeps the item on the phone and sends it when the connec
 npm test
 ```
 
-Runs the unit tests in `test/` with Node's built-in test runner. There's nothing extra to install and **no database is needed**: the tests use a fake connection pool. Requires Node 18 or newer (the Docker image uses Node 20).
+Runs the unit tests in `test/` with Node's built-in test runner; GitHub runs them too, on every pull request and change to `main`. There's nothing extra to install and **no database is needed**: the tests use a fake connection pool. Requires Node 18 or newer (the Docker image uses Node 20).
 
 **What's covered**
 
 | File | Checks |
 |---|---|
-| `schema.test.js` | Only `Shelf`, `Collection`, `Names` and `Writer` can be reached; injection attempts and prototype keys are rejected; names match case-insensitively; key and column detection; caching |
-| `tracker.test.js` | Reading the Goodreads export and matching titles |
-| `widget.test.js` | Reading Goodreads shelves, profile links and cover addresses |
-| `shelves.test.js` | Shelf names and smart-shelf rules |
-| `bookcase.test.js` | Themes, arrangements and uploaded picture types |
-| `reading.test.js` | The yearly wrap-up, dates and book details |
-| `autosync.test.js` | When the automatic sync runs |
+| `schema`, `auth`, `search` | What SQL can reach, signing in, search |
+| `tracker`, `widget`, `autosync`, `shelves`, `scan`, `pages` | Getting books in and keeping them up to date |
+| `bookcase`, `reading`, `progress`, `wrapup`, `reviews` | Bookcase and reading records |
+| `mosaic`, `year` | The mosaic and year in review |
+| `anilist`, `roulette`, `share` | What next? and Quick add |
+| `backups`, `health`, `cleanup`, `dashboard`, `sw`, `views` | Upkeep, the home page, offline use and page templates |
 
 **What isn't:** the Express routes, the database queries and the browser scripts.
 
@@ -444,7 +484,7 @@ Paste the link to your Goodreads **My Books** page on the tracker and press **Sy
 
 - Your Goodreads profile must be public.
 - The widget shows at most 100 books per shelf from each end, so up to 200. It gives no page counts or ISBNs; import the export to fill those in.
-- Sync never deletes books, and a new custom shelf is only picked up by an import.
+- Sync removes books you have taken off your shelves (see [Scanning books](#scanning-books)), and a new custom shelf is only picked up by an import.
 - Goodreads doesn't offer the widget as an API, so it could stop working. (Its RSS feeds were retired in October 2026.)
 
 The app reads the file and doesn't keep a copy. Don't add it to the repo: it lists your whole library. Covers are Goodreads' own and arrive with **Sync**; after an import the app syncs automatically if it already knows your link.
@@ -484,10 +524,6 @@ Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are 
 | Play with the decorations | Tap a lamp, candle or lantern to switch it off or on; tap the cat to wake it; tap the crystal ball to pick your next read from your **tbr** shelf |
 | Day and night | Under **Light**, choose **Day**, **Night** or **Auto** (dark from 6 pm to 7 am). At night, lamps, candles, lanterns, crystal balls and fairy lights light up what is around them |
 | Time your reading | Tap an hourglass, pick a book and a length; the sand runs, a chime sounds, and the session is logged under **Reading time** in **My Reading** |
-
-**Year by year** lines up every year you have finished books in (books, pages, rating, busiest month) and compares this year with last year *at the same date*, so a half-finished year is not set against a whole one.
-
-**Save year picture** (top right) makes a "My 2026 in books" image: books, pages, average rating, a bar for each month, your busiest month, top rated and longest book, favourite author and goal. It is drawn in the browser from the numbers on the page, with no covers, and saved as a PNG for the year shown.
 | Jump to a shelf | Pick one from **Jump to…** at the top, or from the corner once you have scrolled down |
 | More decorations | A **window** that shows the real time of day (tap it for snow or rain), a **Christmas tree** with twinkling lights (tap to switch them off) and a rack of **stockings**; tap the **picture frame** for a quote from your books |
 | Wandering cat and sound | The cat wakes now and then, strolls to another spot on her shelf and curls up there (switch it off under Room options → Cat). Room options → **Sound** plays a crackling fireplace or falling rain, made in the browser, with a volume slider |
@@ -505,7 +541,11 @@ Arrangements and looks are saved in the database, so they are the same on every 
 
 ## My Reading
 
-**My Reading** (linked from the tracker and the bookcase) shows a yearly goal (with how far ahead of or behind an even pace you are, where that pace leads, and your reading streak), a calendar of the covers you finished, a wrap-up and a wrap-up. Finish dates come from the CSV import; a sync records the day it first sees a book marked read. Your notes are never changed by syncing, but an import that no longer lists a book removes them with it.
+**My Reading** (linked from the tracker and the bookcase) shows a yearly goal (with how far ahead of or behind an even pace you are, where that pace leads, and your reading streak), a calendar of the covers you finished and a wrap-up.
+
+**Year by year** lines up every year you have finished books in (books, pages, rating, busiest month) and compares this year with last year *at the same date*, so a half-finished year is not set against a whole one.
+
+**Save year picture** (top right) makes a "My 2026 in books" image: books, pages, average rating, a bar for each month, your busiest month, top rated and longest book, favourite author and goal. It is drawn in the browser from the numbers on the page, with no covers, and saved as a PNG for the year shown. Finish dates come from the CSV import; a sync records the day it first sees a book marked read. Your notes are never changed by syncing, but an import that no longer lists a book removes them with it.
 
 ---
 
@@ -514,6 +554,8 @@ Arrangements and looks are saved in the database, so they are the same on every 
 - Track your Goodreads shelves, with covers, ratings and your own or rule-based shelves
 - Arrange and decorate a 3D bookcase with themes, wallpapers and designed spines
 - Keep a yearly goal, a reading calendar, notes and quotes
+- See each year as a reading mosaic and a year in review
+- Scan books by barcode, keep a wishlist, and pick what to watch or read next
 - View anime and manga in a tabbed interface with Series/Movie badges and Japanese titles
 - Browse your Watchlist (shows and movies) in a tabbed layout
 - Names, Anime/Manga and Watchlist are paginated server-side (50, 25 and 25 per page) with Prev/Next controls
