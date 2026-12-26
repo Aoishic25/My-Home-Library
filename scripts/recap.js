@@ -252,7 +252,7 @@
         if (!blob) return failed(new Error('The picture could not be made.'));
         const name = `reading-${data.year}-${String($('month').value).padStart(2, '0')}.png`;
         const file = new File([blob], name, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) { // a phone; a computer saves it
             try { await navigator.share({ files: [file] }); return; } catch (err) { if (err.name === 'AbortError') return; }
         }
         const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });

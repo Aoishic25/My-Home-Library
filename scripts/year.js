@@ -97,7 +97,7 @@
     async function share() {
         const blob = await new Promise((resolve) => picture().toBlob(resolve, 'image/png'));
         const file = new File([blob], `my-${data.year}-in-books.png`, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) { // a phone; a computer saves it
             try { await navigator.share({ files: [file], title: `My ${data.year} in books` }); return; } catch (err) { if (err.name === 'AbortError') return; }
         }
         const link = el('a', { href: URL.createObjectURL(blob), download: file.name });
