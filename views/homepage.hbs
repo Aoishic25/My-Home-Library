@@ -37,6 +37,7 @@
             </form>
         </div>
         {{/each}}
+        <div id="next-series"></div>
         {{#if dash.goal}}<a class="line" href="/tracker/stats"><strong>{{dash.goal.text}}</strong> · {{dash.goal.pace}}</a>{{/if}}
         {{#if dash.streak}}<a class="line" href="/tracker/stats"><strong>{{dash.streak.text}}</strong>{{#if dash.streak.nudge}} · {{dash.streak.nudge}}{{/if}}</a>{{/if}}
     </section>
@@ -52,6 +53,7 @@
     </div>
     <form method="post" action="/logout" class="account">
         <a href="/share">Quick add</a> ·
+        <a href="/tracker/recap">Monthly recap</a> ·
         <a href="/health"><span class="pulse {{dash.health.state}}" title="{{dash.health.text}}"></span> Health</a> ·
         <a href="/password">Change password</a> ·
         <button type="submit">Sign out</button>
@@ -98,12 +100,46 @@
                     done.className = 'done-note';
                     done.textContent = 'Finished today. It is on your read shelf and in your mosaic. Rate it on Goodreads when you like.';
                     form.replaceWith(done);
+                    seriesNext().then(function (list) {
+                        const entry = list.find((e) => String(e.afterId) === form.dataset.book);
+                        if (!entry) return;
+                        if (entry.next) return done.after(nextLine(entry));
+                        const last = document.createElement('p');
+                        last.className = 'series-next';
+                        last.textContent = 'That was the last book in ' + entry.series + '.';
+                        done.after(last);
+                    }).catch(function () {});
                 } catch (err) {
                     note.textContent = 'Not saved. Try again.';
                     finish.disabled = false;
                 }
             });
         });
+        // the next book in a series you have started
+        function nextLine(entry) {
+            const line = document.createElement('p');
+            line.className = 'series-next';
+            const name = entry.next.replace(/\s*\([^()]*#\d+\)$/, '');
+            const title = document.createElement(entry.mine ? 'strong' : 'a');
+            title.textContent = name;
+            if (!entry.mine) {
+                title.href = 'https://www.goodreads.com/search?q=' + encodeURIComponent(name + ' ' + entry.author);
+                title.target = '_blank';
+                title.rel = 'noopener noreferrer';
+            }
+            line.append('Next in ' + entry.series + ' (#' + entry.number + '): ', title, entry.mine ? ' · in your library' : '');
+            return line;
+        }
+        async function seriesNext() {
+            const res = await fetch('/tracker/series/next');
+            return res.ok ? res.json() : [];
+        }
+        const nextBox = document.getElementById('next-series');
+        if (nextBox) {
+            seriesNext().then(function (list) {
+                nextBox.replaceChildren(...list.filter((e) => e.next).slice(0, 2).map(nextLine));
+            }).catch(function () {});
+        }
         // signing out also wipes the pages this phone saved for offline use
         document.querySelector('form.account').addEventListener('submit', function () {
             if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('clear');
