@@ -80,9 +80,11 @@
     // ---- sizes, colours and names ----
 
     const aspectOf = (book) => book.aspect || 1.5;
+    const narrow = window.matchMedia('(max-width: 600px)'); // a phone: thicker books, so titles can be read
     const size = (book) => {
         const h = Math.round(Math.min(215, Math.max(160, 130 * aspectOf(book))));
-        const w = Math.round(book.pages ? Math.min(70, Math.max(20, 14 + book.pages / 20)) : 32);
+        const extra = narrow.matches ? 6 : 0;
+        const w = Math.round(book.pages ? Math.min(70 + extra, Math.max(20 + extra * 1.5, 14 + extra + book.pages / 20)) : 32 + extra);
         return { w, h };
     };
     // Until a cover has been measured, the title picks a steady colour
@@ -130,7 +132,7 @@
             const colour = colourOf(book);
             node.classList.add('spine');
             node.style.setProperty('--w', w);
-            node.style.setProperty('--font', Math.max(9, Math.min(13, w * 0.4)));
+            node.style.setProperty('--font', narrow.matches ? Math.max(12, Math.min(16, w * 0.45)) : Math.max(9, Math.min(13, w * 0.4)));
             if (w >= 34) node.classList.add('thick');
             node.classList.add(`binding-${(book.id * 7 + book.title.length) % 4}`);
             node.style.backgroundColor = colour;
@@ -156,6 +158,10 @@
         node.style.setProperty('--h', h);
         if (book.status === 'read') node.classList.add('done'); // coloured in, in the ink drawing
         if (book.signed) node.title += ' (signed)';
+        if (book.status === 'read' && book.rating) { // your stars, at the foot of the book
+            node.title += ` — you gave it ${book.rating} of 5`;
+            node.append(el('span', { className: 'stars', textContent: `★${book.rating}` }));
+        }
         if (book.page) { // a bookmark ribbon, while you are part way through
             const of = book.pages ? ` of ${book.pages} (${Math.min(100, Math.round(book.page / book.pages * 100))}%)` : '';
             node.title += ` — you are on page ${book.page}${of}`;
@@ -279,12 +285,28 @@
         return node;
     }
 
+    // The year a book was finished, or '' when not known
+    const yearOf = (item) => (item.book && data.books[item.book].finished ? data.books[item.book].finished.slice(0, 4) : '');
+    // Year markers belong on the read shelf only while it stands in date order, either way round
+    function yearMarks(shelf) {
+        if (shelf.kind !== 'goodreads' || shelf.name !== 'read') return false;
+        const years = shelf.items.map(yearOf).filter(Boolean);
+        return years.every((y, i) => !i || y <= years[i - 1]) || years.every((y, i) => !i || y >= years[i - 1]);
+    }
+
     // Neighbouring stacked books share one pile, until it would reach the shelf above
     function slots(shelf) {
         const result = [];
         let pile = null;
         let height = 0;
+        const marked = yearMarks(shelf);
+        let year = '';
         shelf.items.forEach((item, index) => {
+            if (marked && yearOf(item) && yearOf(item) !== year) {
+                year = yearOf(item);
+                pile = null;
+                result.push(el('div', { className: 'year-mark' }, el('span', { textContent: year })));
+            }
             const node = itemNode(shelf, item, index);
             if (item.book && item.o === 'pile') {
                 const { w } = size(data.books[item.book]);
@@ -411,7 +433,7 @@
             el('h2', {}, `${shelf.label || shelf.name} `, el('small', { textContent: `${books} · ${kind}` })),
             undo, more, tools);
         tools.append(
-            chooser('Sort by…', [['original', 'Original order'], ['author', 'Author'], ['title', 'Title'], ['colour', 'Colour'], ['height', 'Height']],
+            chooser('Sort by…', [['original', 'Original order'], ['read', 'Date read (with years)'], ['author', 'Author'], ['title', 'Title'], ['colour', 'Colour'], ['height', 'Height']],
                 (by) => sortShelf(shelf, by)),
             chooser('Stand all…', [['upright', 'Upright'], ['lean', 'Leaning'], ['pile', 'Stacked'], ['face', 'Covers out']],
                 (o) => rearrange(shelf, () => shelf.items.forEach((i) => { if (i.book) i.o = o; }))),
@@ -508,6 +530,7 @@
         const place = (book) => (added.has(book.id) ? added.get(book.id) : added.size);
         const compare = {
             original: (a, b) => place(a) - place(b),
+            read: (a, b) => (b.finished || '').localeCompare(a.finished || '') || place(a) - place(b), // newest first
             author: (a, b) => surname(a).localeCompare(surname(b)) || a.author.localeCompare(b.author) || a.title.localeCompare(b.title),
             title: (a, b) => plain(a.title).localeCompare(plain(b.title)),
             colour: (a, b) => hue(a) - hue(b),
@@ -1154,6 +1177,12 @@
     };
 
     // ---- the room ----
+
+    const menu = document.getElementById('menu');
+    menu.onclick = () => {
+        menu.ariaExpanded = String(menu.closest('header').classList.toggle('menu-open'));
+    };
+    narrow.addEventListener('change', () => { if (data) render(); });
 
     const roomButton = document.getElementById('room-options');
     roomButton.onclick = () => {

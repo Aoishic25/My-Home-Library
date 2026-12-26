@@ -19,13 +19,16 @@
     <header class="top">
         <a class="button" href="/">Back</a>
         <h1>Bookcase</h1>
-        <a class="button" href="/tracker">Book Tracker</a>
-        <a class="button" href="/tracker/stats">My Reading</a>
-        <a class="button" href="/tracker/scan">Scan a book</a>
-        <a class="button" href="/tracker/wishlist">Wishlist</a>
-        <a class="button" href="/tracker/reviews">My reviews</a>
-        <a class="button" href="/tracker/mosaic">Reading mosaic</a>
-        <a class="button" href="/tracker/year">Year in review</a>
+        <button type="button" id="menu" class="more" aria-expanded="false">Menu</button>
+        <nav class="links">
+            <a class="button" href="/tracker">Book Tracker</a>
+            <a class="button" href="/tracker/stats">My Reading</a>
+            <a class="button" href="/tracker/scan">Scan a book</a>
+            <a class="button" href="/tracker/wishlist">Wishlist</a>
+            <a class="button" href="/tracker/reviews">My reviews</a>
+            <a class="button" href="/tracker/mosaic">Reading mosaic</a>
+            <a class="button" href="/tracker/year">Year in review</a>
+        </nav>
         <select id="jump" class="jump" aria-label="Jump to a shelf"></select>
         <div class="finder">
             <input type="search" id="find" placeholder="Find a book" aria-label="Find a book by title or author"
