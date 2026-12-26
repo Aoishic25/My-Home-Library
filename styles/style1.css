@@ -7,6 +7,7 @@ body {
     align-items: center;
     justify-content: flex-start;
     min-height: 100vh;
+    color: #f4f1ea;
     background-image: url('bg1.jpg');
     background-size: cover;
     background-position: center;
@@ -22,136 +23,31 @@ h1 {
     letter-spacing: 0.05em;
 }
 
-button {
-    padding: 15px 32px;
-    color: aliceblue;
-    font-family: inherit;
-    border: none;
-    border-radius: 12px;
-    cursor: pointer;
-    margin-bottom: 15px;
-    text-align: center;
-    display: inline-block;
-    font-size: 16px;
-    position: relative;
-    overflow: hidden;
-    background-color: inherit;
-    /*Keep original color*/
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    /*Smooth hover transition*/
-}
+.hello { text-align: center; margin: 1.2rem 0 2.8rem; }
+.hello p { margin: 0; color: #ffd27a; font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase; }
+.hello h1 { margin: 0.2rem 0 0; }
 
-/*Initial Button background colors*/
-#btn1 {
-    background-color: palevioletred;
-}
+/* The sections, in the same dark glass as the book card */
+.tiles { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; width: min(560px, 92vw); margin: 0.4rem auto 0; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 1rem 0.5rem; border-radius: 12px; color: #f4f1ea; text-decoration: none; text-align: center; background: rgba(20, 15, 40, 0.65); border: 1px solid rgba(255, 255, 255, 0.12); transition: transform 0.2s ease, border-color 0.2s ease; }
+.tile:last-child:nth-of-type(odd) { grid-column: 1 / -1; }
+.tile:hover, .tile:focus-visible { transform: translateY(-3px); border-color: #ffd27a; }
+.tile svg { width: 28px; height: 28px; fill: none; stroke: #ffd27a; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
 
-#btn2 {
-    background-color: indianred;
-}
+/* The cat asleep on the top edge of the first card */
+.dash .book, .tiles { position: relative; }
+.perch { position: absolute; right: 14px; bottom: calc(100% - 3px); width: 104px; pointer-events: none; line-height: 0; }
+.perch svg { display: block; width: 100%; height: auto; }
 
-#btn3 {
-    background-color: indigo;
-}
-
-#btn4 {
-    background-color: slateblue;
-}
-
-#btn5 {
-    background-color: orchid;
-}
-
-#btn6 {
-    background-color: rebeccapurple;
-}
-
-#btn7 {
-    background-color: #bb5c77;
-}
-
-/*Glassmorphism on hover*/
-button:hover {
-    backdrop-filter: blur(10px);
-    /*Frosted glass effect*/
-    -webkit-backdrop-filter: blur(10px);
-    /*For Safari*/
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-    /*Deep shadow for more dimension*/
-    transform: translateY(-5px) scale(1.05);
-    /*Lift the buttons a bit*/
-}
-
-button::before {
-    /*Strong glassy overlay for hover effect*/
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(255, 255, 255, 0.15);
-    /*Slight overlay for glass look*/
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    /*Smooth transition*/
-    border-radius: inherit;
-    /*Keep same border radius as the button*/
-}
-
-button:hover::before {
-    opacity: 1;
-    /*Fade in the overlay on hover*/
-}
-
-button:active {
-    /*Subtle press-in effect*/
-    transform: translateY(2px) scale(0.98);
-}
-
-.container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    margin-top: 50px;
-    margin-bottom: 15px;
-    max-width: 600px;
-    margin: 50px auto;
-    padding: 20px;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-radius: 15px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-/*Responsive adjustments*/
 @media (max-width: 600px) {
-    body {
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-    }
-
-    h1 {
-        font-size: 2em;
-    }
-
-    button {
-        width: 100%;
-        padding: 10px 20px;
-        font-size: 14px;
-    }
-
-    .container {
-        width: 90%;
-        padding: 15px;
-    }
+    h1 { font-size: 2em; }
 }
-.account { width: fit-content; max-width: 92vw; margin: 1.5rem auto 1rem; padding: 0.5rem 1rem; border-radius: 12px; text-align: center; font-size: 0.85rem; color: #f4f1ea; background: rgba(20, 15, 40, 0.65); }
+
+.account { box-sizing: border-box; width: min(560px, 92vw); margin: 1.5rem auto 1rem; padding: 0.5rem 1rem; border-radius: 12px; text-align: center; font-size: 0.85rem; color: #f4f1ea; background: rgba(20, 15, 40, 0.65); }
 .account a { color: inherit; }
+.account .admin { margin-top: 0.4rem; }
+.account summary { cursor: pointer; opacity: 0.7; }
 .account button { padding: 0; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
 
 
