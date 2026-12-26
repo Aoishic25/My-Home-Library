@@ -97,3 +97,16 @@ main.wide { width: min(980px, 96vw); }
 /* the genre list is long: it takes the whole width, in columns */
 .key .part.genre { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: 0.5rem; }
 .key .part.genre h3 { grid-column: 1 / -1; }
+.mosaic [role="button"] { cursor: pointer; }
+.mosaic .chosen { stroke: #fff; stroke-width: 4; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 2px #000); }
+.detail { display: flex; gap: 1rem; align-items: flex-start; padding: 0.8rem; border-radius: 10px; border: 1px solid #ffd27a; }
+.detail img { width: 80px; border-radius: 5px; }
+.detail > div { flex: 1; display: grid; gap: 0.5rem; min-width: 0; }
+.detail .edit-row { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.detail button { justify-self: start; padding: 0.3rem 0.8rem; font-size: 0.8rem; }
+.highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.6rem; }
+.highlights .fact span { font-size: 0.75rem; }
+.highlights .fact strong { font-size: 0.95rem; }
+.key .pick.used span:nth-child(2) { font-weight: 700; }
+#share { margin-left: auto; padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+.key .part.genre .pick:not(.used):not(.on) { opacity: 0.55; }

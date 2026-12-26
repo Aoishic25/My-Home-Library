@@ -119,3 +119,11 @@ test('Hardcover genres: most voted first, mapped to Goodreads genres, and a fail
     assert.equal(await fetchGenres('9780441172719', 'abc', async () => { throw new Error('offline'); }), null);
     assert.equal(await fetchGenres('9780441172719', 'abc', async () => ({ ok: false })), null);
 });
+
+test('the summary names the top genre, pages, and the fastest and longest reads', () => {
+    const { highlights } = require('../lib/tracker/mosaic');
+    const sq = (title, genre, pages, started, ended) => ({ title, genre, pages, started, ended });
+    assert.deepEqual(highlights([sq('A', 'Fantasy', 1000, '2026-01-01', '2026-01-01'), sq('B', 'Fantasy', 200, '2026-02-01', '2026-02-11'), sq('C', 'Poetry', null, null, null)]),
+        [['Top genre', 'Fantasy, 2 books'], ['Pages read', '1,200'], ['Fastest read', 'A, 1 day'], ['Longest read', 'B, 10 days']]);
+    assert.deepEqual(highlights([]), []);
+});
