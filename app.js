@@ -160,7 +160,7 @@ app.get('/', async (req, res) => {
     let dash = null;
     try {
         const year = new Date().getFullYear();
-        const [reading, books, sessions, previous, target, report] = await Promise.all([store.reading(), store.readBooks(), store.sessions(year),
+        const [reading, books, sessions, previous, target, report] = await Promise.all([store.currentBooks(), store.readBooks(), store.sessions(year),
             store.sessions(year - 1), store.setting(`goal_${year}`), buildReport({ db, store, backups, host: req.hostname })]);
         dash = buildDashboard({ reading, books, sessions: [...sessions, ...previous], target: Number(target) || 0, health: { state: report.worst, text: report.verdict } });
     } catch (err) {
