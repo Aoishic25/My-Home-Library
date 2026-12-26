@@ -22,9 +22,12 @@
             <div class="row">
                 <label>Year <select id="year"></select></label>
                 <span id="summary" class="small"></span>
+                <button type="button" id="share" disabled>Save as picture</button>
             </div>
-            <p class="small">Each square is a book you finished. Its four triangles show its <strong>genre</strong> (top), <strong>pages</strong> (right), <strong>month</strong> finished (bottom) and <strong>days</strong> it took (left). Tap a choice below to find it.</p>
+            <p class="small">Each square is a book you finished. Its four triangles show its <strong>genre</strong> (top), <strong>pages</strong> (right), <strong>month</strong> finished (bottom) and <strong>days</strong> it took (left). Tap a square to see the book, or a choice in the key to find it.</p>
             <div id="mosaic" class="mosaic" role="group" aria-label="Reading mosaic"></div>
+            <div id="detail" class="detail" hidden></div>
+            <div id="highlights" class="highlights"></div>
             <div id="key" class="key"></div>
         </section>
         <section class="card">
