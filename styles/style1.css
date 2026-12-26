@@ -27,12 +27,19 @@ h1 {
 .hello p { margin: 0; color: #ffd27a; font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase; }
 .hello h1 { margin: 0.2rem 0 0; }
 
-/* The sections, in the same dark glass as the book card */
+/* The sections, each in its own colour */
 .tiles { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; width: min(560px, 92vw); margin: 0.4rem auto 0; }
-.tile { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 1rem 0.5rem; border-radius: 12px; color: #f4f1ea; text-decoration: none; text-align: center; background: rgba(20, 15, 40, 0.65); border: 1px solid rgba(255, 255, 255, 0.12); transition: transform 0.2s ease, border-color 0.2s ease; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 1rem 0.5rem; border-radius: 12px; color: #f4f1ea; text-decoration: none; text-align: center; border: 1px solid rgba(255, 255, 255, 0.18); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+#open-db { background: palevioletred; }
+#add-data { background: indianred; }
+#search { background: indigo; }
+#tracker { background: #bb5c77; }
+#anime { background: slateblue; }
+#watchlist { background: orchid; }
+#names { background: rebeccapurple; }
 .tile:last-child:nth-of-type(odd) { grid-column: 1 / -1; }
-.tile:hover, .tile:focus-visible { transform: translateY(-3px); border-color: #ffd27a; }
-.tile svg { width: 28px; height: 28px; fill: none; stroke: #ffd27a; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tile:hover, .tile:focus-visible { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); border-color: #fff; }
+.tile svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
 
 /* The cat asleep on the top edge of the first card */
@@ -46,8 +53,6 @@ h1 {
 
 .account { box-sizing: border-box; width: min(560px, 92vw); margin: 1.5rem auto 1rem; padding: 0.5rem 1rem; border-radius: 12px; text-align: center; font-size: 0.85rem; color: #f4f1ea; background: rgba(20, 15, 40, 0.65); }
 .account a { color: inherit; }
-.account .admin { margin-top: 0.4rem; }
-.account summary { cursor: pointer; opacity: 0.7; }
 .account button { padding: 0; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; }
 
 
