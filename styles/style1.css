@@ -157,11 +157,16 @@ button:active {
 
 /* At a glance */
 .dash { display: grid; gap: 0.6rem; width: min(560px, 92vw); margin: 0 auto 0.5rem; }
-.dash .now { display: flex; gap: 0.8rem; align-items: center; padding: 0.6rem 0.8rem; border-radius: 12px; color: #f4f1ea; text-decoration: none; background: rgba(20, 15, 40, 0.65); border: 1px solid rgba(255, 255, 255, 0.12); }
+.dash .book { border-radius: 12px; background: rgba(20, 15, 40, 0.65); border: 1px solid rgba(255, 255, 255, 0.12); }
+.dash .now { display: flex; gap: 0.8rem; align-items: center; padding: 0.6rem 0.8rem; color: #f4f1ea; text-decoration: none; }
 .dash .now img { width: 42px; border-radius: 4px; flex: none; }
 .dash .now > span { display: grid; gap: 0.15rem; flex: 1; min-width: 0; }
 .dash small { opacity: 0.75; }
 .dash .bar { display: block; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+.dash .bar[hidden] { display: none; }
+.dash .page-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; padding: 0 0.8rem 0.7rem; color: #f4f1ea; font-size: 0.85rem; }
+.dash .page-form input { width: 5.5rem; margin-left: 0.3rem; padding: 0.35rem 0.5rem; font: inherit; color: #f4f1ea; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 6px; }
+.dash .page-form button { width: auto; margin: 0; padding: 0.4rem 0.9rem; font: inherit; color: #222; background: #ffd27a; border: 0; border-radius: 6px; cursor: pointer; }
 .dash .bar i { display: block; height: 100%; background: #ffd27a; }
 .dash .line { padding: 0.5rem 0.9rem; border-radius: 12px; color: #f4f1ea; text-decoration: none; font-size: 0.9rem; background: rgba(20, 15, 40, 0.65); }
 .dash .line strong { color: #ffd27a; }

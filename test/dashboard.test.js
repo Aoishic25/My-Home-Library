@@ -35,6 +35,14 @@ test('the dashboard shows up to three books being read with their progress', () 
     assert.equal(out.streak, null);
 });
 
+test('a book with no page logged yet still shows, ready for its first page', () => {
+    const out = buildDashboard({ reading: [{ id: 7, title: 'a', author: 'x', pages: 300, page: null, startPage: null, started: null, cover: null }], books: [], sessions: [], target: 0, health: null, now: NOW });
+    assert.equal(out.reading[0].id, 7);
+    assert.equal(out.reading[0].page, null);
+    assert.equal(out.reading[0].percent, null);
+    assert.equal(out.reading[0].text, 'No page logged yet');
+});
+
 test('a streak of one day is not worth showing', () => {
     const out = buildDashboard({ reading: [], books: [], sessions: [{ day: day(0) }], target: 0, health: null, now: NOW });
     assert.equal(out.streak, null);

@@ -22,12 +22,19 @@
     {{#if dash}}
     <section class="dash">
         {{#each dash.reading}}
-        <a class="now" href="/tracker/stats">
-            {{#if cover}}<img src="{{cover}}" alt="" referrerpolicy="no-referrer">{{/if}}
-            <span><strong>{{title}}</strong><small>{{author}}</small>
-            {{#if percent}}<span class="bar"><i style="width: {{percent}}%"></i></span>{{/if}}
-            <small>{{text}}</small></span>
-        </a>
+        <div class="book">
+            <a class="now" href="/tracker/stats">
+                {{#if cover}}<img src="{{cover}}" alt="" referrerpolicy="no-referrer">{{/if}}
+                <span><strong>{{title}}</strong><small>{{author}}</small>
+                <span class="bar" {{#unless percent}}hidden{{/unless}}><i style="width: {{percent}}%"></i></span>
+                <small class="where">{{text}}</small></span>
+            </a>
+            <form class="page-form" data-book="{{id}}">
+                <label>I’m on page <input type="number" name="page" min="1" {{#if pages}}max="{{pages}}"{{/if}} value="{{page}}" inputmode="numeric" required></label>
+                <button type="submit">Save</button>
+                <span role="status" aria-live="polite"></span>
+            </form>
+        </div>
         {{/each}}
         {{#if dash.goal}}<a class="line" href="/tracker/stats"><strong>{{dash.goal.text}}</strong> · {{dash.goal.pace}}</a>{{/if}}
         {{#if dash.streak}}<a class="line" href="/tracker/stats"><strong>{{dash.streak.text}}</strong>{{#if dash.streak.nudge}} · {{dash.streak.nudge}}{{/if}}</a>{{/if}}
@@ -50,6 +57,34 @@
     </form>
     <script src="/outbox.js"></script>
     <script>
+        // saves the page you are on without leaving the home page
+        document.querySelectorAll('.page-form').forEach(function (form) {
+            form.addEventListener('submit', async function (event) {
+                event.preventDefault();
+                const note = form.querySelector('[role=status]');
+                const button = form.querySelector('button');
+                button.disabled = true;
+                note.textContent = 'Saving…';
+                try {
+                    const res = await fetch('/tracker/books/' + form.dataset.book + '/progress', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ page: form.elements.page.value })
+                    });
+                    const saved = await res.json();
+                    if (!res.ok) throw new Error(saved.error);
+                    const card = form.closest('.book');
+                    card.querySelector('.where').textContent = saved.text.split(' · ')[0];
+                    card.querySelector('.bar').hidden = saved.percent === null;
+                    card.querySelector('.bar i').style.width = (saved.percent || 0) + '%';
+                    form.elements.page.value = saved.page;
+                    note.textContent = saved.done ? 'Saved. Finished? Mark it as read.' : 'Saved';
+                } catch (err) {
+                    note.textContent = 'Not saved. Try again.';
+                }
+                button.disabled = false;
+            });
+        });
         // signing out also wipes the pages this phone saved for offline use
         document.querySelector('form.account').addEventListener('submit', function () {
             if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('clear');
