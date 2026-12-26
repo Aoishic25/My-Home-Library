@@ -25,6 +25,7 @@
     <div class="tabs">
         <button class="tab-btn {{#if animeActive}}active{{/if}}" onclick="switchTab('anime',this)">Anime</button>
         <button class="tab-btn {{#if mangaActive}}active{{/if}}" onclick="switchTab('manga',this)">Manga</button>
+        <button class="tab-btn" id="now-tab" onclick="switchTab('now',this)">In progress</button>
         <button class="tab-btn" onclick="switchTab('next',this)">What next?</button>
     </div>
 
@@ -116,6 +117,10 @@
         {{/with}}
     </div>
 
+    <div id="tab-now" class="tab-content">
+        <section id="current" class="roulette" aria-live="polite"></section>
+    </div>
+
     <div id="tab-next" class="tab-content">
         <section id="roulette" class="roulette"></section>
     </div>
@@ -129,5 +134,6 @@
         }
     </script>
     <script src="/roulette.js"></script>
+    <script src="/current.js"></script>
 </body>
 </html>

@@ -527,6 +527,8 @@ Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are 
 | See your reading by year | On the **read** shelf choose **Sort by… → Date read (with years)**. Year markers show while the shelf is in date order; finished books carry your rating (★5) |
 | On a phone | The page links, **Jump to…** and **Room options** are under **Menu** |
 | Log the page you are on | On the home page, type it under the book you are reading and choose **Save** |
+| Finish a book | On the home page choose **I finished it** (it appears on the last page). Mark it read on Goodreads too, or the next sync puts it back |
+| What you are watching and reading | **Anime & Manga → In progress** shows your AniList episode and chapter |
 | Jump to a shelf | Pick one from **Jump to…** at the top, or from the corner once you have scrolled down |
 | More decorations | A **window** that shows the real time of day (tap it for snow or rain), a **Christmas tree** with twinkling lights (tap to switch them off) and a rack of **stockings**; tap the **picture frame** for a quote from your books |
 | Wandering cat and sound | The cat wakes now and then, strolls to another spot on her shelf and curls up there (switch it off under Room options → Cat). Room options → **Sound** plays a crackling fireplace or falling rain, made in the browser, with a volume slider |

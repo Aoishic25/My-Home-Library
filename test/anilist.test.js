@@ -34,3 +34,19 @@ test('planned anime and manga are sized and can be picked', () => {
     assert.equal(items[0].detail, '12 episodes');
     assert.equal(choose(items, { kind: 'manga', length: 'short' }).title, 'R5');
 });
+
+test('current lists ask for what you are in the middle of, keep your progress, and are cached apart from Planning', async () => {
+    const { createAniList } = require('../lib/anilist');
+    const asked = [];
+    const get = async (url, options) => {
+        const { variables } = JSON.parse(options.body);
+        asked.push(variables.status.join());
+        return { ok: true, status: 200, json: async () => ({ data: { MediaListCollection: { lists: [{ entries: [{ progress: 7, media: { id: 1, title: { romaji: 'A' }, episodes: 12 } }] }] } } }) };
+    };
+    const anilist = createAniList(get);
+    const now = await anilist.current('someone');
+    assert.equal(now.anime[0].progress, 7);
+    await anilist.planning('someone');
+    await anilist.current('someone');
+    assert.deepEqual(asked, ['CURRENT,REPEATING', 'CURRENT,REPEATING', 'PLANNING', 'PLANNING']);
+});

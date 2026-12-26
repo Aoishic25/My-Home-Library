@@ -32,6 +32,7 @@
             <form class="page-form" data-book="{{id}}">
                 <label>I’m on page <input type="number" name="page" min="1" {{#if pages}}max="{{pages}}"{{/if}} value="{{page}}" inputmode="numeric" required></label>
                 <button type="submit">Save</button>
+                <button type="button" class="finish" data-title="{{title}}" {{#unless canFinish}}hidden{{/unless}}>I finished it</button>
                 <span role="status" aria-live="polite"></span>
             </form>
         </div>
@@ -78,11 +79,29 @@
                     card.querySelector('.bar').hidden = saved.percent === null;
                     card.querySelector('.bar i').style.width = (saved.percent || 0) + '%';
                     form.elements.page.value = saved.page;
-                    note.textContent = saved.done ? 'Saved. Finished? Mark it as read.' : 'Saved';
+                    form.querySelector('.finish').hidden = !(saved.done || saved.pages === null);
+                    note.textContent = 'Saved';
                 } catch (err) {
                     note.textContent = 'Not saved. Try again.';
                 }
                 button.disabled = false;
+            });
+            const finish = form.querySelector('.finish');
+            finish.addEventListener('click', async function () {
+                if (!confirm('Mark “' + finish.dataset.title + '” as finished today?')) return;
+                const note = form.querySelector('[role=status]');
+                finish.disabled = true;
+                try {
+                    const res = await fetch('/tracker/books/' + form.dataset.book + '/finish', { method: 'POST' });
+                    if (!res.ok) throw new Error();
+                    const done = document.createElement('p');
+                    done.className = 'done-note';
+                    done.textContent = 'Finished today. It is on your read shelf and in your mosaic. Rate it on Goodreads when you like.';
+                    form.replaceWith(done);
+                } catch (err) {
+                    note.textContent = 'Not saved. Try again.';
+                    finish.disabled = false;
+                }
             });
         });
         // signing out also wipes the pages this phone saved for offline use
