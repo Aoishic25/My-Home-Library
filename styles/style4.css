@@ -183,15 +183,17 @@ input[type="radio"]{
     display: none;
 }
 #statusMessage.success{
-    background: rgba(95, 202, 138, 0.15);
-    border: 1px solid rgba(95, 202, 138, 0.35);
-    color: #8dffba;
+    background: #14532d;
+    border: 1px solid #86efac;
+    color: #fff;
+    font-weight: 700;
     display: block;
 }
 #statusMessage.error{
-    background: rgba(202, 95, 95, 0.15);
-    border: 1px solid rgba(202, 95, 95, 0.35);
-    color: #e07070;
+    background: #7f1d1d;
+    border: 1px solid #fca5a5;
+    color: #fff;
+    font-weight: 700;
     display: block;
 }
 
