@@ -87,3 +87,9 @@ td.actions button { padding: 0.25rem 0.6rem; }
 
 .group { margin-top: 0.5rem; }
 .group .btn { margin-top: 0.6rem; }
+
+/* a phone: Edit and Delete sit one above the other, so neither is cut off */
+@media (max-width: 600px) {
+    th, td { padding: 0.45rem 0.35rem; }
+    td.actions button:not([hidden]) { display: block; width: 100%; margin: 0 0 0.3rem; }
+}

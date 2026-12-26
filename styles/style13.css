@@ -112,3 +112,5 @@ main.wide { width: min(980px, 96vw); }
 .year-line { display: grid; grid-template-columns: 3rem 1fr; gap: 0.2rem 0.6rem; align-items: center; }
 .year-line .track i { display: block; height: 0.7rem; background: #ffd27a; border-radius: 3px; }
 .year-line .small { grid-column: 2; }
+.editor .edit-row { padding-bottom: 0.9rem; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
+@media (max-width: 639px) { .edit-row select { grid-column: 1 / -1; } }
