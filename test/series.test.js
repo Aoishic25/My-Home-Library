@@ -30,4 +30,5 @@ test('Hardcover: the same author only, and a second half is not a new book', asy
     assert.equal(await askHardcover(q, 't', get([entry('Tad Williams', 'The Next One by Tad Williams')])), 'The Next One');
     assert.equal(await askHardcover(q, 't', get([entry('Someone Else', 'Wrong')])), undefined);
     assert.equal(await askHardcover(q, '', get([])), undefined);
+    assert.equal(await askHardcover(q, 't', get([entry('Tad Williams', 'Harry Potter and the Cursed Child')])), null);
 });
