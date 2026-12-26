@@ -105,6 +105,7 @@ main.wide { width: min(980px, 96vw); }
 .detail .edit-row { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
 .detail button { justify-self: start; padding: 0.3rem 0.8rem; font-size: 0.8rem; }
 .highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.6rem; }
+.highlights .fact { align-content: start; }
 .highlights .fact span { font-size: 0.75rem; }
 .highlights .fact strong { font-size: 0.95rem; }
 .key .pick.used span:nth-child(2) { font-weight: 700; }
