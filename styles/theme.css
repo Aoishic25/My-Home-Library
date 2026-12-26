@@ -5,3 +5,5 @@ html.theme-light img, html.theme-light video, html.theme-light canvas, html.them
 .theme-toggle:hover { transform: none; box-shadow: 0 0 0 3px rgba(255, 210, 122, 0.5); }
 .theme-toggle::before { display: none; }
 @media print { .theme-toggle { display: none; } }
+/* a phone has no spare corner: the button waits at the end of the page instead of floating over the words */
+@media (max-width: 768px), (hover: none) { .theme-toggle { position: relative; left: auto; bottom: auto; margin: 1rem 0.8rem; align-self: flex-start; flex: none; } }
