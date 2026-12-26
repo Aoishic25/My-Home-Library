@@ -37,3 +37,14 @@ test('a goal met is marked done', () => {
     const books = [book(1), book(2)];
     assert.equal(buildYear({ books, squares: [], sessions: [], target: 2, year: 2026 }).goal.done, true);
 });
+
+test('a running year is compared with the year before up to the same day', () => {
+    const { compare } = require('../lib/tracker/year');
+    const at = (dateRead, pages) => ({ dateRead, pages });
+    const books = [at('2026-02-01', 500), at('2026-03-01', 100), at('2025-01-10', 200), at('2025-12-30', 900), at(null, 50)];
+    const out = compare(books, 2026, '2026-06-15');
+    assert.deepEqual(out.years, [{ year: 2026, books: 2, pages: 600 }, { year: 2025, books: 2, pages: 1100 }]);
+    assert.deepEqual(out.against, { year: 2025, soFar: true, books: 1, pages: 400, then: { books: 1, pages: 200 } });
+    assert.equal(compare(books, 2026, '2027-01-01').against.books, 0);
+    assert.equal(compare(books, 2025, '2026-06-15').against, null);
+});
