@@ -83,13 +83,13 @@
     function drawKey() {
         $('key').replaceChildren(...data.legend.map((part, p) => el('div', { className: `part ${part.key}` },
             el('h3', { textContent: part.title }),
-            // genres you have used come first, the most used at the top; the rest keep their order
-            ...part.labels.map((label, i) => i).sort((a, b) => (p === 0 ? data.counts[p][b] - data.counts[p][a] : 0)).map((i) => {
+            // only the genres you have used this year, the most used first; the other parts list every choice
+            ...part.labels.map((label, i) => i).filter((i) => p !== 0 || data.counts[p][i]).sort((a, b) => (p === 0 ? data.counts[p][b] - data.counts[p][a] : 0)).map((i) => {
                 const label = part.labels[i];
                 const on = focus && focus.part === p && focus.index === i;
                 const swatch = el('span', { className: 'swatch' });
                 swatch.style.background = part.colours[i];
-                const button = el('button', { type: 'button', className: `pick${on ? ' on' : ''}${data.counts[p][i] ? ' used' : ''}`, ariaPressed: String(!!on) },
+                const button = el('button', { type: 'button', className: `pick${on ? ' on' : ''}`, ariaPressed: String(!!on) },
                     swatch, el('span', { textContent: label }), el('small', { textContent: data.counts[p][i] || '' }));
                 button.onclick = () => { focus = on ? null : { part: p, index: i }; drawGrid(); drawKey(); };
                 return button;
