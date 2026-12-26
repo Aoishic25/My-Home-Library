@@ -91,18 +91,15 @@
                     statusMessageElement.style.display = 'block'; // Ensure it is visible
 
                     if (data.messageType === 'success') {
-                        statusMessageElement.style.color = 'green';
                         document.getElementById('submitButton').disabled = false; // Keep form active for new input
                         this.reset(); // Clear the form after successful submission
-                    } else {
-                        statusMessageElement.style.color = 'red';
                     }
                 })
                 .catch(error => {
                     console.error('Error:', error);
                     const statusMessageElement = document.getElementById('statusMessage');
                     statusMessageElement.innerText = 'Error submitting the form';
-                    statusMessageElement.style.color = 'red';
+                    statusMessageElement.className = 'error';
                     statusMessageElement.style.display = 'block';
                 });
         });
