@@ -175,3 +175,7 @@ button:active {
 .pulse.bad { background: #ff9b8a; }
 .dash .page-form button[hidden] { display: none; }
 .dash .done-note { margin: 0; padding: 0 0.8rem 0.7rem; color: #f4f1ea; font-size: 0.85rem; }
+#next-series { display: grid; gap: 0.6rem; }
+#next-series:empty { display: none; }
+.dash .series-next { margin: 0; padding: 0.5rem 0.9rem; border-radius: 12px; color: #f4f1ea; font-size: 0.9rem; background: rgba(20, 15, 40, 0.65); }
+.dash .series-next a, .dash .series-next strong { color: #ffd27a; }
