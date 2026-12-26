@@ -18,7 +18,10 @@
 </head>
 
 <body>
-    <h1>{{welcomeMessage}}</h1>
+    <header class="hello">
+        <p>My Home Library</p>
+        <h1 id="greeting">{{welcomeMessage}}</h1>
+    </header>
     {{#if dash}}
     <section class="dash">
         {{#each dash.reading}}
@@ -42,24 +45,36 @@
         {{#if dash.streak}}<a class="line" href="/tracker/stats"><strong>{{dash.streak.text}}</strong>{{#if dash.streak.nudge}} · {{dash.streak.nudge}}{{/if}}</a>{{/if}}
     </section>
     {{/if}}
-    <div class="container">
-        <button id="btn1" onclick="openPhpMyAdmin()">{{createDB}}</button>
-        <button id="btn2" onclick="openAddData()">{{addDatabutton}}</button>
-        <button id="btn3" onclick="openSearch()">Search</button>
-        <button id="btn7" onclick="openBookTracker()">Book Tracker</button>
-        <button id="btn4" onclick="openAnimeManga()">Anime & Manga</button>
-        <button id="btn5" onclick="openWatchlist()">Watchlist</button>
-        <button id="btn6" onclick="openNames()">Dictionary</button>
-    </div>
+    <nav class="tiles" aria-label="Sections">
+        <a class="tile" href="/search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span>Search</span></a>
+        <a class="tile" href="/tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.600-5-2-8-1.500v14c3-.5 6-.1 8 1.500 2-1.600 5-2 8-1.500v-14c-3-.5-6-.1-8 1.500zM12 6v14"/></svg><span>Book Tracker</span></a>
+        <a class="tile" href="/anime-manga"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 3l4 4 4-4M10 10.500v5l4.500-2.500z"/></svg><span>Anime &amp; Manga</span></a>
+        <a class="tile" href="/watchlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Watchlist</span></a>
+        <a class="tile" href="/names"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h13v18H6a2 2 0 010-4h13M4 19V5a2 2 0 012-2M9 13l3-7 3 7M10 11h4"/></svg><span>Dictionary</span></a>
+    </nav>
     <form method="post" action="/logout" class="account">
         <a href="/share">Quick add</a> ·
         <a href="/tracker/recap">Reading recap</a> ·
         <a href="/health"><span class="pulse {{dash.health.state}}" title="{{dash.health.text}}"></span> Health</a> ·
         <a href="/password">Change password</a> ·
         <button type="submit">Sign out</button>
+        <details class="admin">
+            <summary>Admin</summary>
+            <a href="#" id="open-db">{{createDB}}</a> ·
+            <a href="/index">{{addDatabutton}}</a>
+        </details>
     </form>
     <script src="/outbox.js"></script>
+    <script src="/decor.js"></script>
     <script>
+        const hour = new Date().getHours();
+        document.getElementById('greeting').textContent = hour < 5 ? 'Still reading?' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+        // your cat, asleep on top of whatever comes first
+        const perch = document.querySelector('.dash .book') || document.querySelector('.tiles');
+        const cat = document.createElement('div');
+        cat.className = 'perch';
+        cat.innerHTML = window.Decor.cat.svg;
+        perch.prepend(cat);
         // saves the page you are on without leaving the home page
         document.querySelectorAll('.page-form').forEach(function (form) {
             form.addEventListener('submit', async function (event) {
@@ -145,32 +160,10 @@
             if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('clear');
         });
 
-        function openPhpMyAdmin() {
-            window.open(`http://${window.location.hostname}:8000/`, "_blank"); // the computer the site came from
-        }
-
-        function openAddData() {
-            window.location.href = "/index";
-        }
-
-        function openSearch() {
-            window.location.href = "/search";
-        }
-
-        function openAnimeManga() {
-            window.location.href = "/anime-manga";
-        }
-
-        function openWatchlist() {
-            window.location.href = "/watchlist";
-        }
-
-        function openNames() {
-            window.location.href = "/names";
-        }
-        function openBookTracker() {
-            window.location.href = "/tracker";
-        }
+        document.getElementById('open-db').addEventListener('click', function (event) {
+            event.preventDefault();
+            window.open(`http://${window.location.hostname}:8000/`, '_blank'); // phpMyAdmin, on the computer the site came from
+        });
     </script>
 </body>
 
