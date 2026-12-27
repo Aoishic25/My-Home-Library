@@ -29,7 +29,8 @@
             try { localStorage.setItem(KEY, NEXT[mode()]); } catch (err) { /* private mode: it just will not be remembered */ }
             apply();
         };
-        document.body.appendChild(button);
+        // in the top bar where there is one, so it never floats over the page
+        (document.querySelector('.topbar') || document.body).appendChild(button);
         apply();
     });
 })();

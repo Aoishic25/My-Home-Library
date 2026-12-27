@@ -197,9 +197,7 @@ Created automatically the first time it is needed, and not reachable through the
 | Route | Method | Description |
 |---|---|---|
 | `/` | GET | Homepage |
-| `/index` | GET | Database selector |
-| `/tables` | GET, POST | Show tables in selected database |
-| `/form` | POST | Data entry form for selected table |
+| `/index` | GET | Add Data: pick a list and fill it in (`?db=&table=`) |
 | `/submit` | POST | Insert form data into database |
 | `/setup`, `/login`, `/password` | GET, POST | Choose the site password, sign in, change it; `/logout` (POST) signs out |
 | `/health` | GET | Health and backups; `/health/backup` and `/health/restore` (POST) |

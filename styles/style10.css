@@ -281,3 +281,13 @@ h1 {
     min-width: 0;
 }.navbar h1 { font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif; font-size: 1.6rem; font-weight: bold; color: #c9b0ff; letter-spacing: 0.05em; text-shadow: 0 0 24px rgba(150, 110, 255, 0.95); margin: 0 0.5rem 0 0; }
 @media (max-width: 600px) { .navbar { padding: 1rem 1.2rem; } }
+
+/* the less used things wait under "More" */
+.navbar .more { width: 100%; font-size: 0.85rem; }
+.navbar .more summary { cursor: pointer; opacity: 0.85; }
+.more-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; }
+.navbar .sync { margin: 0 0 0.8rem; }
+@media (max-width: 600px) {
+    .navbar { padding: 0.8rem 1rem; }
+    .books { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -16,10 +16,7 @@
     <script src="/theme.js"></script>
 </head>
 <body>
-    <header>
-        <a href="/" class="back-btn">Back</a>
-        <h1>My Dictionary</h1>
-    </header>
+    {{> topbar title="My Dictionary"}}
 
     <div class="filter-bar">
         <button class="filter-btn" onclick="loadNames('Male',this)">Males</button>
@@ -28,6 +25,10 @@
         <button class="filter-btn" onclick="loadNames('Latin',this)">Latin Sayings</button>
         <button class="filter-btn" onclick="loadNames('Japanese',this)">Japanese</button>
     </div>
+
+    <form class="find" id="find" role="search">
+        <input type="search" id="q" placeholder="Search names and meanings" aria-label="Search names and meanings">
+    </form>
 
     <div class="content">
         <p class="placeholder" id="placeholder">Select a category above to browse names.</p>
@@ -54,20 +55,22 @@
         document.getElementById('prev-btn').addEventListener('click',()=>fetchPage(currentPage-1));
         document.getElementById('next-btn').addEventListener('click',()=>fetchPage(currentPage+1));
 
-        async function fetchPage(page){
+        async function fetchPage(page,turned=page!==currentPage){
             try{
-                const res=await fetch(`/fetch-names?table=${activeTable}&page=${page}`);
+                const res=await fetch(`/fetch-names?table=${activeTable}&page=${page}&q=${encodeURIComponent(document.getElementById('q').value)}`);
                 if (!res.ok) throw new Error('Failed to fetch');
                 const data=await res.json();
                 currentPage=data.page;
                 totalPages=data.pages;
+                document.getElementById('placeholder').style.display='none';
+                if(!data.rows.length) document.getElementById('table-wrap').classList.remove('visible');
                 renderTable(activeTable,data.rows);
                 const pager=document.getElementById('pager');
                 pager.style.display=data.pages>1?'flex':'none';
                 document.getElementById('page-info').textContent=`Page ${data.page} of ${data.pages} \u00b7 ${data.total} total`;
                 document.getElementById('prev-btn').disabled=data.page<=1;
                 document.getElementById('next-btn').disabled=data.page>=data.pages;
-                document.getElementById('table-wrap').scrollIntoView({behavior:'smooth',block:'start'});
+                if(turned) document.getElementById('table-wrap').scrollIntoView({behavior:'smooth',block:'start'});
             }catch (err){
                 console.error(err);
                 document.getElementById('loading').style.display='none';
@@ -99,8 +102,16 @@
 
             activeTable=table;
             document.getElementById('pager').style.display='none';
-            await fetchPage(1);
+            await fetchPage(1,false);
         }
+
+        // searches as you type, and the page opens with a list already showing
+        let typing;
+        document.getElementById('find').addEventListener('submit',e=>e.preventDefault());
+        document.getElementById('q').addEventListener('input',()=>{
+            clearTimeout(typing);
+            typing=setTimeout(()=>{ if(activeTable) fetchPage(1,false); },250);
+        });
 
         function renderTable(table,rows){
             document.getElementById('loading').style.display='none';
@@ -145,6 +156,7 @@
             }).join('');
             document.getElementById('table-wrap').classList.add('visible');
         }
+        loadNames('Male',document.querySelector('.filter-btn'));
     </script>
 </body>
 </html>
