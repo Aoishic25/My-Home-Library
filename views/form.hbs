@@ -75,6 +75,17 @@
             </div>
             {{/each}}
 
+            {{#if isBook}}
+            <div class="form-group">
+                <label for="status">In Book Tracker as</label>
+                <select id="status" name="status">
+                    <option value="to-read">Want to read</option>
+                    <option value="currently-reading">Reading now</option>
+                    <option value="read">Already read</option>
+                </select>
+            </div>
+            {{/if}}
+
             <div id="statusMessage"></div> <!-- Moved here -->
 
             {{#notEqual messageType 'success'}}

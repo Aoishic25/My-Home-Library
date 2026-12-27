@@ -83,74 +83,7 @@
         </div>
     </main>
 
-    <script>
-        (function () {
-            var table = document.querySelector('table');
-            var status = document.getElementById('status');
-
-            function show(msg, ok) {
-                status.textContent = msg;
-                status.className = ok ? 'success' : 'error';
-            }
-
-            function send(method, body) {
-                return fetch('/row', {
-                    method: method,
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(Object.assign({database: table.dataset.db, table: table.dataset.table}, body))
-                }).then(function (r) {return r.json();});
-            }
-
-            function setEditing(tr, on) {
-                tr.classList.toggle('editing', on);
-                tr.querySelector('.edit').hidden = on;
-                tr.querySelector('.delete').hidden = on;
-                tr.querySelector('.save').hidden = !on;
-                tr.querySelector('.cancel').hidden = !on;
-            }
-
-            function startEdit(tr) {
-                tr.querySelectorAll('td[data-col]').forEach(function (td) {
-                    if (td.dataset.readonly === 'true') return;
-                    var input = document.createElement('input');
-                    input.type = 'text';
-                    input.value = td.dataset.null === 'true' ? '' : td.dataset.value;
-                    td.textContent = '';
-                    td.appendChild(input);
-                });
-                setEditing(tr, true);
-            }
-
-            table.addEventListener('click', function (e) {
-                var btn = e.target.closest('button');
-                if (!btn) return;
-                var tr = btn.closest('tr');
-                var key = JSON.parse(tr.dataset.key);
-
-                if (btn.classList.contains('edit')) return startEdit(tr);
-                if (btn.classList.contains('cancel')) return location.reload();
-
-                if (btn.classList.contains('save')) {
-                    var values = {};
-                    tr.querySelectorAll('td[data-col] input').forEach(function (i) {
-                        values[i.parentNode.dataset.col] = i.value;
-                    });
-                    send('PUT', {key: key, values: values}).then(function (d) {
-                        if (d.messageType === 'success') return location.reload();
-                        show(d.message, false);
-                    }).catch(function () {show('Error saving the row', false);});
-                }
-
-                if (btn.classList.contains('delete')) {
-                    if (!confirm('Delete this row permanently?')) return;
-                    send('DELETE', {key: key}).then(function (d) {
-                        if (d.messageType === 'success') return location.reload();
-                        show(d.message, false);
-                    }).catch(function () {show('Error deleting the row', false);});
-                }
-            });
-        })();
-    </script>
+    <script src="/rowedit.js"></script>
 </body>
 
 </html>
