@@ -32,10 +32,27 @@
             el('div', { className: 'row' }, save, look));
     }
 
+    // one book at a time, so the free services aren't hammered
+    async function lookAll() {
+        const button = $('all');
+        button.disabled = true;
+        const { books } = await api('/tracker/cleanup/data');
+        let filled = 0;
+        for (const [i, book] of books.entries()) {
+            say(`Looking up ${i + 1} of ${books.length}: ${book.title}`);
+            try { await api(`/tracker/cleanup/books/${book.id}/lookup`, 'POST'); filled++; } catch { /* stays on the list */ }
+        }
+        await load();
+        say(`Filled in ${filled} of ${books.length}. The rest need typing.`);
+        button.disabled = false;
+    }
+
     async function load() {
         const { books } = await api('/tracker/cleanup/data');
+        $('all').hidden = !books.length;
         $('books').replaceChildren(...(books.length ? books.map(card) : [el('p', { className: 'card', textContent: 'Nothing is missing. Every book has pages, an ISBN and a cover.' })]));
     }
 
+    $('all').onclick = () => lookAll().catch((err) => { say(err.message, true); $('all').disabled = false; });
     load().catch((err) => say(err.message, true));
 })();

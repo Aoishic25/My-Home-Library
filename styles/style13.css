@@ -114,3 +114,17 @@ main.wide { width: min(980px, 96vw); }
 .year-line .small { grid-column: 2; }
 .editor .edit-row { padding-bottom: 0.9rem; border-bottom: 1px solid rgba(255, 255, 255, 0.15); }
 @media (max-width: 639px) { .edit-row select { grid-column: 1 / -1; } }
+
+/* the wishlist as a little shop window */
+#wishes { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); align-items: start; }
+#wishes > p { grid-column: 1 / -1; }
+.item { align-content: start; gap: 0.4rem; padding: 0.8rem; font-size: 0.88rem; min-width: 0; }
+.item img, .item .cloth { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45); }
+.item .cloth { display: grid; place-items: center; padding: 0.6rem; text-align: center; background: linear-gradient(160deg, #6b4a7d, #3d2a52); }
+.item .price { color: #ffd27a; font-size: 1.05rem; font-weight: 600; }
+.item .buy { justify-self: start; padding: 0.35rem 0.8rem; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.3); text-decoration: none; }
+.item details > * { margin-top: 0.5rem; }
+.item input { box-sizing: border-box; width: 100%; }
+/* long reviews stay short until you ask */
+.words.folded { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.more-words { justify-self: start; padding: 0.35rem 0.8rem; font-size: 0.85rem; }

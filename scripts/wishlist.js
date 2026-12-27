@@ -31,25 +31,30 @@
         }
     }
 
+    // one book in the shop window: its cover and price, with the rest folded away
     function card(wish) {
         const price = el('input', { value: wish.price, maxLength: 30, placeholder: 'Price', ariaLabel: `Price of ${wish.title}` });
         const link = el('input', { type: 'url', value: wish.link, maxLength: 500, placeholder: 'Shop link', ariaLabel: `Shop link for ${wish.title}` });
         const save = () => change(() => api(`/tracker/wishlist/${wish.id}`, 'PUT', { price: price.value, link: link.value }), 'Saved.');
         price.onchange = link.onchange = save;
-        const body = el('div', {},
-            el('strong', { textContent: wish.title }),
-            el('span', { className: 'small', textContent: wish.author }),
-            price, link);
-        if (wish.link) body.append(el('a', { href: wish.link, target: '_blank', rel: 'noopener noreferrer', textContent: 'Open the shop page' }));
-        body.append(el('div', { className: 'row' },
+        const [, name, set] = /^(.*?)(?:\s*\(([^()]*(?:series|book)[^()]*)\))?$/i.exec(wish.title);
+        const cloth = () => el('div', { className: 'cloth', textContent: name });
+        let picture = cloth();
+        if (wish.cover) {
+            picture = el('img', { src: wish.cover, alt: '', referrerPolicy: 'no-referrer', loading: 'lazy' });
+            picture.onerror = () => picture.replaceWith(cloth());
+        }
+        const node = el('article', { className: 'card item' }, picture, el('strong', { textContent: name }), el('span', { className: 'small', textContent: wish.author }));
+        if (set) node.append(el('span', { className: 'small', textContent: set }));
+        if (wish.price) node.append(el('span', { className: 'price', textContent: wish.price }));
+        if (wish.link) node.append(el('a', { className: 'buy', href: wish.link, target: '_blank', rel: 'noopener noreferrer', textContent: 'Open shop' }));
+        node.append(el('details', {}, el('summary', { textContent: 'Edit' }),
+            price, link,
             el('button', { type: 'button', textContent: 'I bought it', onclick: () => change(
                 () => api(`/tracker/wishlist/${wish.id}/bought`, 'POST'), `“${wish.title}” is now in your library.`) }),
             el('button', { type: 'button', textContent: 'Remove', onclick: () => {
                 if (confirm(`Take “${wish.title}” off your wishlist?`)) change(() => api(`/tracker/wishlist/${wish.id}`, 'DELETE'), 'Removed.');
             } })));
-        const node = el('article', { className: 'card wish' });
-        if (wish.cover) node.append(el('img', { src: wish.cover, alt: '', referrerPolicy: 'no-referrer' }));
-        node.append(body);
         return node;
     }
 
