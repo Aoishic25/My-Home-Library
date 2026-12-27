@@ -225,3 +225,9 @@ tbody tr:hover td{
 }
 
 @media (max-width: 600px) { th { overflow-wrap: normal !important; white-space: nowrap !important; padding-left: 0.3rem !important; padding-right: 0.3rem !important; } }
+
+/* ticked as watched */
+.seen { width: 1.2rem; height: 1.2rem; accent-color: orchid; cursor: pointer; }
+tr.watched td:not(:last-child) { opacity: 0.5; text-decoration: line-through; }
+.only { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+@media (max-width: 600px) { .find { flex-wrap: wrap; } .only { flex: 1 0 100%; justify-content: center; } }

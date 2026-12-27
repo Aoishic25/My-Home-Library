@@ -49,11 +49,11 @@
         {{#if notice}}<p class="notice">{{notice}}</p>{{/if}}
         <p class="notice error" id="import-error" role="alert" hidden></p>
 
-        {{#if allActive}}{{#unless books.length}}
+        {{#if allActive}}{{#unless books.length}}{{#unless q}}
         <p class="notice">To add your books, open <em>My Books</em> on the Goodreads website, choose <em>Import and export</em>,
             then <em>Export Library</em>. Pick the downloaded file under <em>More, sync and import</em> and press <em>Import</em>. After that, <em>Sync</em>
             brings in new books and changes.</p>
-        {{/unless}}{{/if}}
+        {{/unless}}{{/unless}}{{/if}}
 
         <div class="shelves">
             <a href="/tracker" class="{{#if allActive}}active{{/if}}">All</a>
@@ -125,6 +125,13 @@
             </ul>
         </details>
 
+        <form class="find-books" method="get" action="/tracker" role="search">
+            <input type="hidden" name="shelf" value="{{view.shelf}}">
+            <input type="search" name="q" value="{{q}}" maxlength="100" placeholder="Search by title or author"
+                aria-label="Search by title or author" autocomplete="off" enterkeyhint="search">
+        </form>
+
+        <div id="results">
         <ul class="books">
             {{#each books}}
             <li>
@@ -157,7 +164,7 @@
                 {{/if}}{{/if}}
             </li>
             {{else}}
-            <li class="empty">{{#if allActive}}No books yet.{{else}}No books on this shelf yet.{{/if}}</li>
+            <li class="empty">{{#if @root.q}}No books match that.{{else}}{{#if @root.allActive}}No books yet.{{else}}No books on this shelf yet.{{/if}}{{/if}}</li>
             {{/each}}
         </ul>
 
@@ -170,8 +177,28 @@
         </nav>
         {{/if}}
         {{/with}}
+        </div>
     </main>
     <script>
+        // Search as you type: only the books below the box are swapped
+        (() => {
+            const form = document.querySelector('.find-books');
+            let wait, asked = 0;
+            form.addEventListener('submit', (event) => { event.preventDefault(); });
+            form.q.addEventListener('input', () => {
+                clearTimeout(wait);
+                wait = setTimeout(async () => {
+                    const mine = ++asked;
+                    const url = '/tracker?' + new URLSearchParams({ shelf: form.shelf.value, q: form.q.value.trim() });
+                    const res = await fetch(url).catch(() => null);
+                    if (!res || !res.ok || mine !== asked) return;
+                    const page = new DOMParser().parseFromString(await res.text(), 'text/html');
+                    document.getElementById('results').innerHTML = page.getElementById('results').innerHTML;
+                    history.replaceState(null, '', url);
+                }, 250);
+            });
+        })();
+
         document.getElementById('import').addEventListener('submit', async (event) => {
             event.preventDefault();
             const button = event.target.querySelector('button');

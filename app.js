@@ -244,6 +244,13 @@ app.post('/submit', async (req, res) => {
             return res.json({ message: 'No data to insert', messageType: 'error' });
         }
 
+        // the same title (or name) twice is usually a slip, so ask first
+        const main = table.columns.find((c) => c.isText && !c.isAutoIncrement);
+        if (!req.body.anyway && main && formData[main.name]) {
+            const [same] = await db.query(`SELECT 1 FROM ${qualified(table)} WHERE LOWER(TRIM(${mysql.escapeId(main.name)})) = LOWER(TRIM(?)) LIMIT 1`, [formData[main.name]]);
+            if (same.length) return res.json({ message: `“${formData[main.name]}” is already in this list.`, messageType: 'duplicate' });
+        }
+
         await db.query(`INSERT INTO ${qualified(table)} SET ?`, [formData]);
         res.json({ message: 'Data submitted successfully!', messageType: 'success' });
     } catch (err) {
@@ -316,24 +323,35 @@ app.get('/anime-manga', async (req, res) => {
 app.get('/watchlist', async (req, res) => {
     try {
         const q = searched(req);
-        const found = matching(q, ['Title']);
-        const [[{ n: showsTotal }]] = await db.query(`SELECT COUNT(*) AS n FROM Collection.Shows ${found.where}`, found.params);
-        const [[{ n: moviesTotal }]] = await db.query(`SELECT COUNT(*) AS n FROM Collection.Movies ${found.where}`, found.params);
+        const left = req.query.left === '1';
+        const [seenShows, seenMovies] = [await store.watched('show'), await store.watched('movie')];
+        // the search, and with "left" only what is not ticked
+        const narrow = (list) => {
+            const found = matching(q, ['Title']);
+            if (!left) return found;
+            const unseen = 'No NOT IN (SELECT no FROM tracker.watched WHERE list = ?)';
+            return { where: found.where ? `${found.where} AND ${unseen}` : `WHERE ${unseen}`, params: [...found.params, list] };
+        };
+        const inShows = narrow('show');
+        const inMovies = narrow('movie');
+        const [[{ n: showsTotal }]] = await db.query(`SELECT COUNT(*) AS n FROM Collection.Shows ${inShows.where}`, inShows.params);
+        const [[{ n: moviesTotal }]] = await db.query(`SELECT COUNT(*) AS n FROM Collection.Movies ${inMovies.where}`, inMovies.params);
         const shows = paginate(showsTotal, req.query.spage, COLLECTION_PAGE_SIZE);
         const movies = paginate(moviesTotal, req.query.mpage, COLLECTION_PAGE_SIZE);
         const tab = req.query.tab === 'movies' ? 'movies' : 'cartoons';
 
         const [showRows] = await db.query(
-            `SELECT * FROM Collection.Shows ${found.where} ORDER BY No LIMIT ? OFFSET ?`, [...found.params, shows.size, shows.offset]);
+            `SELECT * FROM Collection.Shows ${inShows.where} ORDER BY No LIMIT ? OFFSET ?`, [...inShows.params, shows.size, shows.offset]);
         const [movieRows] = await db.query(
-            `SELECT * FROM Collection.Movies ${found.where} ORDER BY No LIMIT ? OFFSET ?`, [...found.params, movies.size, movies.offset]);
+            `SELECT * FROM Collection.Movies ${inMovies.where} ORDER BY No LIMIT ? OFFSET ?`, [...inMovies.params, movies.size, movies.offset]);
 
         //Each pager link keeps the other tab's page so switching tabs doesn't reset it
-        const link = (t, s, m) => `/watchlist?tab=${t}&spage=${s}&mpage=${m}&q=${encodeURIComponent(q)}`;
+        const link = (t, s, m) => `/watchlist?tab=${t}&spage=${s}&mpage=${m}&q=${encodeURIComponent(q)}${left ? '&left=1' : ''}`;
         res.render('watchlist', {
             q,
-            shows: showRows,
-            movies: movieRows,
+            left,
+            shows: showRows.map((r) => ({ cells: r, no: r.No, seen: seenShows.has(r.No) })),
+            movies: movieRows.map((r) => ({ cells: r, no: r.No, seen: seenMovies.has(r.No) })),
             showsActive: tab === 'cartoons',
             moviesActive: tab === 'movies',
             showsPager: { ...shows, prevUrl: link('cartoons', shows.page - 1, movies.page), nextUrl: link('cartoons', shows.page + 1, movies.page) },
@@ -342,6 +360,19 @@ app.get('/watchlist', async (req, res) => {
     } catch (err) {
         console.error('Error fetching watchlist:', err);
         res.status(500).send('Error fetching watchlist data');
+    }
+});
+
+// Tick or untick a show or movie as watched
+app.post('/watchlist/watched', async (req, res) => {
+    const { list, no, watched } = req.body || {};
+    if (!['show', 'movie'].includes(list) || !Number.isInteger(no) || no < 1) return res.status(400).json({ error: 'That cannot be ticked.' });
+    try {
+        await store.setWatched(list, no, watched === true);
+        res.json({ ok: true });
+    } catch (err) {
+        console.error('Error saving a watched tick:', err);
+        res.status(500).json({ error: 'The tick was not saved.' });
     }
 });
 
