@@ -319,60 +319,32 @@ app.get('/anime-manga', async (req, res) => {
     }
 });
 
-//Route to fetch Show and Movie titles, one page of each at a time
+//Route to fetch the Show, Movie and Video game lists, one page of each at a time
+const WATCHLIST_TABS = [
+    { tab: 'cartoons', name: 'Cartoons', table: 'Shows', page: 'spage', none: 'shows' },
+    { tab: 'movies', name: 'Movies', table: 'Movies', page: 'mpage', none: 'movies' },
+    { tab: 'games', name: 'Games', table: 'Videogames', page: 'gpage', none: 'games' }
+];
 app.get('/watchlist', async (req, res) => {
     try {
         const q = searched(req);
-        const left = req.query.left === '1';
-        const [seenShows, seenMovies] = [await store.watched('show'), await store.watched('movie')];
-        // the search, and with "left" only what is not ticked
-        const narrow = (list) => {
-            const found = matching(q, ['Title']);
-            if (!left) return found;
-            const unseen = 'No NOT IN (SELECT no FROM tracker.watched WHERE list = ?)';
-            return { where: found.where ? `${found.where} AND ${unseen}` : `WHERE ${unseen}`, params: [...found.params, list] };
-        };
-        const inShows = narrow('show');
-        const inMovies = narrow('movie');
-        const [[{ n: showsTotal }]] = await db.query(`SELECT COUNT(*) AS n FROM Collection.Shows ${inShows.where}`, inShows.params);
-        const [[{ n: moviesTotal }]] = await db.query(`SELECT COUNT(*) AS n FROM Collection.Movies ${inMovies.where}`, inMovies.params);
-        const shows = paginate(showsTotal, req.query.spage, COLLECTION_PAGE_SIZE);
-        const movies = paginate(moviesTotal, req.query.mpage, COLLECTION_PAGE_SIZE);
-        const tab = req.query.tab === 'movies' ? 'movies' : 'cartoons';
+        const found = matching(q, ['Title']);
+        const open = WATCHLIST_TABS.some((t) => t.tab === req.query.tab) ? req.query.tab : 'cartoons';
+        const lists = await Promise.all(WATCHLIST_TABS.map(async (t) => {
+            const [[{ n }]] = await db.query(`SELECT COUNT(*) AS n FROM Collection.${t.table} ${found.where}`, found.params);
+            const p = paginate(n, req.query[t.page], COLLECTION_PAGE_SIZE);
+            const [rows] = await db.query(
+                `SELECT * FROM Collection.${t.table} ${found.where} ORDER BY No LIMIT ? OFFSET ?`, [...found.params, p.size, p.offset]);
+            return { ...t, rows, pager: p, active: t.tab === open };
+        }));
 
-        const [showRows] = await db.query(
-            `SELECT * FROM Collection.Shows ${inShows.where} ORDER BY No LIMIT ? OFFSET ?`, [...inShows.params, shows.size, shows.offset]);
-        const [movieRows] = await db.query(
-            `SELECT * FROM Collection.Movies ${inMovies.where} ORDER BY No LIMIT ? OFFSET ?`, [...inMovies.params, movies.size, movies.offset]);
-
-        //Each pager link keeps the other tab's page so switching tabs doesn't reset it
-        const link = (t, s, m) => `/watchlist?tab=${t}&spage=${s}&mpage=${m}&q=${encodeURIComponent(q)}${left ? '&left=1' : ''}`;
-        res.render('watchlist', {
-            q,
-            left,
-            shows: showRows.map((r) => ({ cells: r, no: r.No, seen: seenShows.has(r.No) })),
-            movies: movieRows.map((r) => ({ cells: r, no: r.No, seen: seenMovies.has(r.No) })),
-            showsActive: tab === 'cartoons',
-            moviesActive: tab === 'movies',
-            showsPager: { ...shows, prevUrl: link('cartoons', shows.page - 1, movies.page), nextUrl: link('cartoons', shows.page + 1, movies.page) },
-            moviesPager: { ...movies, prevUrl: link('movies', shows.page, movies.page - 1), nextUrl: link('movies', shows.page, movies.page + 1) }
-        });
+        //Each pager link keeps the other tabs' pages so switching tabs doesn't reset them
+        const link = (tab, key, page) => `/watchlist?${new URLSearchParams({ tab, ...Object.fromEntries(lists.map((l) => [l.page, l.pager.page])), [key]: page, q })}`;
+        for (const l of lists) Object.assign(l.pager, { prevUrl: link(l.tab, l.page, l.pager.page - 1), nextUrl: link(l.tab, l.page, l.pager.page + 1) });
+        res.render('watchlist', { q, open, lists });
     } catch (err) {
         console.error('Error fetching watchlist:', err);
         res.status(500).send('Error fetching watchlist data');
-    }
-});
-
-// Tick or untick a show or movie as watched
-app.post('/watchlist/watched', async (req, res) => {
-    const { list, no, watched } = req.body || {};
-    if (!['show', 'movie'].includes(list) || !Number.isInteger(no) || no < 1) return res.status(400).json({ error: 'That cannot be ticked.' });
-    try {
-        await store.setWatched(list, no, watched === true);
-        res.json({ ok: true });
-    } catch (err) {
-        console.error('Error saving a watched tick:', err);
-        res.status(500).json({ error: 'The tick was not saved.' });
     }
 });
 
