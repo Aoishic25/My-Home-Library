@@ -299,7 +299,7 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 
 /* ---- Page header, as on the other pages ---- */
 .top { gap: 1rem; padding: 1.2rem 2.5rem; background: rgba(12, 12, 28, 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
-.top h1 { font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif; font-size: 1.6rem; font-weight: bold; color: #ffd27f; letter-spacing: 0.05em; text-shadow: 0 0 24px rgba(255, 186, 80, 0.9); margin: 0 0.5rem 0 0; }
+.top h1, .topbar h1 { font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif; font-size: 1.6rem; font-weight: bold; color: #ffd27f; letter-spacing: 0.05em; text-shadow: 0 0 24px rgba(255, 186, 80, 0.9); margin: 0 0.5rem 0 0; }
 @media (max-width: 600px) { .top { padding: 1rem 1.2rem; } }
 
 /* ---- On a phone the room and shelf controls fold away behind a button ---- */
