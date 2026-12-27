@@ -16,10 +16,13 @@
     <script src="/theme.js"></script>
 </head>
 <body>
-    <header>
-        <a href="/" class="back-btn">Back</a>
-        <h1>Watchlist</h1>
-    </header>
+    {{> topbar title="Watchlist"}}
+    <form class="find" method="get" action="/watchlist">
+        <input type="hidden" name="tab" id="find-tab" value="{{#if moviesActive}}movies{{else}}cartoons{{/if}}">
+        <input type="search" name="q" value="{{q}}" placeholder="Search this list" aria-label="Search this list">
+        <button type="submit">Search</button>
+        {{#if q}}<a href="/watchlist">Show all</a>{{/if}}
+    </form>
     <div class="tabs">
         <button class="tab-btn {{#if showsActive}}active{{/if}}" onclick="switchTab('cartoons',this)">Cartoons</button>
         <button class="tab-btn {{#if moviesActive}}active{{/if}}" onclick="switchTab('movies',this)">Movies</button>
@@ -32,7 +35,7 @@
                 <thead>
                     <tr>
                         {{#each shows.[0]}}
-                            <th>{{@key}}</th>
+                            <th>{{label @key}}</th>
                         {{/each}}
                     </tr>
                 </thead>
@@ -47,7 +50,7 @@
                 </tbody>
             </table>
             {{else}}
-            <p class="empty">No shows in the watchlist yet</p>
+            <p class="empty">{{#if q}}No shows match{{else}}No shows in the watchlist yet{{/if}}</p>
             {{/if}}
         </div>
         {{#with showsPager}}
@@ -68,7 +71,7 @@
                 <thead>
                     <tr>
                         {{#each movies.[0]}}
-                            <th>{{@key}}</th>
+                            <th>{{label @key}}</th>
                         {{/each}}
                     </tr>
                 </thead>
@@ -83,7 +86,7 @@
                 </tbody>
             </table>
             {{else}}
-            <p class="empty">No movies in the watchlist yet</p>
+            <p class="empty">{{#if q}}No movies match{{else}}No movies in the watchlist yet{{/if}}</p>
             {{/if}}
         </div>
         {{#with moviesPager}}
@@ -103,6 +106,7 @@
             document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
             document.getElementById('tab-'+name).classList.add('active');
             btn.classList.add('active');
+            document.getElementById('find-tab').value=name;
         }
     </script>
 </body>

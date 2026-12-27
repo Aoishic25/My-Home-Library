@@ -239,3 +239,5 @@ tbody tr:hover td{
     th, td { white-space: normal; overflow-wrap: anywhere; padding: 0.5rem 0.4rem; letter-spacing: normal; }
     th:first-child, td:first-child { display: none; }
 }
+
+@media (max-width: 600px) { th { overflow-wrap: normal !important; white-space: nowrap !important; padding-left: 0.3rem !important; padding-right: 0.3rem !important; } }

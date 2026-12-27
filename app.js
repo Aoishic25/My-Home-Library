@@ -6,6 +6,7 @@ const exphbs = require('express-handlebars');
 const mysql = require('mysql2');
 const path=require('path');
 const { createSchema, qualified } = require('./lib/schema');
+const { label } = require('./lib/labels');
 const { createTracker } = require('./lib/tracker/routes');
 const { createStore } = require('./lib/tracker/store');
 const { createAuth } = require('./lib/auth');
@@ -130,6 +131,7 @@ const handlebars = exphbs.create({
     extname: '.hbs',
     defaultLayout: false,
     helpers: {
+        label: (name) => label(name),
         notEqual: function (value1, value2, options) {
             return value1 !== value2 ? options.fn(this) : options.inverse(this);
         },
@@ -175,31 +177,25 @@ app.get('/', async (req, res) => {
     });
 });
 
+// Add Data is one screen: pick a list, fill in its boxes
+const LIST_ORDER = ['shelf', 'collection', 'names', 'writer'];
 app.get('/index', async (req, res) => {
     try {
-        const databases = await schema.databases();
-        res.render('index', { databases });
+        const rank = (name) => (LIST_ORDER.indexOf(name.toLowerCase()) + 1) || LIST_ORDER.length + 1;
+        const databases = (await schema.databases()).filter((d) => d.toLowerCase() !== 'tracker').sort((a, b) => rank(a) - rank(b));
+        const groups = [];
+        for (const name of databases) groups.push({ db: name, tables: await schema.tables(name) });
+        const first = groups.find((g) => g.tables.length);
+        const table = await schema.resolveTable(req.query.db || (first && first.db), req.query.table || (first && first.tables[0]));
+        if (!table) return res.status(400).send('Invalid database or table');
+
+        const columns = await dropdownColumns(table, table.columns.filter((c) => !c.isAutoIncrement));
+        res.render('form', { groups, selectedDB: table.db, selectedTable: table.name, columns });
     } catch (err) {
-        console.error('Error listing databases:', err);
-        res.status(500).send('Error listing databases');
+        console.error('Error building form:', err);
+        res.status(500).send('Error fetching table columns');
     }
 });
-
-// Shared by the POST (database selector) and GET (Back button from form) variants
-async function renderTables(selectedDBInput, res) {
-    try {
-        const selectedDB = await schema.resolveDb(selectedDBInput);
-        if (!selectedDB) return res.status(400).send('Invalid database selected');
-        const tables = await schema.tables(selectedDB);
-        res.render('tables', { selectedDB, tables });
-    } catch (err) {
-        console.error('Error listing tables:', err);
-        res.status(500).send('Error listing tables');
-    }
-}
-
-// Route to display tables in the selected database
-app.post('/tables', (req, res) => renderTables(req.body.database, res));
 
 //set the writers' list in the form as a dropdown box
 const writerDB='Writer';
@@ -218,19 +214,6 @@ const shelfForeignKeys={
     Penguin_Writer:{table:`${writerDB}.Penguin_Author`,column:'Name'},
     Sr_Writer:{table:`${writerDB}.Sr_Author`,column:'Srname'}
 };
-
-app.post('/form', async (req, res) => {
-    try {
-        const table = await schema.resolveTable(req.body.database, req.body.table);
-        if (!table) return res.status(400).send('Invalid database or table');
-
-        const columns = await dropdownColumns(table, table.columns.filter((c) => !c.isAutoIncrement));
-        res.render('form', { selectedDB: table.db, selectedTable: table.name, columns });
-    } catch (err) {
-        console.error('Error building form:', err);
-        res.status(500).send('Error fetching table columns');
-    }
-});
 
 // Turns schema columns into the {Field, isForeignKey, dropdownValues} shape the
 // form template expects. Only the Shelf database has author foreign keys.
@@ -285,24 +268,35 @@ function paginate(total, requested, size) {
     return { total, size, pages, page, offset: (page - 1) * size, paged: pages > 1, hasPrev: page > 1, hasNext: page < pages };
 }
 
+// "Show me the rows with this word in them", for the list pages
+function matching(q, columns) {
+    if (!q) return { where: '', params: [] };
+    return { where: 'WHERE ' + columns.map((c) => `${c} LIKE ?`).join(' OR '), params: columns.map(() => likePattern(q)) };
+}
+const searched = (req) => (req.query.q || '').toString().trim().slice(0, 100);
+
 //Route to fetch Anime and Manga titles, one page of each at a time
 const COLLECTION_PAGE_SIZE = 25;
 app.get('/anime-manga', async (req, res) => {
     try {
-        const [[{ n: animeTotal }]] = await db.query('SELECT COUNT(*) AS n FROM Collection.Anime');
-        const [[{ n: mangaTotal }]] = await db.query('SELECT COUNT(*) AS n FROM Collection.Manga');
+        const q = searched(req);
+        const inAnime = matching(q, ['Name', 'Japanese']);
+        const inManga = matching(q, ['Name', 'Japanese', 'Hepburn', 'Writer']);
+        const [[{ n: animeTotal }]] = await db.query(`SELECT COUNT(*) AS n FROM Collection.Anime ${inAnime.where}`, inAnime.params);
+        const [[{ n: mangaTotal }]] = await db.query(`SELECT COUNT(*) AS n FROM Collection.Manga ${inManga.where}`, inManga.params);
         const anime = paginate(animeTotal, req.query.apage, COLLECTION_PAGE_SIZE);
         const manga = paginate(mangaTotal, req.query.mpage, COLLECTION_PAGE_SIZE);
         const tab = req.query.tab === 'manga' ? 'manga' : 'anime';
 
         const [animeRows] = await db.query(
-            'SELECT * FROM Collection.Anime ORDER BY No LIMIT ? OFFSET ?', [anime.size, anime.offset]);
+            `SELECT * FROM Collection.Anime ${inAnime.where} ORDER BY No LIMIT ? OFFSET ?`, [...inAnime.params, anime.size, anime.offset]);
         const [mangaRows] = await db.query(
-            'SELECT * FROM Collection.Manga ORDER BY No LIMIT ? OFFSET ?', [manga.size, manga.offset]);
+            `SELECT * FROM Collection.Manga ${inManga.where} ORDER BY No LIMIT ? OFFSET ?`, [...inManga.params, manga.size, manga.offset]);
 
         //Each pager link keeps the other tab's page so switching tabs doesn't reset it
-        const link = (t, a, m) => `/anime-manga?tab=${t}&apage=${a}&mpage=${m}`;
+        const link = (t, a, m) => `/anime-manga?tab=${t}&apage=${a}&mpage=${m}&q=${encodeURIComponent(q)}`;
         res.render('anime-manga', {
+            q,
             anime: animeRows,
             manga: mangaRows,
             animeActive: tab === 'anime',
@@ -319,20 +313,23 @@ app.get('/anime-manga', async (req, res) => {
 //Route to fetch Show and Movie titles, one page of each at a time
 app.get('/watchlist', async (req, res) => {
     try {
-        const [[{ n: showsTotal }]] = await db.query('SELECT COUNT(*) AS n FROM Collection.Shows');
-        const [[{ n: moviesTotal }]] = await db.query('SELECT COUNT(*) AS n FROM Collection.Movies');
+        const q = searched(req);
+        const found = matching(q, ['Title']);
+        const [[{ n: showsTotal }]] = await db.query(`SELECT COUNT(*) AS n FROM Collection.Shows ${found.where}`, found.params);
+        const [[{ n: moviesTotal }]] = await db.query(`SELECT COUNT(*) AS n FROM Collection.Movies ${found.where}`, found.params);
         const shows = paginate(showsTotal, req.query.spage, COLLECTION_PAGE_SIZE);
         const movies = paginate(moviesTotal, req.query.mpage, COLLECTION_PAGE_SIZE);
         const tab = req.query.tab === 'movies' ? 'movies' : 'cartoons';
 
         const [showRows] = await db.query(
-            'SELECT * FROM Collection.Shows ORDER BY No LIMIT ? OFFSET ?', [shows.size, shows.offset]);
+            `SELECT * FROM Collection.Shows ${found.where} ORDER BY No LIMIT ? OFFSET ?`, [...found.params, shows.size, shows.offset]);
         const [movieRows] = await db.query(
-            'SELECT * FROM Collection.Movies ORDER BY No LIMIT ? OFFSET ?', [movies.size, movies.offset]);
+            `SELECT * FROM Collection.Movies ${found.where} ORDER BY No LIMIT ? OFFSET ?`, [...found.params, movies.size, movies.offset]);
 
         //Each pager link keeps the other tab's page so switching tabs doesn't reset it
-        const link = (t, s, m) => `/watchlist?tab=${t}&spage=${s}&mpage=${m}`;
+        const link = (t, s, m) => `/watchlist?tab=${t}&spage=${s}&mpage=${m}&q=${encodeURIComponent(q)}`;
         res.render('watchlist', {
+            q,
             shows: showRows,
             movies: movieRows,
             showsActive: tab === 'cartoons',
@@ -360,10 +357,11 @@ app.get('/fetch-names', async (req, res) => {
         return res.status(400).json({ error: 'Invalid table selected.' });
     }
     try {
-        const [[{ n }]] = await db.query(`SELECT COUNT(*) AS n FROM Names.${table}`);
+        const found = matching(searched(req), table === 'Latin' ? ['Phrase', 'Meanings'] : ['Name', 'Meanings']);
+        const [[{ n }]] = await db.query(`SELECT COUNT(*) AS n FROM Names.${table} ${found.where}`, found.params);
         const p = paginate(n, req.query.page, NAMES_PAGE_SIZE);
         const [rows] = await db.query(
-            `SELECT * FROM Names.${table} ORDER BY ${NAMES_ORDER[table]} LIMIT ? OFFSET ?`, [p.size, p.offset]);
+            `SELECT * FROM Names.${table} ${found.where} ORDER BY ${NAMES_ORDER[table]} LIMIT ? OFFSET ?`, [...found.params, p.size, p.offset]);
         res.json({ rows, total: p.total, page: p.page, pages: p.pages, size: p.size });
     } catch (err) {
         console.error('Error fetching names:', err);
@@ -372,10 +370,8 @@ app.get('/fetch-names', async (req, res) => {
 });
 
 // GET — Back button from form.hbs
-app.get('/tables', (req, res) => {
-    if (!req.query.db) return res.redirect('/index');
-    renderTables(req.query.db, res);
-});
+// old bookmarks
+app.get('/tables', (req, res) => res.redirect('/index'));
 
 // ---------------------------------------------------------------------------
 // Row browser: paginated, searchable, sortable view of any whitelisted table,

@@ -16,10 +16,7 @@
     <script src="/theme.js"></script>
 </head>
 <body>
-    <nav>
-        <a href="/">Back</a>
-    </nav>
-    <h1>Search Everything</h1>
+    {{> topbar title="Search Everything"}}
     <form id="search-form" method="get" action="/search">
         <label for="q">Search your books, notes, anime, names and authors:</label>
         <input type="search" id="q" name="q" value="{{q}}" placeholder="e.g. egypt" autofocus required minlength="2">

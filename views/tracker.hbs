@@ -16,19 +16,24 @@
     <script src="/theme.js"></script>
 </head>
 <body>
+    {{> topbar title="Book Tracker"}}
     <nav class="navbar">
-        <a href="/">Back</a>
-        <h1>Book Tracker</h1>
         <a href="/tracker/bookcase">Bookcase</a>
         <a href="/tracker/stats">My Reading</a>
         <a href="/tracker/scan">Scan a book</a>
         <a href="/tracker/wishlist">Wishlist</a>
-        <a href="/tracker/reviews">My reviews</a>
-        <a href="/tracker/mosaic">Reading mosaic</a>
-        <a href="/tracker/year">Year in review</a>
+        <details class="more"{{#if error}} open{{else}}{{#unless books.length}}{{#if allActive}} open{{/if}}{{/unless}}{{/if}}>
+            <summary>More, sync and import</summary>
+            <div class="more-links">
+                <a href="/tracker/reviews">My reviews</a>
+                <a href="/tracker/mosaic">Reading mosaic</a>
+                <a href="/tracker/year">Year in review</a>
+                <a href="/tracker/recap">Reading recap</a>
+            </div>
         <form action="/tracker/sync" method="post" class="sync" onsubmit="this.querySelector('button').disabled=true">
-            <input type="text" name="profile" value="{{profile}}" required
-                   placeholder="Link to your Goodreads My Books page" aria-label="Goodreads profile link">
+            <label for="profile">Your Goodreads My Books link</label>
+            <input type="text" id="profile" name="profile" value="{{profile}}" required
+                   placeholder="Link to your Goodreads My Books page">
             <button type="submit">Sync</button>
         </form>
         <form id="import" class="import">
@@ -36,6 +41,7 @@
             <input type="file" id="csv" accept=".csv,text/csv" required>
             <button type="submit">Import</button>
         </form>
+        </details>
     </nav>
 
     <main class="panel">
@@ -45,7 +51,7 @@
 
         {{#if allActive}}{{#unless books.length}}
         <p class="notice">To add your books, open <em>My Books</em> on the Goodreads website, choose <em>Import and export</em>,
-            then <em>Export Library</em>. Pick the downloaded file above and press <em>Import</em>. After that, <em>Sync</em>
+            then <em>Export Library</em>. Pick the downloaded file under <em>More, sync and import</em> and press <em>Import</em>. After that, <em>Sync</em>
             brings in new books and changes.</p>
         {{/unless}}{{/if}}
 

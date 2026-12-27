@@ -18,12 +18,13 @@
 </head>
 
 <body>
+    {{> topbar title="In this list"}}
     <nav class="navbar">
-        <a href="/tables?db={{db}}">Exit</a>
-        <a href="/search">Back to Search</a>
+        <a href="/index?db={{db}}&table={{table}}">Add to this list</a>
+        <a href="/search">Search</a>
     </nav>
     <main class="panel">
-        <h1>{{db}} &rsaquo; {{table}}</h1>
+        <h1>{{label table}}</h1>
         <p class="sub">{{total}} row(s){{#if q}} matching "{{q}}"{{/if}}</p>
 
         <form class="filter" method="get" action="/rows">
@@ -41,7 +42,7 @@
                 <thead>
                     <tr>
                         {{#each columns}}
-                        <th><a href="{{this.sortUrl}}">{{this.name}} {{this.sorted}}</a></th>
+                        <th><a href="{{this.sortUrl}}">{{label this.name}} {{this.sorted}}</a></th>
                         {{/each}}
                         {{#if editable}}<th class="actions">Actions</th>{{/if}}
                     </tr>

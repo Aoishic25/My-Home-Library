@@ -7,7 +7,8 @@ const path = require('node:path');
 test('no page or browser script links to localhost', () => {
     for (const folder of ['views', 'scripts']) {
         const dir = path.join(__dirname, '..', folder);
-        for (const name of fs.readdirSync(dir)) {
+        for (const name of fs.readdirSync(dir, { recursive: true })) {
+            if (fs.statSync(path.join(dir, name)).isDirectory()) continue;
             assert.doesNotMatch(fs.readFileSync(path.join(dir, name), 'utf8'), /localhost|127\.0\.0\.1/, `${folder}/${name}`);
         }
     }

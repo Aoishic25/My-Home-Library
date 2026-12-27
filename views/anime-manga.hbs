@@ -17,10 +17,14 @@
     <script src="/theme.js"></script>
 </head>
 <body>
-    <header>
-        <a href="/" class="back-btn">Back</a>
-        <h1>Anime &amp; Manga</h1>
-    </header>
+    {{> topbar title="Anime & Manga"}}
+
+    <form class="find" method="get" action="/anime-manga">
+        <input type="hidden" name="tab" id="find-tab" value="{{#if mangaActive}}manga{{else}}anime{{/if}}">
+        <input type="search" name="q" value="{{q}}" placeholder="Search this list" aria-label="Search this list">
+        <button type="submit">Search</button>
+        {{#if q}}<a href="/anime-manga">Show all</a>{{/if}}
+    </form>
 
     <div class="tabs">
         <button class="tab-btn {{#if animeActive}}active{{/if}}" onclick="switchTab('anime',this)">Anime</button>
@@ -131,6 +135,8 @@
             document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
             document.getElementById('tab-'+name).classList.add('active');
             btn.classList.add('active');
+            if (name==='anime'||name==='manga') document.getElementById('find-tab').value=name;
+            document.querySelector('.find').hidden=name==='now'||name==='next';
         }
     </script>
     <script src="/roulette.js"></script>
