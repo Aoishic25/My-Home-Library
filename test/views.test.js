@@ -13,3 +13,12 @@ test('no page or browser script links to localhost', () => {
         }
     }
 });
+
+// A typo in a template only shows when the page is opened, so read them all here
+test('every page template can be read', () => {
+    const Handlebars = require('handlebars');
+    const views = path.join(__dirname, '..', 'views');
+    for (const name of fs.readdirSync(views, { recursive: true })) {
+        if (name.endsWith('.hbs')) assert.doesNotThrow(() => Handlebars.precompile(fs.readFileSync(path.join(views, name), 'utf8')), name);
+    }
+});

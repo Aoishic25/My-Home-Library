@@ -15,6 +15,7 @@ const { buildReport, createHealthRouter } = require('./lib/health');
 const { buildDashboard } = require('./lib/dashboard');
 const { createRouletteRouter } = require('./lib/roulette');
 const { createShareRouter } = require('./lib/share');
+const { addToTracker, shelfBook } = require('./lib/shelfbook');
 const { organise, snippet } = require('./lib/search');
 
 const app = express();
@@ -190,7 +191,8 @@ app.get('/index', async (req, res) => {
         if (!table) return res.status(400).send('Invalid database or table');
 
         const columns = await dropdownColumns(table, table.columns.filter((c) => !c.isAutoIncrement));
-        res.render('form', { groups, selectedDB: table.db, selectedTable: table.name, columns });
+        const isBook = !!shelfBook(table, Object.fromEntries(columns.map((c) => [c.Field, 'x'])));
+        res.render('form', { groups, selectedDB: table.db, selectedTable: table.name, columns, isBook });
     } catch (err) {
         console.error('Error building form:', err);
         res.status(500).send('Error fetching table columns');
@@ -252,7 +254,16 @@ app.post('/submit', async (req, res) => {
         }
 
         await db.query(`INSERT INTO ${qualified(table)} SET ?`, [formData]);
-        res.json({ message: 'Data submitted successfully!', messageType: 'success' });
+        // a book on a shelf list is put in the Book Tracker too; the row stays saved even if that fails
+        let also = '';
+        const book = shelfBook(table, formData, req.body.status);
+        if (book) {
+            also = await addToTracker(store, book).catch((err) => {
+                console.error('Error adding the book to the tracker:', err);
+                return 'It could not be added to Book Tracker.';
+            });
+        }
+        res.json({ message: `Data submitted successfully!${also && ` ${also}`}`, messageType: 'success' });
     } catch (err) {
         console.error('Error submitting data:', err);
         res.json({ message: 'Error submitting data', messageType: 'error' });

@@ -29,24 +29,33 @@
         {{/each}}
     </div>
 
+    <div id="status" role="status"></div>
+
     {{#each lists}}
     <div id="tab-{{this.tab}}" class="tab-content {{#if this.active}}active{{/if}}">
         <div class="table-wrap">
             {{#if this.rows.length}}
-            <table>
+            <table data-db="Collection" data-table="{{this.table}}">
                 <thead>
                     <tr>
                         {{#each this.rows.[0]}}
                             <th>{{label @key}}</th>
                         {{/each}}
+                        <th class="actions">Change</th>
                     </tr>
                 </thead>
                 <tbody>
                     {{#each this.rows}}
-                        <tr>
+                        <tr data-key='{"No":{{this.No}} }' data-name="{{this.Title}}">
                             {{#each this}}
-                                <td>{{this}}</td>
+                                <td data-col="{{@key}}" data-label="{{label @key}}" data-readonly="{{eq @key "No"}}" data-value="{{this}}">{{this}}</td>
                             {{/each}}
+                            <td class="actions">
+                                <button type="button" class="edit">Edit</button>
+                                <button type="button" class="save" hidden>Save</button>
+                                <button type="button" class="cancel" hidden>Cancel</button>
+                                <button type="button" class="delete">Delete</button>
+                            </td>
                         </tr>
                     {{/each}}
                 </tbody>
@@ -72,7 +81,12 @@
             document.getElementById('tab-'+name).classList.add('active');
             btn.classList.add('active');
             document.getElementById('find-tab').value=name;
+            // so that a reload after a change comes back to this tab
+            const url=new URL(location.href);
+            url.searchParams.set('tab',name);
+            history.replaceState(null,'',url);
         }
     </script>
+    <script src="/rowedit.js"></script>
 </body>
 </html>
