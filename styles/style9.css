@@ -93,3 +93,17 @@ td.actions button { padding: 0.25rem 0.6rem; }
     th, td { padding: 0.45rem 0.35rem; }
     td.actions button:not([hidden]) { display: block; width: 100%; margin: 0 0 0.3rem; }
 }
+
+/* a phone has no room for columns: each row is a card, its boxes named one under the other */
+@media (max-width: 600px) {
+    table, tbody, tbody tr, tbody td { display: block; }
+    thead, thead tr { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; }
+    thead th { border: 0; padding: 0.3rem 0; }
+    thead th.actions { display: none; }
+    tbody tr { padding: 0.6rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+    tbody td { display: flex; gap: 0.6rem; border: 0; padding: 0.15rem 0; overflow-wrap: anywhere; }
+    tbody td[data-label]::before { content: attr(data-label); flex: 0 0 6.5rem; opacity: 0.65; }
+    tbody td input { flex: 1; min-width: 0; }
+    td.actions { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
+    td.actions button:not([hidden]) { display: inline-block; width: auto; margin: 0; }
+}

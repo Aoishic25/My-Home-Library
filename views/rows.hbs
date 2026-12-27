@@ -51,7 +51,7 @@
                     {{#each rows}}
                     <tr data-key="{{this.key}}">
                         {{#each this.cells}}
-                        <td data-col="{{this.name}}" data-readonly="{{this.readonly}}" data-value="{{this.value}}"
+                        <td data-label="{{label this.name}}" data-col="{{this.name}}" data-readonly="{{this.readonly}}" data-value="{{this.value}}"
                             data-null="{{this.isNull}}">{{#if this.isNull}}<span
                                 class="null">&mdash;</span>{{else}}{{this.value}}{{/if}}</td>
                         {{/each}}
