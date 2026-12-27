@@ -533,11 +533,17 @@ body.ink-room::before, body.ink-room::after { display: none !important; }
 .year-mark span { writing-mode: vertical-rl; transform: rotate(180deg); padding: 10px 3px; border-radius: 4px; font: bold 0.8rem Georgia, 'Times New Roman', serif; letter-spacing: 0.12em; color: #3a2b0b; background: linear-gradient(135deg, #f7e3a1, #c79f45 45%, #f2d884 60%, #a8822f); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5); }
 .wood-ink .year-mark span { background: #fff; color: #1b1b1b; border: 1.5px solid #1b1b1b; box-shadow: none; }
 
-/* ---- a phone: one Menu button, and each shelf's name beside its Options ---- */
+/* ---- one Menu button holds the links and the room's dropdowns ---- */
+.top #menu { display: inline-block; }
+.top #menu[aria-expanded="true"] { background: rgba(255, 255, 255, 0.22); }
+.top:not(.menu-open) .links, .top:not(.menu-open) > .jump, .top:not(.menu-open) > #room-options, .top:not(.menu-open) > .room { display: none; }
+.top.menu-open .links { display: flex; flex-wrap: wrap; gap: 0.5rem; width: 100%; order: 1; }
+.top.menu-open > .jump, .top.menu-open > .room { order: 2; }
+.top.menu-open > .room { margin-left: 0; }
+
+/* ---- a phone: each shelf's name beside its Options ---- */
 @media (max-width: 600px) {
-    .top:not(.menu-open) .links, .top:not(.menu-open) > .jump, .top:not(.menu-open) > #room-options, .top:not(.menu-open) > .room { display: none; }
-    .top.menu-open .links { display: flex; flex-wrap: wrap; gap: 0.5rem; width: 100%; order: 1; }
-    .top.menu-open > .jump, .top.menu-open > #room-options, .top.menu-open > .room { order: 2; }
+    .top.menu-open > #room-options { order: 2; }
     .top #menu { margin-left: auto; }
     .top .finder { flex: 1 1 100%; }
     .top .finder input { flex: 1; width: 100%; }

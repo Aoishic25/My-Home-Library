@@ -259,3 +259,6 @@ button:active{
 optgroup, option { background: #2a100c; color: #f5e6e0; }
 .see { margin-top: 1.2rem; text-align: center; font-size: 0.85rem; }
 .see a { color: #ff9a7a; }
+
+#statusMessage.duplicate { background: #78350f; border: 1px solid #fcd34d; color: #fff; }
+#statusMessage.duplicate button { margin-top: 0.6rem; width: auto; padding: 0.4rem 1rem; }
