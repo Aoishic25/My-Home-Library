@@ -18,93 +18,52 @@
 <body>
     {{> topbar title="Watchlist"}}
     <form class="find" method="get" action="/watchlist">
-        <input type="hidden" name="tab" id="find-tab" value="{{#if moviesActive}}movies{{else}}cartoons{{/if}}">
+        <input type="hidden" name="tab" id="find-tab" value="{{open}}">
         <input type="search" name="q" value="{{q}}" placeholder="Search this list" aria-label="Search this list">
         <button type="submit">Search</button>
-        {{#if left}}<input type="hidden" name="left" value="1">{{/if}}
         {{#if q}}<a href="/watchlist">Show all</a>{{/if}}
-        <label class="only"><input type="checkbox" id="left"{{#if left}} checked{{/if}}> Only what’s left to watch</label>
     </form>
     <div class="tabs">
-        <button class="tab-btn {{#if showsActive}}active{{/if}}" onclick="switchTab('cartoons',this)">Cartoons</button>
-        <button class="tab-btn {{#if moviesActive}}active{{/if}}" onclick="switchTab('movies',this)">Movies</button>
+        {{#each lists}}
+        <button class="tab-btn {{#if this.active}}active{{/if}}" onclick="switchTab('{{this.tab}}',this)">{{this.name}}</button>
+        {{/each}}
     </div>
 
-    <div id="tab-cartoons" class="tab-content {{#if showsActive}}active{{/if}}">
+    {{#each lists}}
+    <div id="tab-{{this.tab}}" class="tab-content {{#if this.active}}active{{/if}}">
         <div class="table-wrap">
-            {{#if shows.length}}
+            {{#if this.rows.length}}
             <table>
                 <thead>
                     <tr>
-                        {{#each shows.[0].cells}}
+                        {{#each this.rows.[0]}}
                             <th>{{label @key}}</th>
                         {{/each}}
-                        <th>Watched</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {{#each shows}}
-                        <tr{{#if this.seen}} class="watched"{{/if}}>
-                            {{#each this.cells}}
+                    {{#each this.rows}}
+                        <tr>
+                            {{#each this}}
                                 <td>{{this}}</td>
                             {{/each}}
-                            <td><input type="checkbox" class="seen" data-list="show" data-no="{{this.no}}" aria-label="Watched"{{#if this.seen}} checked{{/if}}></td>
                         </tr>
                     {{/each}}
                 </tbody>
             </table>
             {{else}}
-            <p class="empty">{{#if q}}No shows match{{else}}{{#if left}}Every show is ticked{{else}}No shows in the watchlist yet{{/if}}{{/if}}</p>
+            <p class="empty">{{#if @root.q}}No {{this.none}} match{{else}}No {{this.none}} in the watchlist yet{{/if}}</p>
             {{/if}}
         </div>
-        {{#with showsPager}}
-        {{#if paged}}
-        <nav class="pager" aria-label="Cartoons pages">
-            {{#if hasPrev}}<a href="{{prevUrl}}">&larr; Prev</a>{{else}}<span></span>{{/if}}
-            <span>Page {{page}} of {{pages}} &middot; {{total}} total</span>
-            {{#if hasNext}}<a href="{{nextUrl}}">Next &rarr;</a>{{else}}<span></span>{{/if}}
+        {{#if this.pager.paged}}
+        <nav class="pager" aria-label="{{this.name}} pages">
+            {{#if this.pager.hasPrev}}<a href="{{this.pager.prevUrl}}">&larr; Prev</a>{{else}}<span></span>{{/if}}
+            <span>Page {{this.pager.page}} of {{this.pager.pages}} &middot; {{this.pager.total}} total</span>
+            {{#if this.pager.hasNext}}<a href="{{this.pager.nextUrl}}">Next &rarr;</a>{{else}}<span></span>{{/if}}
         </nav>
         {{/if}}
-        {{/with}}
     </div>
-
-    <div id="tab-movies" class="tab-content {{#if moviesActive}}active{{/if}}">
-        <div class="table-wrap">
-            {{#if movies.length}}
-            <table>
-                <thead>
-                    <tr>
-                        {{#each movies.[0].cells}}
-                            <th>{{label @key}}</th>
-                        {{/each}}
-                        <th>Watched</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {{#each movies}}
-                        <tr{{#if this.seen}} class="watched"{{/if}}>
-                            {{#each this.cells}}
-                                <td>{{this}}</td>
-                            {{/each}}
-                            <td><input type="checkbox" class="seen" data-list="movie" data-no="{{this.no}}" aria-label="Watched"{{#if this.seen}} checked{{/if}}></td>
-                        </tr>
-                    {{/each}}
-                </tbody>
-            </table>
-            {{else}}
-            <p class="empty">{{#if q}}No movies match{{else}}{{#if left}}Every movie is ticked{{else}}No movies in the watchlist yet{{/if}}{{/if}}</p>
-            {{/if}}
-        </div>
-        {{#with moviesPager}}
-        {{#if paged}}
-        <nav class="pager" aria-label="Movies pages">
-            {{#if hasPrev}}<a href="{{prevUrl}}">&larr; Prev</a>{{else}}<span></span>{{/if}}
-            <span>Page {{page}} of {{pages}} &middot; {{total}} total</span>
-            {{#if hasNext}}<a href="{{nextUrl}}">Next &rarr;</a>{{else}}<span></span>{{/if}}
-        </nav>
-        {{/if}}
-        {{/with}}
-    </div>
+    {{/each}}
 
     <script>
         function switchTab(name,btn){
@@ -114,23 +73,6 @@
             btn.classList.add('active');
             document.getElementById('find-tab').value=name;
         }
-        document.getElementById('left').onchange=(event)=>{
-            const url=new URL(location.href);
-            url.searchParams.set('tab',document.getElementById('find-tab').value);
-            url.searchParams.delete('spage');
-            url.searchParams.delete('mpage');
-            if(event.target.checked) url.searchParams.set('left','1'); else url.searchParams.delete('left');
-            location.href=url;
-        };
-        document.querySelectorAll('.seen').forEach(box=>box.onchange=async()=>{
-            box.disabled=true;
-            const res=await fetch('/watchlist/watched',{method:'POST',headers:{'Content-Type':'application/json'},
-                body:JSON.stringify({list:box.dataset.list,no:Number(box.dataset.no),watched:box.checked})}).catch(()=>null);
-            box.disabled=false;
-            if(res&&res.ok) return box.closest('tr').classList.toggle('watched',box.checked);
-            box.checked=!box.checked;
-            alert('The tick was not saved.');
-        });
     </script>
 </body>
 </html>

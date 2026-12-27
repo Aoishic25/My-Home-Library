@@ -61,41 +61,86 @@
             : el('span', { className: 'nocover', textContent: b.title })));
     }
 
+    // A cover ready to draw, or null if it cannot be had (the picture can only be saved if the site allows its use)
+    const loadCover = (src) => new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const image = new Image();
+        image.crossOrigin = 'anonymous';
+        image.referrerPolicy = 'no-referrer';
+        image.onload = () => resolve(image);
+        image.onerror = () => resolve(null);
+        image.src = src;
+    });
+
+    // The columns that make the covers largest in the space given
+    function grid(count, width, height, gap) {
+        let best = { columns: 1, w: 0 };
+        for (let columns = 1; columns <= count; columns++) {
+            const rows = Math.ceil(count / columns);
+            const w = Math.min((width - gap * (columns - 1)) / columns, (height - gap * (rows - 1)) / rows / 1.5);
+            if (w > best.w) best = { columns, w };
+        }
+        return best;
+    }
+
     // A tall picture in the same colouring-page spirit, drawn on a canvas so it can be saved
-    function picture() {
+    async function picture() {
+        const books = data.covers.slice(0, 60);
+        const images = await Promise.all(books.map((b) => loadCover(b.cover)));
         const W = 1080, H = 1350;
         const c = Object.assign(document.createElement('canvas'), { width: W, height: H });
         const g = c.getContext('2d');
+        const fit = (text, width) => { let t = text; while (g.measureText(t).width > width && t.length > 4) t = `${t.slice(0, -2)}…`; return t; };
         g.fillStyle = '#fffdf8'; g.fillRect(0, 0, W, H);
         g.strokeStyle = '#1b1b1b'; g.lineWidth = 4; g.strokeRect(36, 36, W - 72, H - 72);
         g.lineWidth = 1.5; g.strokeRect(52, 52, W - 104, H - 104);
         g.fillStyle = '#1b1b1b'; g.textAlign = 'center';
-        g.font = '110px Georgia, serif'; g.fillText(String(data.year), W / 2, 190);
-        g.font = '40px Georgia, serif'; g.fillText('in books', W / 2, 250);
-        let y = 340;
-        for (const [big, small] of facts(data).slice(0, 7)) {
-            g.font = 'bold 54px Georgia, serif';
-            let text = big;
-            while (g.measureText(text).width > W - 200 && text.length > 4) text = `${text.slice(0, -2)}…`;
-            g.fillText(text, W / 2, y);
-            g.font = '30px Georgia, serif'; g.fillStyle = '#555';
-            g.fillText(small.length > 60 ? `${small.slice(0, 58)}…` : small, W / 2, y + 42);
-            g.fillStyle = '#1b1b1b';
-            y += 110;
-        }
+        g.font = '100px Georgia, serif'; g.fillText(String(data.year), W / 2, 165);
+        g.font = '38px Georgia, serif'; g.fillText('in books', W / 2, 218);
+
+        const top = 255, width = W - 160, height = 600, gap = 14;
+        const { columns, w } = grid(books.length, width, height, gap);
+        const h = w * 1.5, rows = Math.ceil(books.length / columns);
+        const down = top + (height - (rows * h + (rows - 1) * gap)) / 2;
+        books.forEach((book, i) => {
+            const row = Math.floor(i / columns);
+            const inRow = Math.min(columns, books.length - row * columns);
+            const x = (W - (inRow * w + (inRow - 1) * gap)) / 2 + (i - row * columns) * (w + gap);
+            const y = down + row * (h + gap);
+            const image = images[i];
+            if (image) {
+                // trimmed to the same shape, not stretched
+                const sw = Math.min(image.width, image.height / 1.5), sh = sw * 1.5;
+                g.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, x, y, w, h);
+            } else {
+                g.fillStyle = '#ece6da'; g.fillRect(x, y, w, h);
+                g.fillStyle = '#1b1b1b'; g.font = `${Math.max(10, w / 9)}px Georgia, serif`;
+                g.fillText(fit(book.title, w - 8), x + w / 2, y + h / 2);
+            }
+            g.strokeStyle = '#1b1b1b'; g.lineWidth = 2; g.strokeRect(x, y, w, h);
+        });
+
+        // six facts, two beside each other
+        facts(data).slice(0, 6).forEach(([big, small], i) => {
+            const x = i % 2 ? W * 0.72 : W * 0.28, y = 915 + Math.floor(i / 2) * 90;
+            g.fillStyle = '#1b1b1b'; g.font = 'bold 36px Georgia, serif'; g.fillText(fit(big, 440), x, y);
+            g.fillStyle = '#555'; g.font = '22px Georgia, serif'; g.fillText(fit(small, 450), x, y + 30);
+        });
+
         const peak = Math.max(1, ...data.months.map((m) => m.books));
-        const base = H - 130, slot = (W - 240) / 12;
+        const base = H - 100, slot = (W - 240) / 12;
         data.months.forEach((m, i) => {
-            const h = Math.max(4, m.books / peak * 110);
+            const bar = Math.max(4, m.books / peak * 70);
             g.fillStyle = '#fff'; g.strokeStyle = '#1b1b1b'; g.lineWidth = 2.5;
-            g.fillRect(120 + i * slot + 6, base - h, slot - 12, h); g.strokeRect(120 + i * slot + 6, base - h, slot - 12, h);
-            g.fillStyle = '#1b1b1b'; g.font = '24px Georgia, serif'; g.fillText(m.name[0], 120 + i * slot + slot / 2, base + 34);
+            g.fillRect(120 + i * slot + 6, base - bar, slot - 12, bar); g.strokeRect(120 + i * slot + 6, base - bar, slot - 12, bar);
+            g.fillStyle = '#1b1b1b'; g.font = '22px Georgia, serif'; g.fillText(m.name[0], 120 + i * slot + slot / 2, base + 28);
         });
         return c;
     }
 
     async function share() {
-        const blob = await new Promise((resolve) => picture().toBlob(resolve, 'image/png'));
+        const drawn = await picture();
+        const blob = await new Promise((resolve) => drawn.toBlob(resolve, 'image/png'));
         const file = new File([blob], `my-${data.year}-in-books.png`, { type: 'image/png' });
         if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) { // a phone; a computer saves it
             try { await navigator.share({ files: [file], title: `My ${data.year} in books` }); return; } catch (err) { if (err.name === 'AbortError') return; }
