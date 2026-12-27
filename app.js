@@ -6,7 +6,7 @@ const exphbs = require('express-handlebars');
 const mysql = require('mysql2');
 const path=require('path');
 const { createSchema, qualified } = require('./lib/schema');
-const { label } = require('./lib/labels');
+const { label, missingBoxes } = require('./lib/labels');
 const { createTracker } = require('./lib/tracker/routes');
 const { createStore } = require('./lib/tracker/store');
 const { createAuth } = require('./lib/auth');
@@ -238,6 +238,8 @@ app.post('/submit', async (req, res) => {
         if (!table) return res.json({ message: 'Invalid database or table', messageType: 'error' });
 
         const formData = pickColumns(req.body, table);
+        const missing = missingBoxes(table.columns, formData);
+        if (missing) return res.json({ message: missing, messageType: 'error' });
         if (Object.keys(formData).length === 0) {
             return res.json({ message: 'No data to insert', messageType: 'error' });
         }
