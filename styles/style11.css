@@ -223,7 +223,6 @@ body[data-paper="hearts"]::before, body[data-paper="dots"]::before { opacity: 0.
 .front::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.3) 4%, transparent 9%, transparent 70%, rgba(255, 255, 255, 0.1)); }
 .back { transform: rotateY(180deg) translateZ(calc(var(--vd) / 2)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7rem; padding: 1.2rem; text-align: center; font-family: Georgia, 'Times New Roman', serif; box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.35); }
 .back strong { font-size: 1.15rem; line-height: 1.25; }
-.back .stars { color: #ffd66b; text-shadow: 0 1px 2px #000; font-size: 1.2rem; }
 .back small { opacity: 0.75; border-top: 1px solid; padding-top: 0.5rem; }
 .spine-side { width: var(--vd); height: var(--vh); transform: rotateY(-90deg) translateZ(calc(var(--vw) / 2)); display: flex; align-items: center; justify-content: center; color: var(--ink); background: var(--cloth) center / cover; box-shadow: inset 6px 0 10px rgba(255, 255, 255, 0.15), inset -8px 0 12px rgba(0, 0, 0, 0.45); }
 .spine-side span { writing-mode: vertical-rl; max-height: 90%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: bold; font-size: 0.85rem; }
@@ -524,11 +523,8 @@ body.ink-room::before, body.ink-room::after { display: none !important; }
 .ink-room .item:focus-visible, .ink-room .item.picked { filter: drop-shadow(0 0 5px #e0a800); }
 @media (max-width: 600px) { .case.wood-ink { margin: 20px 14px 28px; } }
 
-/* ---- ratings and year markers ---- */
+/* ---- year markers ---- */
 .links { display: contents; }
-.spine .stars { flex: none; writing-mode: horizontal-tb; font-size: calc(10px * var(--s)); line-height: 1; color: inherit; text-overflow: clip; }
-.spine.pictured .stars, .face .stars { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); padding: 1px 3px; border-radius: 3px; background: rgba(0, 0, 0, 0.7); color: #ffd27f; }
-.face .stars { font-size: calc(11px * var(--s)); }
 .year-mark { display: flex; align-items: flex-end; height: var(--row); margin: 0 4px var(--plank) 8px; }
 .year-mark span { writing-mode: vertical-rl; transform: rotate(180deg); padding: 10px 3px; border-radius: 4px; font: bold 0.8rem Georgia, 'Times New Roman', serif; letter-spacing: 0.12em; color: #3a2b0b; background: linear-gradient(135deg, #f7e3a1, #c79f45 45%, #f2d884 60%, #a8822f); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5); }
 .wood-ink .year-mark span { background: #fff; color: #1b1b1b; border: 1.5px solid #1b1b1b; box-shadow: none; }
