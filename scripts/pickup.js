@@ -37,7 +37,6 @@ window.Pickup = (() => {
         const back = el('div', 'side back',
             text('strong', '', book.title),
             text('span', '', book.author),
-            text('span', 'stars', book.rating ? '★'.repeat(book.rating) + '☆'.repeat(5 - book.rating) : ''),
             text('span', '', book.pages ? `${book.pages} pages` : ''),
             text('small', '', look.shelf));
         const spine = el('div', 'side spine-side', text('span', '', book.title));

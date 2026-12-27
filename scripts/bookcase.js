@@ -158,10 +158,6 @@
         node.style.setProperty('--h', h);
         if (book.status === 'read') node.classList.add('done'); // coloured in, in the ink drawing
         if (book.signed) node.title += ' (signed)';
-        if (book.status === 'read' && book.rating) { // your stars, at the foot of the book
-            node.title += ` — you gave it ${book.rating} of 5`;
-            node.append(el('span', { className: 'stars', textContent: `★${book.rating}` }));
-        }
         if (book.page) { // a bookmark ribbon, while you are part way through
             const of = book.pages ? ` of ${book.pages} (${Math.min(100, Math.round(book.page / book.pages * 100))}%)` : '';
             node.title += ` — you are on page ${book.page}${of}`;
