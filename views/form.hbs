@@ -102,12 +102,19 @@
 
             const formData = new FormData(this);
 
+            // a book can take a few seconds while its cover is looked for
+            const button = document.getElementById('submitButton');
+            button.disabled = true;
+            button.textContent = 'Adding…';
+            const done = () => { button.disabled = false; button.textContent = 'Add'; };
+
             fetch('/submit', {
                 method: 'POST',
                 body: new URLSearchParams(formData)
             })
                 .then(response => response.json())
                 .then(data => {
+                    done();
                     const statusMessageElement = document.getElementById('statusMessage');
                     statusMessageElement.innerText = data.message;
                     statusMessageElement.className = data.messageType; // Set the class for styling
@@ -123,11 +130,11 @@
                     }
 
                     if (data.messageType === 'success') {
-                        document.getElementById('submitButton').disabled = false; // Keep form active for new input
                         this.reset(); // Clear the form after successful submission
                     }
                 })
                 .catch(error => {
+                    done();
                     console.error('Error:', error);
                     const statusMessageElement = document.getElementById('statusMessage');
                     statusMessageElement.innerText = 'Error submitting the form';
