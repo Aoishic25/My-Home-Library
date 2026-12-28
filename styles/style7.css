@@ -225,11 +225,3 @@ tbody tr:hover td{
 }
 
 @media (max-width: 600px) { th { overflow-wrap: normal !important; white-space: nowrap !important; padding-left: 0.3rem !important; padding-right: 0.3rem !important; } }
-
-/* edit and delete on the list itself */
-.actions { width: 1%; white-space: nowrap; text-align: right; }
-.actions button { padding: 0.25rem 0.7rem; margin-left: 0.3rem; font: inherit; font-size: 0.75rem; color: white; background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 1rem; cursor: pointer; }
-.actions button[hidden] { display: none; }
-td input { width: 100%; min-width: 3rem; padding: 0.3rem 0.4rem; font: inherit; color: white; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 4px; }
-#status:not(:empty) { margin: 1rem 2.5rem 0; padding: 0.6rem 1rem; border-radius: 6px; background: #7f1d1d; }
-@media (max-width: 600px) { td.actions { white-space: nowrap; overflow-wrap: normal; } .actions button { display: block; width: 100%; margin: 0.15rem 0; padding: 0.2rem 0.5rem; overflow-wrap: normal; white-space: nowrap; } .actions button[hidden] { display: none; } }
