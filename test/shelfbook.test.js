@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { addToTracker, shelfBook } = require('../lib/shelfbook');
+const { addToTracker, renameInTracker, shelfBook } = require('../lib/shelfbook');
 
 const classics = { db: 'Shelf', name: 'Classics' };
 
@@ -22,4 +22,19 @@ test('a book already tracked is not added twice', async () => {
     assert.match(await addToTracker(store, shelfBook(classics, { Bname: 'Emma', C_Writer: 'Jane Austen' })), /already/);
     assert.match(await addToTracker(store, shelfBook(classics, { Bname: 'Persuasion', C_Writer: 'Jane Austen' })), /Also added/);
     assert.equal(added.length, 1);
+});
+
+test('a correction on a shelf list reaches the copy added here, not the Goodreads one', async () => {
+    const renamed = [];
+    const store = {
+        allBooks: async () => [
+            { id: 1, goodreads_id: 'sabc', title: 'Ema', author: 'Jane Austen' },
+            { id: 2, goodreads_id: '6969', title: 'Ema', author: 'Jane Austen' }
+        ],
+        renameAdded: async (id, now) => renamed.push([id, now.title, now.author])
+    };
+    const before = { Cno: 1, Bname: 'Ema', C_Writer: 'Jane Austen' };
+    await renameInTracker(store, classics, before, { Bname: 'Emma' });
+    await renameInTracker(store, classics, before, { Bname: 'Ema' });
+    assert.deepEqual(renamed, [[1, 'Emma', 'Jane Austen']]);
 });
