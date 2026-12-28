@@ -146,13 +146,6 @@
                 <p>{{this.author}}</p>
                 <p class="meta">{{#if this.pages}}{{this.pages}} pages{{/if}} <span class="stars">{{this.stars}}</span></p>
                 {{#if this.library_table}}<p class="owned">In library: {{this.library_table}}</p>{{/if}}
-                {{#if this.unmarked}}
-                <form action="/tracker/books/{{this.id}}/read" method="post" class="card-form">
-                    <input type="hidden" name="shelf" value="{{@root.view.shelf}}">
-                    <input type="hidden" name="page" value="{{@root.view.page}}">
-                    <button type="submit">I’ve read it</button>
-                </form>
-                {{/if}}
                 {{#if @root.removeFrom}}
                 <form action="/tracker/books/{{this.id}}/shelves/{{@root.removeFrom}}/remove" method="post" class="card-form">
                     <input type="hidden" name="shelf" value="{{@root.view.shelf}}">

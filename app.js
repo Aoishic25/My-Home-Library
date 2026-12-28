@@ -15,7 +15,7 @@ const { buildReport, createHealthRouter } = require('./lib/health');
 const { buildDashboard } = require('./lib/dashboard');
 const { createRouletteRouter } = require('./lib/roulette');
 const { createShareRouter } = require('./lib/share');
-const { addToTracker, shelfBook } = require('./lib/shelfbook');
+const { addToTracker, renameInTracker, shelfBook } = require('./lib/shelfbook');
 const { organise, snippet } = require('./lib/search');
 
 const app = express();
@@ -496,6 +496,7 @@ app.put('/row', async (req, res) => {
             return res.status(400).json({ message: 'Nothing to update', messageType: 'error' });
         }
 
+        const [[before]] = await db.query(`SELECT * FROM ${qualified(table)} WHERE ${where.sql} LIMIT 1`, where.params);
         const [result] = await db.query(
             `UPDATE ${qualified(table)} SET ? WHERE ${where.sql} LIMIT 1`,
             [values, ...where.params]
@@ -503,6 +504,9 @@ app.put('/row', async (req, res) => {
         if (result.affectedRows === 0) {
             return res.status(404).json({ message: 'Row not found', messageType: 'error' });
         }
+        // the edit is saved by now, so a problem with the copy is only logged
+        await renameInTracker(store, table, before, values)
+            .catch((err) => console.error('Error renaming the Book Tracker copy:', err));
         res.json({ message: 'Row updated', messageType: 'success' });
     } catch (err) {
         console.error('Error updating row:', err);
