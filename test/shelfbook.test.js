@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { addToTracker, renameInTracker, shelfBook } = require('../lib/shelfbook');
+const { complete } = require('../lib/tracker/pages');
 
 const classics = { db: 'Shelf', name: 'Classics' };
 
@@ -19,8 +20,11 @@ test('series, other lists and rows without a writer are left alone', () => {
 test('a book already tracked is not added twice', async () => {
     const added = [];
     const store = { allBooks: async () => [{ title: 'Emma', author: 'Jane Austen' }], addScanned: async (b) => added.push(b) };
-    assert.match(await addToTracker(store, shelfBook(classics, { Bname: 'Emma', C_Writer: 'Jane Austen' })), /already/);
-    assert.match(await addToTracker(store, shelfBook(classics, { Bname: 'Persuasion', C_Writer: 'Jane Austen' })), /Also added/);
+    const asked = [];
+    const fill = async (b) => { asked.push(b.title); return { ...b, coverUrl: 'x', pages: 250 }; };
+    assert.match(await addToTracker(store, shelfBook(classics, { Bname: 'Emma', C_Writer: 'Jane Austen' }), fill), /already/);
+    assert.match(await addToTracker(store, shelfBook(classics, { Bname: 'Persuasion', C_Writer: 'Jane Austen' }), fill), /with its cover and page count/);
+    assert.deepEqual([added[0].pages, asked], [250, ['Persuasion']]);
     assert.equal(added.length, 1);
 });
 
@@ -37,4 +41,11 @@ test('a correction on a shelf list reaches the copy added here, not the Goodread
     await renameInTracker(store, classics, before, { Bname: 'Emma' });
     await renameInTracker(store, classics, before, { Bname: 'Ema' });
     assert.deepEqual(renamed, [[1, 'Emma', 'Jane Austen']]);
+});
+
+test('what a book lacks is filled in, and a catalogue that fails changes nothing', async () => {
+    const book = { title: 'Emma', author: 'Jane Austen', isbn: null, pages: 300, coverUrl: null };
+    const full = await complete(book, async () => ({ cover: 'c', pages: 999, isbn: '9780141439587' }));
+    assert.deepEqual([full.coverUrl, full.pages, full.isbn], ['c', 300, '9780141439587']);
+    assert.deepEqual(await complete(book, async () => { throw new Error('down'); }), book);
 });
