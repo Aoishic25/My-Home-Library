@@ -12,6 +12,7 @@
     <script src="/pwa.js" defer></script>
     <title>Anime & Manga</title>
     <link rel="stylesheet" href="/style6.css">
+    <link rel="stylesheet" href="/rowedit.css">
     <link rel="stylesheet" href="/roulette.css">
     <link rel="stylesheet" href="/theme.css">
     <script src="/theme.js"></script>
@@ -33,9 +34,11 @@
         <button class="tab-btn" onclick="switchTab('next',this)">What next?</button>
     </div>
 
+    <div id="status" role="status"></div>
+
     <div id="tab-anime" class="tab-content {{#if animeActive}}active{{/if}}">
         <div class="table-wrap">
-            <table>
+            <table data-db="Collection" data-table="Anime">
                 <thead>
                     <tr>
                         <th>No</th>
@@ -43,29 +46,22 @@
                         <th>Japanese Title</th>
                         <th>Seasons</th>
                         <th>Type</th>
+                        <th class="actions">Change</th>
                     </tr>
                 </thead>
                 <tbody>
                     {{#each anime}}
-                    <tr>
+                    <tr data-key='{"No":{{this.No}} }' data-name="{{this.Name}}">
                         <td class="row-no">{{this.No}}</td>
-                        <td>{{this.Name}}</td>
-                        <td>{{this.Japanese}}</td>
-                        <td>
-                            {{#if this.seasons}}
-                                {{this.seasons}}
-                            {{else}}
-                                <span class="null-val">—</span>
-                            {{/if}}
-                        </td>
-                        <td>
-                            {{#matchAnimeType "Anime" "Type"}}
-                                {{#if (eq this.Type "Series")}}
-                                    <span class="badge badge-series">Series</span>
-                                {{else}}
-                                    <span class="badge badge-movie">Movie</span>
-                                {{/if}}
-                            {{/matchAnimeType}}
+                        <td data-col="Name" data-label="Name" data-value="{{this.Name}}">{{this.Name}}</td>
+                        <td data-col="Japanese" data-label="Japanese title" data-value="{{this.Japanese}}">{{this.Japanese}}</td>
+                        <td data-col="seasons" data-label="Seasons" data-value="{{this.seasons}}">{{#if this.seasons}}{{this.seasons}}{{else}}<span class="null-val">—</span>{{/if}}</td>
+                        <td data-col="Type" data-label="Type" data-value="{{this.Type}}" data-options="Series,Movie"><span class="badge {{#if (eq this.Type "Series")}}badge-series{{else}}badge-movie{{/if}}">{{this.Type}}</span></td>
+                        <td class="actions">
+                            <button type="button" class="edit">Edit</button>
+                            <button type="button" class="save" hidden>Save</button>
+                            <button type="button" class="cancel" hidden>Cancel</button>
+                            <button type="button" class="delete">Delete</button>
                         </td>
                     </tr>
                     {{/each}}
@@ -85,7 +81,7 @@
 
     <div id="tab-manga" class="tab-content {{#if mangaActive}}active{{/if}}">
         <div class="table-wrap">
-            <table>
+            <table data-db="Collection" data-table="Manga">
                 <thead>
                     <tr>
                         <th>No</th>
@@ -94,17 +90,24 @@
                         <th>Hepburn</th>
                         <th>Writer</th>
                         <th>Volumes</th>
+                        <th class="actions">Change</th>
                     </tr>
                 </thead>
                 <tbody>
                     {{#each manga}}
-                    <tr>
+                    <tr data-key='{"No":{{this.No}} }' data-name="{{this.Name}}">
                         <td class="row-no">{{this.No}}</td>
-                        <td>{{this.Name}}</td>
-                        <td>{{this.Japanese}}</td>
-                        <td>{{this.Hepburn}}</td>
-                        <td>{{this.Writer}}</td>
-                        <td>{{this.Volumes}}</td>
+                        <td data-col="Name" data-label="Name" data-value="{{this.Name}}">{{this.Name}}</td>
+                        <td data-col="Japanese" data-label="Japanese title" data-value="{{this.Japanese}}">{{this.Japanese}}</td>
+                        <td data-col="Hepburn" data-label="Hepburn" data-value="{{this.Hepburn}}">{{this.Hepburn}}</td>
+                        <td data-col="Writer" data-label="Writer" data-value="{{this.Writer}}">{{this.Writer}}</td>
+                        <td data-col="Volumes" data-label="Volumes" data-value="{{this.Volumes}}">{{this.Volumes}}</td>
+                        <td class="actions">
+                            <button type="button" class="edit">Edit</button>
+                            <button type="button" class="save" hidden>Save</button>
+                            <button type="button" class="cancel" hidden>Cancel</button>
+                            <button type="button" class="delete">Delete</button>
+                        </td>
                     </tr>
                     {{/each}}
                 </tbody>
@@ -135,11 +138,18 @@
             document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
             document.getElementById('tab-'+name).classList.add('active');
             btn.classList.add('active');
-            if (name==='anime'||name==='manga') document.getElementById('find-tab').value=name;
+            if (name==='anime'||name==='manga') {
+                document.getElementById('find-tab').value=name;
+                // so that a reload after a change comes back to this tab
+                const url=new URL(location.href);
+                url.searchParams.set('tab',name);
+                history.replaceState(null,'',url);
+            }
             document.querySelector('.find').hidden=name==='now'||name==='next';
         }
     </script>
     <script src="/roulette.js"></script>
     <script src="/current.js"></script>
+    <script src="/rowedit.js"></script>
 </body>
 </html>

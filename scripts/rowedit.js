@@ -29,8 +29,10 @@
     function startEdit(tr) {
         tr.querySelectorAll('td[data-col]').forEach((td) => {
             if (td.dataset.readonly === 'true') return;
-            const input = document.createElement('input');
-            input.type = 'text';
+            const choices = td.dataset.options ? td.dataset.options.split(',') : null;
+            const input = document.createElement(choices ? 'select' : 'input');
+            if (choices) input.append(...choices.map((c) => new Option(c, c)));
+            else input.type = 'text';
             input.value = td.dataset.null === 'true' ? '' : td.dataset.value;
             input.setAttribute('aria-label', td.dataset.label || td.dataset.col);
             td.textContent = '';
@@ -51,7 +53,7 @@
 
         if (btn.classList.contains('save')) {
             const values = {};
-            tr.querySelectorAll('td[data-col] input').forEach((i) => { values[i.parentNode.dataset.col] = i.value; });
+            tr.querySelectorAll('td[data-col] input, td[data-col] select').forEach((i) => { values[i.parentNode.dataset.col] = i.value; });
             send(table, 'PUT', { key, values }).catch(() => show('Error saving the row'));
         }
 
