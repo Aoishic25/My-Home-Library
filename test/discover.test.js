@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { likedAuthors, likedGenres, newAuthors, plain, tellingSubject, toBooks } = require('../lib/tracker/discover');
+const { close, suits, likedAuthors, likedGenres, newAuthors, plain, tellingSubject, toBooks } = require('../lib/tracker/discover');
 
 test('one of each title, sets left out, with a cover address and a usable ISBN', () => {
     const books = toBooks([
@@ -35,4 +35,13 @@ test('the most telling subject wins, and descriptions lose their links and footn
     assert.equal(tellingSubject(['Fiction', 'Fantasy', 'Greek Mythology']), 'greek mythology');
     assert.equal(tellingSubject(['Fiction']), null);
     assert.equal(plain({ value: 'See [this](https://x) and [that][1].\r\n\r\n  [1]: https://y\r\n----------\r\nmore' }), 'See this and that.');
+});
+
+test('a suggestion has two things in common with the liked book, and is the same kind', () => {
+    const liked = ['Fiction', 'Fantasy', 'Greek Mythology', 'Magic'];
+    assert.equal(close(['Fiction, fantasy, epic', 'Magic'], liked), true);
+    assert.equal(close(['Fiction', 'Magic'], liked), false);
+    assert.equal(close(['Nonfiction', 'Magic', 'Greek mythology'], liked), false);
+    assert.equal(suits({ subjects: ['Fiction', 'History'] }, 'History'), false);
+    assert.equal(suits({ subjects: ['Business', 'Nonfiction'] }, 'Fantasy'), false);
 });
