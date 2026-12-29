@@ -60,16 +60,39 @@
         return picture;
     }
 
-    function card(book) {
+    function card(book, suggested) {
         const view = el('button', { type: 'button', className: 'view', ariaLabel: `About ${book.title}`, onclick: () => open(book) }, cover(book));
-        return el('article', { className: 'card item' }, view,
+        const item = el('article', { className: 'card item' }, view,
             el('strong', { textContent: book.title }),
             el('span', { className: 'small', textContent: book.author }),
             el('span', { className: 'small', textContent: [book.year, book.pages && `${book.pages} pages`].filter(Boolean).join(' · ') }),
             actions(book));
+        if (suggested && !book.have) item.append(notInterested(book, item));
+        return item;
     }
 
-    const shop = (books) => el('div', { className: 'shop' }, ...books.map(card));
+    // Hides a suggestion for good, with a way back
+    function notInterested(book, item) {
+        const no = el('button', { type: 'button', className: 'no', textContent: 'Not interested' });
+        no.onclick = async () => {
+            no.disabled = true;
+            try {
+                const { id } = await api('/tracker/discover/dismiss', 'POST', { title: book.title, author: book.author });
+                const undo = el('button', { type: 'button', textContent: 'Undo' });
+                const gone = el('article', { className: 'card item gone' }, el('span', { className: 'small', textContent: `Hidden: ${book.title}` }), undo);
+                undo.onclick = async () => {
+                    try { await api(`/tracker/discover/dismiss/${id}`, 'DELETE'); gone.replaceWith(item); no.disabled = false; } catch (err) { say(err.message, true); }
+                };
+                item.replaceWith(gone);
+            } catch (err) {
+                say(err.message, true);
+                no.disabled = false;
+            }
+        };
+        return no;
+    }
+
+    const shop = (books) => el('div', { className: 'shop' }, ...books.map((b) => card(b, true)));
 
     // A book's own page
     const page = document.getElementById('page');
@@ -201,7 +224,8 @@
             const { books } = await api(url);
             if (mine !== asked) return;
             say(books.length ? '' : 'No books found.');
-            results.replaceChildren(...books.map(card));
+            // a genre's books are suggestions; what you searched for is not
+            results.replaceChildren(...books.map((b) => card(b, url.includes('/genre?'))));
         } catch (err) {
             if (mine === asked) say(err.message, true);
         }

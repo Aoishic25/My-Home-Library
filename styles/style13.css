@@ -157,6 +157,8 @@ main.wide { width: min(980px, 96vw); }
 .do button, .do select { padding: 0.35rem 0.6rem; font-size: 0.78rem; }
 .do select { padding-inline: 0.2rem; }
 .shop .item strong { overflow-wrap: anywhere; }
+.do + .no { justify-self: start; padding: 0; border: 0; background: none; font-size: 0.72rem; text-decoration: underline; opacity: 0.75; }
+.item.gone { align-content: center; justify-items: start; min-height: 6rem; }
 .chips { flex-wrap: wrap; justify-content: center; }
 .do select { flex: none; width: 2.6rem; }
 /* a phone slides the genres sideways, so they don't fill the screen */
