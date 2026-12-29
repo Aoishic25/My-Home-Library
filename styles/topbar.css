@@ -4,7 +4,6 @@
 /* each page colours its own title; this is only for one that doesn't */
 :where(.topbar h1) { color: #f4f1ea; }
 .topbar .topbar-back { flex: none; padding: 0.35rem 0.8rem; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px; font-size: 0.85rem; letter-spacing: normal; text-transform: none; text-decoration: none; color: #f4f1ea; background: transparent; }
-.topbar .theme-toggle { position: static; flex: none; align-self: center; margin: 0; }
 .links-row { justify-content: center; padding-top: 0.6rem; padding-bottom: 0.6rem; }
 /* Search pads its body on a phone: the bar still reaches both edges */
 @media (max-width: 600px) { body > .topbar:first-child ~ #search-form { margin-top: 1rem; } }

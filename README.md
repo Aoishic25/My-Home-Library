@@ -436,7 +436,6 @@ With no connection, Add keeps the item on the phone and sends it when the connec
 
 - **At a glance:** the home page shows the books you are reading with how far you are, how the year's goal is going, your reading streak, and a coloured dot beside **Health** (green, amber or red).
 - **Offline on the phone:** every page you open is also saved on the phone. Without a connection the last copy you saw opens, with a yellow note saying when it was saved. It is read-only: nothing you change offline is kept. **Sign out** (home page) wipes everything saved on that phone. Pages are always fetched fresh when the computer can be reached.
-- **Theme:** the round button in the bottom-left corner of each page switches between following your device, light and dark, and remembers it on that device. The bookcase has no button: it already changes with the time of day.
 
 ---
 
