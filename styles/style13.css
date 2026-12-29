@@ -132,9 +132,9 @@ main.wide { width: min(980px, 96vw); }
 /* Discover: rows of covers */
 .shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.8rem; align-items: start; }
 .shop:empty { display: none; }
-#liked, #authors { display: grid; gap: 1rem; }
+#liked, #authors, #genres { display: grid; gap: 1rem; }
 #liked h2 { margin-bottom: 0.6rem; }
-#others { justify-self: center; }
+#others, #other-genres { justify-self: center; }
 /* the title shows on the cloth until the cover has arrived */
 .picture { position: relative; aspect-ratio: 2 / 3; }
 .picture > * { position: absolute; inset: 0; width: 100%; height: 100%; }

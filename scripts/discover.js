@@ -3,9 +3,6 @@
     const form = document.getElementById('find');
     const status = document.getElementById('status');
     const results = document.getElementById('results');
-    const authors = document.getElementById('authors');
-    const others = document.getElementById('others');
-    let next = 0;
 
     const el = (tag, props, ...kids) => {
         const node = Object.assign(document.createElement(tag), props);
@@ -58,22 +55,30 @@
             actions(book));
     }
 
-    async function showAuthors() {
-        others.disabled = true;
-        authors.replaceChildren(el('p', { className: 'small', textContent: 'Looking for more by authors you liked…' }));
-        try {
-            const answer = await api(`/tracker/discover/authors?from=${next}`);
-            authors.replaceChildren(...answer.authors.map((a) => el('section', {},
-                el('h2', { textContent: `More by ${a.author}` }),
-                el('div', { className: 'shop' }, ...a.books.map(card)))));
-            if (!answer.authors.length) authors.append(el('p', { className: 'small', textContent: 'Nothing new to show. Rate books 4 or 5 stars on Goodreads to see more by their authors.' }));
-            next = answer.next ?? 0;
-            others.hidden = answer.next === null;
-        } catch (err) {
-            authors.replaceChildren(el('p', { className: 'note', textContent: err.message }));
-            others.hidden = false;
+    // A block of suggestions: rows of covers under a heading, with a button for the next lot
+    function suggestions({ url, list, boxId, buttonId, title, waiting, nothing }) {
+        const box = document.getElementById(boxId);
+        const others = document.getElementById(buttonId);
+        let next = 0;
+        async function show() {
+            others.disabled = true;
+            box.replaceChildren(el('p', { className: 'small', textContent: waiting }));
+            try {
+                const answer = await api(`${url}?from=${next}`);
+                box.replaceChildren(...answer[list].map((a) => el('section', {},
+                    el('h2', { textContent: title(a) }),
+                    el('div', { className: 'shop' }, ...a.books.map(card)))));
+                if (!answer[list].length) box.append(el('p', { className: 'small', textContent: nothing }));
+                next = answer.next ?? 0;
+                others.hidden = answer.next === null;
+            } catch (err) {
+                box.replaceChildren(el('p', { className: 'note', textContent: err.message }));
+                others.hidden = false;
+            }
+            others.disabled = false;
         }
-        others.disabled = false;
+        others.onclick = show;
+        show();
     }
 
     let asked = 0;
@@ -96,6 +101,14 @@
     // clearing the box puts the page back
     form.q.addEventListener('input', () => { if (!form.q.value) { asked++; results.replaceChildren(); say(''); } });
 
-    others.onclick = showAuthors;
-    showAuthors();
+    suggestions({
+        url: '/tracker/discover/genres', list: 'genres', boxId: 'genres', buttonId: 'other-genres',
+        title: (g) => `New authors in ${g.genre}`, waiting: 'Looking for authors new to you…',
+        nothing: 'No genres to go on yet. Rate books 4 or 5 stars on Goodreads and pick their genres in the Reading mosaic.'
+    });
+    suggestions({
+        url: '/tracker/discover/authors', list: 'authors', boxId: 'authors', buttonId: 'others',
+        title: (a) => `More by ${a.author}`, waiting: 'Looking for more by authors you liked…',
+        nothing: 'Nothing new to show. Rate books 4 or 5 stars on Goodreads to see more by their authors.'
+    });
 })();
