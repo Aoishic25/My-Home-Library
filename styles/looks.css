@@ -1,0 +1,32 @@
+/* Each Book Tracker page has its own picture, colours and lettering. A page picks one with a class on <body>. */
+body.look-wishlist { --accent: #ffc4d6; --panel: rgba(52, 36, 74, 0.86); --edge: rgba(255, 196, 214, 0.45); --letters: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; background: #3f3360 url('/look-wishlist.png') center / cover fixed; }
+body.look-discover { --accent: #8ff0dc; --panel: rgba(4, 38, 46, 0.8); --edge: rgba(143, 240, 220, 0.35); --letters: 'Century Gothic', 'Trebuchet MS', sans-serif; background: #062733 url('/look-discover.svg') center / cover fixed; }
+body.look-scan { --accent: #9fe0a8; --panel: rgba(38, 22, 10, 0.86); --edge: rgba(181, 123, 69, 0.7); --letters: 'Rockwell', 'Courier New', Georgia, serif; background: #2c1d10 url('/look-scan.svg') center / cover fixed; }
+body.look-mosaic { --accent: #ffe08a; --panel: rgba(14, 9, 24, 0.86); --edge: rgba(255, 224, 138, 0.4); --letters: 'Palatino Linotype', 'Book Antiqua', Georgia, serif; background: #140d20 url('/look-mosaic.svg') center / cover fixed; }
+body.look-year { --accent: #ffc27a; --panel: rgba(36, 34, 66, 0.85); --edge: rgba(255, 194, 122, 0.5); --letters: Georgia, 'Times New Roman', serif; background: #2c3456 url('/look-year.png') center / cover fixed; }
+body.look-study { --accent: #b7e6a5; --panel: rgba(8, 30, 20, 0.85); --edge: rgba(169, 132, 80, 0.6); --letters: 'Book Antiqua', 'Palatino Linotype', Georgia, serif; background: #0d2318 url('/look-study.svg') center / cover fixed; }
+body.look-reviews { --accent: #6d3b17; --panel: rgba(255, 251, 240, 0.92); --edge: rgba(122, 90, 52, 0.4); --letters: Georgia, 'Times New Roman', serif; color: #3a2a1a; background: #f6eedb url('/look-reviews.svg') center / cover fixed; }
+
+body[class*="look-"] .topbar h1, body[class*="look-"] h2, body[class*="look-"] .fact strong { font-family: var(--letters); color: var(--accent); text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent); }
+body[class*="look-"] .card, body[class*="look-"] .tile { background: var(--panel); border: 1px solid var(--edge); }
+body[class*="look-"] .topbar { background: var(--panel); border-bottom-color: var(--edge); }
+body[class*="look-"] .links-row { width: fit-content; max-width: 94vw; margin: 0.8rem auto; padding: 0.4rem 1rem; border: 1px solid var(--edge); border-radius: 2rem; background: var(--panel); }
+body[class*="look-"] .bars i, body[class*="look-"] .year-line .track i, body[class*="look-"] .bar { background: var(--accent); }
+body[class*="look-"] .progress span { background: var(--accent); }
+body[class*="look-"] button, body[class*="look-"] a.button { border-color: var(--edge); }
+body.look-study .top { background: var(--panel); }
+
+/* the mosaic keeps to the middle, so the glass shows on both sides */
+body.look-mosaic main.wide { width: min(720px, 94vw); }
+body.look-mosaic { --panel: rgba(14, 9, 24, 0.8); }
+
+/* the paper page is light, so its words and boxes are dark */
+body.look-reviews .topbar h1, body.look-reviews h2 { text-shadow: none; }
+body.look-reviews .topbar-back, body.look-reviews .topbar .theme-toggle { color: #3a2a1a; border-color: var(--edge); background: #fffaf0; }
+body.look-reviews :is(button, input, select, textarea) { color: #3a2a1a; background: #fffaf0; color-scheme: light; }
+body.look-reviews :is(main a, #goodreads) { color: #8a3b12; }
+body.look-reviews .card { box-shadow: 0 6px 18px rgba(90, 60, 30, 0.18); }
+body.look-reviews :is(.words, .card p) { font-family: Georgia, 'Times New Roman', serif; line-height: 1.6; }
+body.look-reviews :is(#rating, .stars) { color: #b7791f; }
+/* it is light already, so the light theme leaves it as it is */
+html.theme-light:has(body.look-reviews), html.theme-light:has(body.look-reviews) :is(img, svg) { filter: none; }
