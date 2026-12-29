@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { close, suits, likedAuthors, likedGenres, newAuthors, plain, tellingSubject, toBooks } = require('../lib/tracker/discover');
+const { asked, close, suits, likedAuthors, likedGenres, newAuthors, plain, tellingSubject, toBooks } = require('../lib/tracker/discover');
 
 test('one of each title, sets left out, with a cover address and a usable ISBN', () => {
     const books = toBooks([
@@ -44,4 +44,12 @@ test('a suggestion has two things in common with the liked book, and is the same
     assert.equal(close(['Nonfiction', 'Magic', 'Greek mythology'], liked), false);
     assert.equal(suits({ subjects: ['Fiction', 'History'] }, 'History'), false);
     assert.equal(suits({ subjects: ['Business', 'Nonfiction'] }, 'Fantasy'), false);
+});
+
+test('a search keeps the title typed, or the author, and everything when nothing matches', () => {
+    const books = [{ title: 'Circe', author: 'Madeline Miller' }, { title: 'Circe and the Cyclops', author: 'Someone' }, { title: 'The Hobbit', author: 'J. R. R. Tolkien' }];
+    assert.deepEqual(asked(books, 'circe').map((b) => b.title), ['Circe']);
+    assert.deepEqual(asked(books, 'hobbit').map((b) => b.title), ['The Hobbit']);
+    assert.deepEqual(asked(books, 'tolkien').map((b) => b.title), ['The Hobbit']);
+    assert.equal(asked(books, 'zzzz').length, 3);
 });

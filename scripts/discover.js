@@ -215,6 +215,7 @@
 
     // Search and genre browsing share the results at the top
     const chips = [...document.querySelectorAll('#browse button')];
+    const main = document.querySelector('main');
     let asked = 0;
     async function fill(url, heading) {
         const mine = ++asked;
@@ -232,6 +233,7 @@
     }
     function clear() {
         asked++;
+        main.classList.remove('searching', 'browsing');
         results.replaceChildren();
         say('');
         chips.forEach((c) => c.classList.remove('on'));
@@ -240,7 +242,9 @@
         event.preventDefault();
         const q = form.q.value.trim();
         clear();
-        if (q.length >= 2) fill(`/tracker/discover/search?${new URLSearchParams({ q })}`, 'Searching');
+        if (q.length < 2) return;
+        main.classList.add('searching'); // a search shows only what it finds
+        fill(`/tracker/discover/search?${new URLSearchParams({ q })}`, 'Searching');
     });
     form.q.addEventListener('input', () => { if (!form.q.value) clear(); });
     for (const chip of chips) {
@@ -250,6 +254,7 @@
             form.q.value = '';
             if (wasOn) return;
             chip.classList.add('on');
+            main.classList.add('browsing');
             fill(`/tracker/discover/genre?${new URLSearchParams({ name: chip.textContent })}`, `Opening ${chip.textContent}`);
         };
     }
