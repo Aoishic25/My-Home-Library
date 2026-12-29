@@ -128,3 +128,16 @@ main.wide { width: min(980px, 96vw); }
 /* long reviews stay short until you ask */
 .words.folded { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
 .more-words { justify-self: start; padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+
+/* Discover: rows of covers */
+.shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.8rem; align-items: start; }
+.shop:empty { display: none; }
+#liked, #authors { display: grid; gap: 1rem; }
+#liked h2 { margin-bottom: 0.6rem; }
+#others { justify-self: center; }
+/* the title shows on the cloth until the cover has arrived */
+.picture { position: relative; aspect-ratio: 2 / 3; }
+.picture > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.picture .cloth { aspect-ratio: auto; }
+.do { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.do button { padding: 0.35rem 0.6rem; font-size: 0.78rem; }
