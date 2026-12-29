@@ -51,5 +51,6 @@ test('a search keeps the title typed, or the author, and everything when nothing
     assert.deepEqual(asked(books, 'circe').map((b) => b.title), ['Circe']);
     assert.deepEqual(asked(books, 'hobbit').map((b) => b.title), ['The Hobbit']);
     assert.deepEqual(asked(books, 'tolkien').map((b) => b.title), ['The Hobbit']);
+    assert.deepEqual(asked(books, 'circe madeline miller').map((b) => b.author), ['Madeline Miller']);
     assert.equal(asked(books, 'zzzz').length, 3);
 });
