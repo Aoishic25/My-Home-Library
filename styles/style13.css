@@ -136,6 +136,8 @@ main.wide { width: min(980px, 96vw); }
 .panel, #liked, #recent, #authors, #genres { display: grid; gap: 1rem; }
 .panel h2, #about h2 { margin-bottom: 0.6rem; }
 .other { justify-self: center; }
+/* search results stand alone; browsing a genre keeps the genres, to change or close it */
+main.searching #browse, main.searching #tabs, main.searching .panel, main.browsing #tabs, main.browsing .panel { display: none; }
 .chips { display: flex; gap: 0.4rem; overflow-x: auto; padding-bottom: 0.3rem; min-width: 0; }
 .chips button { flex: none; padding: 0.3rem 0.8rem; font-size: 0.8rem; border-radius: 2rem; white-space: nowrap; }
 .chips button.on, #tabs button[aria-selected="true"] { background: #f4f1ea; color: #14202b; }
