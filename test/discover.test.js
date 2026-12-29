@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { asked, close, suits, likedAuthors, likedGenres, newAuthors, plain, tellingSubject, toBooks } = require('../lib/tracker/discover');
+const { asked, close, suits, likedGenres, newAuthors, plain, tellingSubject, toBooks } = require('../lib/tracker/discover');
 
 test('one of each title, sets left out, with a cover address and a usable ISBN', () => {
     const books = toBooks([
@@ -11,12 +11,6 @@ test('one of each title, sets left out, with a cover address and a usable ISBN',
     ]);
     assert.equal(books.length, 1);
     assert.deepEqual([books[0].cover, books[0].isbn, books[0].year], ['https://covers.openlibrary.org/b/id/5-M.jpg', '9780141439587', 1815]);
-});
-
-test('authors are those you rated 4 or 5, best liked first', () => {
-    assert.deepEqual(likedAuthors([
-        { author: 'A', my_rating: 4 }, { author: 'B', my_rating: 5 }, { author: 'B', my_rating: 4 }, { author: 'C', my_rating: 3 }, { author: 'D', my_rating: null }
-    ]), ['B', 'A']);
 });
 
 test('genres you liked, your own pick first, without the ones too wide to help', () => {

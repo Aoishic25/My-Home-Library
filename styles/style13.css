@@ -133,7 +133,7 @@ main.wide { width: min(980px, 96vw); }
 /* Discover: rows of covers */
 .shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.8rem; align-items: start; }
 .shop:empty { display: none; }
-.panel, #liked, #recent, #authors, #genres { display: grid; gap: 1rem; }
+.panel, #liked, #recent, #genres { display: grid; gap: 1rem; }
 .panel h2, #about h2 { margin-bottom: 0.6rem; }
 .other { justify-self: center; }
 /* search results stand alone; browsing a genre keeps the genres, to change or close it */
