@@ -1,4 +1,5 @@
-// The Discover page: search for a book, or browse more by the authors you liked, and add in one tap
+// The Discover page, laid out like Goodreads: search, browse genres, suggestions in tabs, and a page
+// for each book with "Want to read" and the other shelves
 (function () {
     const form = document.getElementById('find');
     const status = document.getElementById('status');
@@ -21,12 +22,20 @@
     // The two buttons under a book; after adding, one to take it back
     function actions(book) {
         const box = el('div', { className: 'do' });
-        const offer = () => box.replaceChildren(
-            button('Want to read', () => add('/tracker/scan/add', { ...book, status: 'to-read' }, 'Added to Want to read', '/tracker/scan/books/')),
-            button('Wishlist', () => add('/tracker/wishlist', book, 'On your wishlist', '/tracker/wishlist/')));
+        const offer = () => {
+            const other = el('select', { ariaLabel: 'Put it on another shelf' },
+                new Option('▾', ''), new Option('Reading now', 'currently-reading'), new Option('Read', 'read'), new Option('Wishlist', 'wishlist'));
+            other.onchange = () => {
+                const choice = other.selectedOptions[0];
+                if (choice.value === 'wishlist') add('/tracker/wishlist', book, 'On your wishlist', '/tracker/wishlist/');
+                else if (choice.value) shelve(choice.value, choice.text);
+            };
+            box.replaceChildren(button('Want to read', () => shelve('to-read', 'Want to read')), other);
+        };
+        const shelve = (status, name) => add('/tracker/scan/add', { ...book, status }, `Added to ${name}`, '/tracker/scan/books/');
         const button = (text, onclick) => el('button', { type: 'button', textContent: text, onclick });
         async function add(url, body, done, undo) {
-            box.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+            box.querySelectorAll('button, select').forEach((b) => { b.disabled = true; });
             try {
                 const { id } = await api(url, 'POST', body);
                 say('');
@@ -43,32 +52,73 @@
         return box;
     }
 
-    function card(book) {
+    function cover(book) {
         const cloth = el('div', { className: 'cloth', textContent: book.title });
         const picture = book.cover
             ? el('div', { className: 'picture' }, cloth, el('img', { src: book.cover, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror() { this.remove(); } }))
             : cloth;
-        return el('article', { className: 'card item' }, picture,
+        return picture;
+    }
+
+    function card(book) {
+        const view = el('button', { type: 'button', className: 'view', ariaLabel: `About ${book.title}`, onclick: () => open(book) }, cover(book));
+        return el('article', { className: 'card item' }, view,
             el('strong', { textContent: book.title }),
             el('span', { className: 'small', textContent: book.author }),
             el('span', { className: 'small', textContent: [book.year, book.pages && `${book.pages} pages`].filter(Boolean).join(' · ') }),
             actions(book));
     }
 
-    // A block of suggestions: rows of covers under a heading, with a button for the next lot
-    function suggestions({ url, list, boxId, buttonId, title, waiting, nothing }) {
-        const box = document.getElementById(boxId);
-        const others = document.getElementById(buttonId);
+    const shop = (books) => el('div', { className: 'shop' }, ...books.map(card));
+
+    // A book's own page
+    const page = document.getElementById('page');
+    const about = document.getElementById('about');
+    document.getElementById('shut').onclick = () => page.close();
+    let showing = 0;
+    async function open(book) {
+        const mine = ++showing;
+        const words = el('p', { className: 'words small', textContent: book.work ? 'Looking up…' : 'No description.' });
+        const also = el('div');
+        const goodreads = el('a', {
+            href: `https://www.goodreads.com/search?${new URLSearchParams({ q: book.isbn || `${book.title} ${book.author}` })}`,
+            target: '_blank', rel: 'noopener noreferrer', textContent: 'Ratings and reviews on Goodreads'
+        });
+        about.replaceChildren(
+            el('div', { className: 'head' }, cover(book), el('div', {},
+                el('h2', { textContent: book.title }),
+                el('span', { textContent: book.author }),
+                el('span', { className: 'small', textContent: [book.year && `First published ${book.year}`, book.pages && `${book.pages} pages`].filter(Boolean).join(' · ') }),
+                actions(book), goodreads)),
+            words, also);
+        if (!page.open) page.showModal();
+        page.scrollTop = 0;
+        if (!book.work) return;
+        try {
+            const answer = await api(`/tracker/discover/book?work=${book.work}`);
+            if (mine !== showing) return;
+            words.textContent = answer.description || 'No description.';
+            if (answer.also.length) also.replaceChildren(el('h2', { textContent: 'Readers also enjoyed' }), shop(answer.also));
+        } catch (err) {
+            if (mine === showing) words.textContent = err.message;
+        }
+    }
+
+    // One tab of suggestions, asked for when it is first opened
+    function suggestions(name, { url, title, waiting, nothing }) {
+        const panel = document.getElementById(`panel-${name}`);
+        const box = document.getElementById(name);
+        const others = panel.querySelector('.other');
         let next = 0;
+        let asked = false;
         async function show() {
+            asked = true;
             others.disabled = true;
             box.replaceChildren(el('p', { className: 'small', textContent: waiting }));
             try {
                 const answer = await api(`${url}?from=${next}`);
-                box.replaceChildren(...answer[list].map((a) => el('section', {},
-                    el('h2', { textContent: title(a) }),
-                    el('div', { className: 'shop' }, ...a.books.map(card)))));
-                if (!answer[list].length) box.append(el('p', { className: 'small', textContent: nothing }));
+                box.replaceChildren(...answer[name].map((a) => el('section', {}, el('h2', { textContent: title(a) }), shop(a.books))));
+                if (!answer[name].length) box.append(el('p', { className: 'small', textContent: nothing }));
                 next = answer.next ?? 0;
                 others.hidden = answer.next === null;
             } catch (err) {
@@ -78,37 +128,75 @@
             others.disabled = false;
         }
         others.onclick = show;
-        show();
+        return () => { if (!asked) show(); };
     }
 
+    const panels = {
+        liked: suggestions('liked', {
+            url: '/tracker/discover/because', title: (g) => `Because you liked ${g.title}`, waiting: 'Finding books for you…',
+            nothing: 'Nothing to go on yet. Rate books 4 or 5 stars on Goodreads.'
+        }),
+        recent: suggestions('recent', {
+            url: '/tracker/discover/new', title: (g) => `New in ${g.genre}`, waiting: 'Looking for new releases…',
+            nothing: 'No new releases found. Press “Show more” for other genres.'
+        }),
+        genres: suggestions('genres', {
+            url: '/tracker/discover/genres', title: (g) => `New authors in ${g.genre}`, waiting: 'Looking for authors new to you…',
+            nothing: 'No genres to go on yet. Rate books 4 or 5 stars on Goodreads.'
+        }),
+        authors: suggestions('authors', {
+            url: '/tracker/discover/authors', title: (a) => `More by ${a.author}`, waiting: 'Looking for more by authors you liked…',
+            nothing: 'Nothing new to show.'
+        })
+    };
+    const tabs = [...document.querySelectorAll('#tabs button')];
+    function pick(tab) {
+        for (const t of tabs) {
+            t.setAttribute('aria-selected', String(t === tab));
+            document.getElementById(`panel-${t.dataset.panel}`).hidden = t !== tab;
+        }
+        panels[tab.dataset.panel]();
+    }
+    for (const tab of tabs) tab.onclick = () => pick(tab);
+    pick(tabs[0]);
+
+    // Search and genre browsing share the results at the top
+    const chips = [...document.querySelectorAll('#browse button')];
     let asked = 0;
-    form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const q = form.q.value.trim();
+    async function fill(url, heading) {
         const mine = ++asked;
         results.replaceChildren();
-        if (q.length < 2) return say('');
-        say('Searching…');
+        say(`${heading}…`);
         try {
-            const { books } = await api(`/tracker/discover/search?${new URLSearchParams({ q })}`);
+            const { books } = await api(url);
             if (mine !== asked) return;
             say(books.length ? '' : 'No books found.');
             results.replaceChildren(...books.map(card));
         } catch (err) {
             if (mine === asked) say(err.message, true);
         }
+    }
+    function clear() {
+        asked++;
+        results.replaceChildren();
+        say('');
+        chips.forEach((c) => c.classList.remove('on'));
+    }
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const q = form.q.value.trim();
+        clear();
+        if (q.length >= 2) fill(`/tracker/discover/search?${new URLSearchParams({ q })}`, 'Searching');
     });
-    // clearing the box puts the page back
-    form.q.addEventListener('input', () => { if (!form.q.value) { asked++; results.replaceChildren(); say(''); } });
-
-    suggestions({
-        url: '/tracker/discover/genres', list: 'genres', boxId: 'genres', buttonId: 'other-genres',
-        title: (g) => `New authors in ${g.genre}`, waiting: 'Looking for authors new to you…',
-        nothing: 'No genres to go on yet. Rate books 4 or 5 stars on Goodreads and pick their genres in the Reading mosaic.'
-    });
-    suggestions({
-        url: '/tracker/discover/authors', list: 'authors', boxId: 'authors', buttonId: 'others',
-        title: (a) => `More by ${a.author}`, waiting: 'Looking for more by authors you liked…',
-        nothing: 'Nothing new to show. Rate books 4 or 5 stars on Goodreads to see more by their authors.'
-    });
+    form.q.addEventListener('input', () => { if (!form.q.value) clear(); });
+    for (const chip of chips) {
+        chip.onclick = () => {
+            const wasOn = chip.classList.contains('on');
+            clear();
+            form.q.value = '';
+            if (wasOn) return;
+            chip.classList.add('on');
+            fill(`/tracker/discover/genre?${new URLSearchParams({ name: chip.textContent })}`, `Opening ${chip.textContent}`);
+        };
+    }
 })();

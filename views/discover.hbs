@@ -25,15 +25,86 @@
             <input type="search" name="q" maxlength="100" placeholder="Find any book by title or author" aria-label="Find any book by title or author" enterkeyhint="search" autocomplete="off">
             <button type="submit">Search</button>
         </form>
+        <nav id="browse" class="chips" aria-label="Browse by genre">
+            <button type="button">Art</button>
+            <button type="button">Biography</button>
+            <button type="button">Business</button>
+            <button type="button">Children&#39;s</button>
+            <button type="button">Christian</button>
+            <button type="button">Classics</button>
+            <button type="button">Comics</button>
+            <button type="button">Cookbooks</button>
+            <button type="button">Fantasy</button>
+            <button type="button">Fiction</button>
+            <button type="button">Graphic Novels</button>
+            <button type="button">Historical Fiction</button>
+            <button type="button">History</button>
+            <button type="button">Horror</button>
+            <button type="button">Memoir</button>
+            <button type="button">Music</button>
+            <button type="button">Mystery</button>
+            <button type="button">Nonfiction</button>
+            <button type="button">Poetry</button>
+            <button type="button">Psychology</button>
+            <button type="button">Romance</button>
+            <button type="button">Science</button>
+            <button type="button">Science Fiction</button>
+            <button type="button">Self Help</button>
+            <button type="button">Sports</button>
+            <button type="button">Thriller</button>
+            <button type="button">Travel</button>
+            <button type="button">Young Adult</button>
+            <button type="button">Adventure</button>
+            <button type="button">Contemporary</button>
+            <button type="button">Crime</button>
+            <button type="button">Dystopian</button>
+            <button type="button">Fairy Tales</button>
+            <button type="button">Greek Mythology</button>
+            <button type="button">Humor</button>
+            <button type="button">Literary Fiction</button>
+            <button type="button">Magical Realism</button>
+            <button type="button">Mythology</button>
+            <button type="button">Paranormal</button>
+            <button type="button">Philosophy</button>
+            <button type="button">Plays</button>
+            <button type="button">Religion</button>
+            <button type="button">Retellings</button>
+            <button type="button">Romantasy</button>
+            <button type="button">Short Stories</button>
+            <button type="button">Spirituality</button>
+            <button type="button">True Crime</button>
+            <button type="button">War</button>
+            <button type="button">Indian Literature</button>
+        </nav>
         <p id="status" role="status"></p>
         <div id="results" class="shop"></div>
-        <section id="liked">
+        <div id="tabs" class="chips" role="tablist" aria-label="Suggestions">
+            <button type="button" role="tab" data-panel="liked">For you</button>
+            <button type="button" role="tab" data-panel="recent">New releases</button>
+            <button type="button" role="tab" data-panel="genres">New authors</button>
+            <button type="button" role="tab" data-panel="authors">Authors you like</button>
+        </div>
+        <section class="panel" id="panel-liked" role="tabpanel" hidden>
+            <div id="liked"></div>
+            <button type="button" class="other" hidden>Show more</button>
+        </section>
+        <section class="panel" id="panel-recent" role="tabpanel" hidden>
+            <div id="recent"></div>
+            <button type="button" class="other" hidden>Show more</button>
+        </section>
+        <section class="panel" id="panel-genres" role="tabpanel" hidden>
             <div id="genres"></div>
-            <button type="button" id="other-genres" hidden>Show other genres</button>
+            <button type="button" class="other" hidden>Show more</button>
+        </section>
+        <section class="panel" id="panel-authors" role="tabpanel" hidden>
             <div id="authors"></div>
-            <button type="button" id="others" hidden>Show other authors</button>
+            <button type="button" class="other" hidden>Show more</button>
         </section>
     </main>
+    <dialog id="page" aria-label="About this book">
+        <button type="button" id="shut">Close</button>
+        <div id="about"></div>
+    </dialog>
     <script src="/discover.js"></script>
 </body>
 </html>
