@@ -22,11 +22,9 @@ body.look-mosaic { --panel: rgba(14, 9, 24, 0.8); }
 
 /* the paper page is light, so its words and boxes are dark */
 body.look-reviews .topbar h1, body.look-reviews h2 { text-shadow: none; }
-body.look-reviews .topbar-back, body.look-reviews .topbar .theme-toggle { color: #3a2a1a; border-color: var(--edge); background: #fffaf0; }
+body.look-reviews .topbar-back { color: #3a2a1a; border-color: var(--edge); background: #fffaf0; }
 body.look-reviews :is(button, input, select, textarea) { color: #3a2a1a; background: #fffaf0; color-scheme: light; }
 body.look-reviews :is(main a, #goodreads) { color: #8a3b12; }
 body.look-reviews .card { box-shadow: 0 6px 18px rgba(90, 60, 30, 0.18); }
 body.look-reviews :is(.words, .card p) { font-family: Georgia, 'Times New Roman', serif; line-height: 1.6; }
 body.look-reviews :is(#rating, .stars) { color: #b7791f; }
-/* it is light already, so the light theme leaves it as it is */
-html.theme-light:has(body.look-reviews), html.theme-light:has(body.look-reviews) :is(img, svg) { filter: none; }
