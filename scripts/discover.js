@@ -105,7 +105,7 @@
     }
 
     // One tab of suggestions, asked for when it is first opened
-    function suggestions(name, { url, title, waiting, nothing }) {
+    function suggestions(name, { url, title, waiting, nothing, rows }) {
         const panel = document.getElementById(`panel-${name}`);
         const box = document.getElementById(name);
         const others = panel.querySelector('.other');
@@ -116,6 +116,11 @@
             others.disabled = true;
             box.replaceChildren(el('p', { className: 'small', textContent: waiting }));
             try {
+                if (rows) {
+                    await showRows();
+                    others.disabled = false;
+                    return;
+                }
                 const answer = await api(`${url}?from=${next}`);
                 box.replaceChildren(...answer[name].map((a) => el('section', {}, el('h2', { textContent: title(a) }), shop(a.books))));
                 if (!answer[name].length) box.append(el('p', { className: 'small', textContent: nothing }));
@@ -127,13 +132,38 @@
             }
             others.disabled = false;
         }
+        // Rows asked for all at once, each put in its place as it arrives
+        async function showRows() {
+            const note = el('p', { className: 'small', textContent: waiting });
+            const slots = Array.from({ length: rows }, () => el('div'));
+            box.replaceChildren(note, ...slots);
+            const used = new Set();
+            let after = null;
+            const done = await Promise.allSettled(slots.map(async (slot, at) => {
+                const answer = await api(`${url}?from=${next}&at=${at}`);
+                after = answer.next;
+                const books = (answer.row ? answer.row.books : []).filter((b) => !used.has(b.work || b.title)).slice(0, 6);
+                books.forEach((b) => used.add(b.work || b.title));
+                if (!books.length) return;
+                note.remove();
+                slot.replaceWith(el('section', {}, el('h2', { textContent: title(answer.row) }), shop(books)));
+            }));
+            const failed = done.find((d) => d.status === 'rejected');
+            note.remove();
+            if (!box.querySelector('section')) {
+                if (failed) throw failed.reason; // nothing at all arrived: say why
+                box.replaceChildren(el('p', { className: 'small', textContent: nothing }));
+            }
+            next = after ?? 0;
+            others.hidden = after === null;
+        }
         others.onclick = show;
         return () => { if (!asked) show(); };
     }
 
     const panels = {
         liked: suggestions('liked', {
-            url: '/tracker/discover/because', title: (g) => `Because you liked ${g.title}`, waiting: 'Finding books for you…',
+            url: '/tracker/discover/because', rows: 3, title: (g) => `Because you liked ${g.title}`, waiting: 'Finding books for you…',
             nothing: 'Nothing to go on yet. Rate books 4 or 5 stars on Goodreads.'
         }),
         recent: suggestions('recent', {
