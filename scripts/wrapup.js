@@ -44,7 +44,7 @@
         sky.addColorStop(1, '#1b1830');
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = 'rgba(255, 210, 122, 0.07)';
+        ctx.fillStyle = 'rgba(143, 232, 200, 0.07)';
         for (let i = 0; i < 70; i++) { // a few stars, in places that do not change between pictures
             ctx.beginPath();
             ctx.arc((i * 337) % W, (i * 211) % 520, 1 + (i % 3), 0, Math.PI * 2);
@@ -52,7 +52,7 @@
         }
 
         ctx.textAlign = 'center';
-        ctx.fillStyle = '#ffd27a';
+        ctx.fillStyle = '#8fe8c8';
         ctx.font = `600 34px ${sans}`;
         ctx.fillText('MY YEAR IN BOOKS', W / 2, 120);
         ctx.fillStyle = '#fff3d6';
@@ -67,7 +67,7 @@
             ctx.beginPath();
             ctx.roundRect(x - 150, 360, 300, 190, 22);
             ctx.fill();
-            ctx.fillStyle = '#ffd27a';
+            ctx.fillStyle = '#8fe8c8';
             ctx.font = `700 84px ${serif}`;
             ctx.fillText(value, x, 462);
             ctx.fillStyle = '#d8cfee';
@@ -81,7 +81,7 @@
         f.months.forEach((n, i) => {
             const x = 100 + i * 77;
             const h = n ? Math.max(14, 240 * n / top) : 5;
-            ctx.fillStyle = n === top && n > 0 ? '#ffd27a' : n ? '#c79f3a' : 'rgba(255, 255, 255, 0.18)';
+            ctx.fillStyle = n === top && n > 0 ? '#8fe8c8' : n ? '#4fbf9a' : 'rgba(255, 255, 255, 0.18)';
             ctx.beginPath();
             ctx.roundRect(x, base - h, 52, h, 8);
             ctx.fill();
@@ -101,7 +101,7 @@
         ctx.textAlign = 'left';
         lines.slice(0, 5).forEach(([label, text], i) => {
             const y = 1010 + i * 52;
-            ctx.fillStyle = '#ffd27a';
+            ctx.fillStyle = '#8fe8c8';
             ctx.font = `600 22px ${sans}`;
             ctx.fillText(label.toUpperCase(), 100, y);
             ctx.fillStyle = '#fff3d6';

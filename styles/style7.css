@@ -128,7 +128,7 @@ th{
     padding: 0.9rem 1.2rem;
     text-align: left;
     white-space: nowrap;
-    text-shadow: 0 0 10px lightgoldenrodyellow;
+    text-shadow: 0 0 10px #ffcba4;
 }
 td{
     padding: 0.7rem 1.2rem;

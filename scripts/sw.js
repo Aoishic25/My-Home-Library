@@ -23,7 +23,7 @@ self.addEventListener('message', (event) => {
 const OFFLINE = '<!DOCTYPE html><meta name="viewport" content="width=device-width, initial-scale=1">'
     + '<title>Library offline</title><body style="font:18px system-ui;background:#1d1a30;color:#f4e6c4;'
     + 'display:grid;place-items:center;height:100vh;margin:0;text-align:center"><p>The library is not reachable,<br>and this page has not been opened on this phone yet.<br>'
-    + 'Is the computer on, and are you on the same Wi-Fi?<br><br><a style="color:#ffd27a" href="">Try again</a></p>';
+    + 'Is the computer on, and are you on the same Wi-Fi?<br><br><a style="color:#c8d3ff" href="">Try again</a></p>';
 
 async function remember(cache, request, response) {
     await cache.put(request, response);
@@ -38,7 +38,7 @@ async function banner(response) {
     const type = response.headers.get('Content-Type') || '';
     if (!type.includes('text/html')) return response;
     const saved = new Date(response.headers.get('Date') || Date.now()).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
-    const note = `<div style="position:sticky;top:0;z-index:99999;padding:.4rem .8rem;background:#ffd27a;color:#2a1d05;font:14px system-ui;text-align:center">`
+    const note = `<div style="position:sticky;top:0;z-index:99999;padding:.4rem .8rem;background:#c8d3ff;color:#14122b;font:14px system-ui;text-align:center">`
         + `Offline: showing the copy saved ${saved}</div>`;
     const html = (await response.text()).replace(/<body[^>]*>/i, (tag) => tag + note);
     return new Response(html, { status: 200, headers: { 'Content-Type': type } });

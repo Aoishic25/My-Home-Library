@@ -78,15 +78,15 @@ h1 {
 .dash .page-form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0; padding: 0 0.8rem 0.7rem; color: #f4f1ea; font-size: 0.85rem; }
 .dash .page-form input { width: 5.5rem; margin-left: 0.3rem; padding: 0.35rem 0.5rem; font: inherit; color: #f4f1ea; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 6px; }
 .dash .page-form button { width: auto; margin: 0; padding: 0.4rem 0.9rem; font: inherit; color: #2a1030; background: #f2b8e2; border: 0; border-radius: 6px; cursor: pointer; }
-/* the colours span the whole bar, so it only reaches gold as you near the end */
+/* the colours span the whole bar, so it only reaches violet as you near the end */
 .dash .bar { container-type: inline-size; }
-.dash .bar i { display: block; height: 100%; background: linear-gradient(90deg, #f2b8e2 35%, #ffd27a) left / 100cqw 100% no-repeat; }
+.dash .bar i { display: block; height: 100%; background: linear-gradient(90deg, #f2b8e2 35%, #b79cff) left / 100cqw 100% no-repeat; }
 .dash .line { padding: 0.5rem 0.9rem; border-radius: 12px; color: #f4f1ea; text-decoration: none; font-size: 0.9rem; background: rgba(20, 15, 40, 0.65); }
-/* gold is for what you have earned: the goal, the streak, finishing a book */
-.dash .line strong { color: #ffd27a; }
-.dash .page-form button.finish { background: linear-gradient(#ffd27a, #d9a441); color: #2a1d05; font-weight: 600; }
+/* what you have earned: the goal, the streak, finishing a book */
+.dash .line strong { color: #f2b8e2; }
+.dash .page-form button.finish { background: linear-gradient(#f2b8e2, #c98ac4); color: #2a0f28; font-weight: 600; }
 .pulse { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #6fcf97; }
-.pulse.warn { background: #ffd27a; }
+.pulse.warn { background: #ff9f43; }
 .pulse.bad { background: #ff9b8a; }
 .dash .page-form button[hidden] { display: none; }
 .dash .done-note { margin: 0; padding: 0 0.8rem 0.7rem; color: #f4f1ea; font-size: 0.85rem; }

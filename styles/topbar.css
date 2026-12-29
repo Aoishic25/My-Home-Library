@@ -7,3 +7,26 @@
 .links-row { justify-content: center; padding-top: 0.6rem; padding-bottom: 0.6rem; }
 /* Search pads its body on a phone: the bar still reaches both edges */
 @media (max-width: 600px) { body > .topbar:first-child ~ #search-form { margin-top: 1rem; } }
+
+/* Every page title is written the same way; only its colour differs. Gold belongs to the bookcase alone. */
+html body .topbar h1[data-title] { font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif; font-size: 1.6rem; font-weight: bold; font-style: normal; letter-spacing: 0.05em; text-transform: none; color: var(--title, #f4f1ea); text-shadow: 0 0 24px color-mix(in srgb, var(--title, #f4f1ea) 80%, transparent); }
+html body .topbar h1[data-title="My reviews"] { text-shadow: none; }
+.topbar h1[data-title="Book Tracker"] { --title: #c9b0ff; }
+.topbar h1[data-title="My Reading"] { --title: #8fe8c8; }
+.topbar h1[data-title="Bookcase"] { --title: #ffd27f; }
+.topbar h1[data-title="Watchlist"] { --title: #ffcba4; }
+.topbar h1[data-title="Anime & Manga"] { --title: dodgerblue; }
+.topbar h1[data-title="My Dictionary"] { --title: lightcoral; }
+.topbar h1[data-title="Add Data"] { --title: coral; }
+.topbar h1[data-title="Search Everything"] { --title: slateblue; }
+.topbar h1[data-title="Wishlist"] { --title: #ffc4d6; }
+.topbar h1[data-title="Discover"] { --title: #40e0d0; }
+.topbar h1[data-title="Scan a book"] { --title: #a6e36a; }
+.topbar h1[data-title="My reviews"] { --title: #6d3b17; }
+.topbar h1[data-title="Reading mosaic"] { --title: #d77bff; }
+.topbar h1[data-title="Year in review"] { --title: #ff6fae; }
+.topbar h1[data-title="Reading recap"] { --title: #f5ead6; }
+.topbar h1[data-title="In this list"] { --title: #c0ecff; }
+.topbar h1[data-title="Clean up"] { --title: #8fb4e8; }
+.topbar h1[data-title="Health"] { --title: #5fd38d; }
+.topbar h1[data-title="Quick add"] { --title: #ff8a8a; }

@@ -16,7 +16,7 @@ main { width: min(900px, 94vw); margin: 1.5rem auto; display: flex; flex-directi
 .card h2 { font-size: 1.05rem; margin-bottom: 0.8rem; }
 .small { font-size: 0.8rem; opacity: 0.7; margin-top: 0.8rem; }
 .progress { height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.14); overflow: hidden; margin: 0.7rem 0; }
-.progress span { display: block; height: 100%; background: linear-gradient(90deg, #c79f45, #f7e3a1); transition: width 0.6s; }
+.progress span { display: block; height: 100%; background: linear-gradient(90deg, #4fbf9a, #8fe8c8); transition: width 0.6s; }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.8rem; }
 .tile { background: rgba(0, 0, 0, 0.3); border-radius: 14px; padding: 1rem; text-align: center; }
@@ -27,7 +27,7 @@ main { width: min(900px, 94vw); margin: 1.5rem auto; display: flex; flex-directi
 .column { flex: 1; display: flex; flex-direction: column; align-items: center; font-size: 0.7rem; gap: 3px; }
 .column .value { height: 1em; }
 .track { flex: 1; width: 100%; display: flex; align-items: flex-end; }
-.bar { width: 100%; background: #c79f45; border-radius: 4px 4px 0 0; }
+.bar { width: 100%; background: #4fbf9a; border-radius: 4px 4px 0 0; }
 
 .month { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.6rem 0; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 .month h3 { width: 2.6rem; flex: none; font-size: 0.85rem; }
@@ -64,4 +64,4 @@ blockquote { font-family: Georgia, serif; font-size: 1.15rem; line-height: 1.5; 
 .year-row { display: grid; grid-template-columns: 3.2rem 1fr; gap: 0.1rem 0.8rem; align-items: center; }
 .year-row .progress { margin: 0; height: 10px; }
 .year-row > span { grid-column: 2; font-size: 0.82rem; opacity: 0.8; }
-.year-row.current strong { color: #ffd27a; }
+.year-row.current strong { color: #8fe8c8; }
