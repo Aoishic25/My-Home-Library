@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { likedAuthors, likedGenres, newAuthors, toBooks } = require('../lib/tracker/discover');
+const { likedAuthors, likedGenres, newAuthors, plain, tellingSubject, toBooks } = require('../lib/tracker/discover');
 
 test('one of each title, sets left out, with a cover address and a usable ISBN', () => {
     const books = toBooks([
@@ -29,4 +29,10 @@ test('genres you liked, your own pick first, without the ones too wide to help',
 test('new authors only, one book each, and only with a cover', () => {
     const book = (title, author, cover = 'x') => ({ title, author, cover });
     assert.deepEqual(newAuthors([book('A', 'Known'), book('B', 'New'), book('C', 'New'), book('D', 'Bare', null)], [{ author: 'Known' }]).map((b) => b.title), ['B']);
+});
+
+test('the most telling subject wins, and descriptions lose their links and footnotes', () => {
+    assert.equal(tellingSubject(['Fiction', 'Fantasy', 'Greek Mythology']), 'greek mythology');
+    assert.equal(tellingSubject(['Fiction']), null);
+    assert.equal(plain({ value: 'See [this](https://x) and [that][1].\r\n\r\n  [1]: https://y\r\n----------\r\nmore' }), 'See this and that.');
 });
