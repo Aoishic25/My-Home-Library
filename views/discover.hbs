@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#2b2f45">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Library">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <script src="/pwa.js" defer></script>
+    <title>Discover</title>
+    <link rel="stylesheet" href="/style13.css">
+    <link rel="stylesheet" href="/theme.css">
+    <script src="/theme.js"></script>
+</head>
+<body>
+    {{> topbar title="Discover"}}
+    <header class="links-row">
+        <nav><a href="/tracker/wishlist">Wishlist</a> · <a href="/tracker/scan">Scan a book</a> · <a href="/tracker">Book Tracker</a></nav>
+    </header>
+    <main class="wide">
+        <form id="find" class="row" role="search">
+            <input type="search" name="q" maxlength="100" placeholder="Find any book by title or author" aria-label="Find any book by title or author" enterkeyhint="search" autocomplete="off">
+            <button type="submit">Search</button>
+        </form>
+        <p id="status" role="status"></p>
+        <div id="results" class="shop"></div>
+        <section id="liked">
+            <div id="authors"></div>
+            <button type="button" id="others" hidden>Show other authors</button>
+        </section>
+    </main>
+    <script src="/discover.js"></script>
+</body>
+</html>
