@@ -196,10 +196,6 @@
         genres: suggestions('genres', {
             url: '/tracker/discover/genres', title: (g) => `New authors in ${g.genre}`, waiting: 'Looking for authors new to you…',
             nothing: 'No genres to go on yet. Rate books 4 or 5 stars on Goodreads.'
-        }),
-        authors: suggestions('authors', {
-            url: '/tracker/discover/authors', title: (a) => `More by ${a.author}`, waiting: 'Looking for more by authors you liked…',
-            nothing: 'Nothing new to show.'
         })
     };
     const tabs = [...document.querySelectorAll('#tabs button')];
