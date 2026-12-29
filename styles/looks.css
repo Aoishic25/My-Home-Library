@@ -1,9 +1,9 @@
 /* Each Book Tracker page has its own picture, colours and lettering. A page picks one with a class on <body>. */
-body.look-wishlist { --accent: #ffc4d6; --panel: rgba(52, 36, 74, 0.86); --edge: rgba(255, 196, 214, 0.45); --letters: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; background: #3f3360 url('/look-wishlist.png') center / cover fixed; }
+body.look-wishlist { --accent: #ffc4d6; --panel: rgba(52, 36, 74, 0.86); --edge: rgba(255, 196, 214, 0.45); --letters: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; background: #3f3360 url('/bg12.jpg') center / cover fixed; }
 body.look-discover { --accent: #8ff0dc; --panel: rgba(4, 38, 46, 0.8); --edge: rgba(143, 240, 220, 0.35); --letters: 'Century Gothic', 'Trebuchet MS', sans-serif; background: #062733 url('/look-discover.svg') center / cover fixed; }
 body.look-scan { --accent: #9fe0a8; --panel: rgba(38, 22, 10, 0.86); --edge: rgba(181, 123, 69, 0.7); --letters: 'Rockwell', 'Courier New', Georgia, serif; background: #2c1d10 url('/look-scan.svg') center / cover fixed; }
 body.look-mosaic { --accent: #ffe08a; --panel: rgba(14, 9, 24, 0.86); --edge: rgba(255, 224, 138, 0.4); --letters: 'Palatino Linotype', 'Book Antiqua', Georgia, serif; background: #140d20 url('/look-mosaic.svg') center / cover fixed; }
-body.look-year { --accent: #ffc27a; --panel: rgba(36, 34, 66, 0.85); --edge: rgba(255, 194, 122, 0.5); --letters: Georgia, 'Times New Roman', serif; background: #2c3456 url('/look-year.png') center / cover fixed; }
+body.look-year { --accent: #ffc27a; --panel: rgba(36, 34, 66, 0.85); --edge: rgba(255, 194, 122, 0.5); --letters: Georgia, 'Times New Roman', serif; background: #2c3456 url('/bg11.jpg') center / cover fixed; }
 body.look-study { --accent: #b7e6a5; --panel: rgba(8, 30, 20, 0.85); --edge: rgba(169, 132, 80, 0.6); --letters: 'Book Antiqua', 'Palatino Linotype', Georgia, serif; background: #0d2318 url('/look-study.svg') center / cover fixed; }
 body.look-reviews { --accent: #6d3b17; --panel: rgba(255, 251, 240, 0.92); --edge: rgba(122, 90, 52, 0.4); --letters: Georgia, 'Times New Roman', serif; color: #3a2a1a; background: #f6eedb url('/look-reviews.svg') center / cover fixed; }
 
