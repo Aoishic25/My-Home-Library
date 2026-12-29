@@ -14,6 +14,7 @@ A personal web application for cataloguing and browsing a home library collectio
 - [Getting Started](#getting-started)
 - [Testing](#testing)
 - [Book Tracker](#book-tracker)
+- [Discover](#discover)
 - [Bookcase](#bookcase)
 - [My Reading](#my-reading)
 - [On your phone](#on-your-phone)
@@ -71,6 +72,7 @@ My-Home-Library/
 │   ├── share.js            # Quick add and sharing into the app
 │   ├── anilist.js          # Your AniList Planning lists
 │   ├── roulette.js         # The "What next?" picker
+│   ├── shelfbook.js        # A book added to a Shelf list also goes to the Book Tracker
 │   └── tracker/            # Book tracker, mounted at /tracker
 │       ├── routes.js       # Tracker page, shelves, import and sync
 │       ├── store.js        # The `tracker` database: tables and queries
@@ -83,6 +85,7 @@ My-Home-Library/
 │       ├── reading.js      # Goal, wrap-up, book details and Top 12
 │       ├── progress.js     # Pace through the book you are reading
 │       ├── scan.js         # Barcode scanning and the wishlist
+│       ├── discover.js     # The Discover page: search, genres and suggestions
 │       ├── pages.js        # Fills in missing page counts
 │       ├── genres.js       # The genre list
 │       ├── hardcover.js    # Genres and page counts from Hardcover
@@ -96,8 +99,9 @@ My-Home-Library/
 │   ├── pickup.js           # The 3D book you lift off a shelf
 │   ├── share.js            # Saves a shelf as a picture
 │   ├── stats.js            # The My Reading page
+│   ├── discover.js         # The Discover page
 │   └── autosync.js         # Syncs while a tracker page is open
-├── styles/                 # One stylesheet per page, plus theme.css
+├── styles/                 # Page stylesheets; topbar.css (titles) and looks.css (each page's background)
 ├── assets/                 # Background images
 ├── test/                   # Unit tests (`npm test`)
 ├── .github/workflows/      # Runs the tests on GitHub
@@ -188,6 +192,8 @@ Created automatically the first time it is needed, and not reachable through the
 | `spines` | Spine pictures you uploaded |
 | `details` | Your notes, quotes and other details per book |
 | `extras` | The mosaic's genre and start and end dates |
+| `wishlist` | Books you want |
+| `dismissed` | Discover suggestions you marked **Not interested** |
 | `settings` | Theme, yearly goals, Goodreads link and last sync |
 
 ---
@@ -203,6 +209,8 @@ Created automatically the first time it is needed, and not reachable through the
 | `/health` | GET | Health and backups; `/health/backup` and `/health/restore` (POST) |
 | `/tracker/cleanup` | GET | Books missing a page count, ISBN or cover |
 | `/tracker/scan`, `/tracker/wishlist` | GET | Scan a barcode; books you want |
+| `/tracker/discover` | GET | Find new books; its data comes from `/tracker/discover/{search,genre,because,new,genres,book}` |
+| `/tracker/discover/dismiss` | POST, DELETE | Hide a suggestion; `/:id` brings it back |
 | `/tracker/mosaic` | GET | Reading mosaic; data from `/tracker/mosaic/data?year=` |
 | `/tracker/year` | GET | Year in review; data from `/tracker/year/data?year=` |
 | `/share` | GET | Quick add; `/share/add` (POST) saves it |
@@ -221,7 +229,7 @@ Created automatically the first time it is needed, and not reachable through the
 | `/tracker/books/:bookId/shelves` | POST | Add a book to your shelf; `/:id/remove` takes it off |
 | `/search` | GET | Search every text column of every table, plus your tracker books and notes (`?q=`), sorted under headings |
 | `/anime-manga` | GET | Anime & Manga browser (tabbed, 25 per page; `?tab=&apage=&mpage=`) |
-| `/watchlist` | GET | Watchlist — Shows & Movies (tabbed, 25 per page; `?tab=&spage=&mpage=`) |
+| `/watchlist` | GET | Watchlist: Cartoons, Movies and Games (tabbed, 25 per page; `?tab=&spage=&mpage=&gpage=`) |
 | `/names` | GET | Library of Names page |
 | `/fetch-names` | GET | Returns one page (50) of names as JSON: `{rows,total,page,pages,size}` (`?table=&page=`) |
 | `/rows` | GET | Paginated, sortable, filterable view of any table (`?db=&table=&q=&sort=&dir=&page=`) |
@@ -363,7 +371,7 @@ With the site running, connect the phone to the same Wi-Fi as the computer (or c
 
 Because it is `https`, the phone now offers a real **Install app** below.
 
-**As an app:** in Chrome on Android choose ⋮ → **Install app** (or **Add to Home Screen**); in Safari on iPhone choose Share → **Add to Home Screen**. The library then opens full screen from its own icon, on the bookcase. It needs the computer to be on and reachable; offline you only see pages you have already opened (see [On the home page](#on-the-home-page-offline-and-themes)).
+**As an app:** in Chrome on Android choose ⋮ → **Install app** (or **Add to Home Screen**); in Safari on iPhone choose Share → **Add to Home Screen**. The library then opens full screen from its own icon, on the bookcase. It needs the computer to be on and reachable; offline you only see pages you have already opened (see [On the home page](#on-the-home-page-and-offline)).
 
 ---
 
@@ -432,7 +440,7 @@ The **What next?** tab on **Anime & Manga** picks one anime or manga at random, 
 
 With no connection, Add keeps the item on the phone and sends it when the connection returns (the home page and Quick add page both do the sending). Items that turn out to be duplicates are turned down with a message.
 
-## On the home page, offline, and themes
+## On the home page and offline
 
 - **At a glance:** the home page shows the books you are reading with how far you are, how the year's goal is going, your reading streak, and a coloured dot beside **Health** (green, amber or red).
 - **Offline on the phone:** every page you open is also saved on the phone. Without a connection the last copy you saw opens, with a yellow note saying when it was saved. It is read-only: nothing you change offline is kept. **Sign out** (home page) wipes everything saved on that phone. Pages are always fetched fresh when the computer can be reached.
@@ -456,6 +464,7 @@ Runs the unit tests in `test/` with Node's built-in test runner; GitHub runs the
 | `bookcase`, `reading`, `progress`, `wrapup`, `reviews` | Bookcase and reading records |
 | `mosaic`, `year` | The mosaic and year in review |
 | `anilist`, `roulette`, `share` | What next? and Quick add |
+| `discover`, `shelfbook`, `series`, `recap`, `labels`, `wishcover`, `pages-search` | Discover, adding books, the next in a series, the recap, and covers |
 | `backups`, `health`, `cleanup`, `dashboard`, `sw`, `views` | Upkeep, the home page, offline use and page templates |
 
 **What isn't:** the Express routes, the database queries and the browser scripts.
@@ -466,7 +475,9 @@ Runs the unit tests in `test/` with Node's built-in test runner; GitHub runs the
 
 ## Book Tracker
 
-Open **Book Tracker** on the homepage. It shows your Goodreads shelves inside the library, with covers, page counts and ratings. Books you also have in the `Shelf` tables are marked "In library".
+Open **Book Tracker** on the homepage. It shows your Goodreads shelves inside the library, with covers, page counts and ratings. Books you also have in the `Shelf` tables are marked "In library". The search box finds a book by title or author as you type.
+
+**Books added by hand:** a book added with **Add Data** to any list except **Series** is also added to the Book Tracker, as **Want to read**, **Reading now** or **Already read**. Its cover and page count are looked up by title and author (Open Library, then Google Books). Changing its title or writer on the list renames it in the tracker too; deleting it there does not delete it from the tracker.
 
 **Add your books**
 
@@ -502,6 +513,23 @@ Both are one-way (Goodreads to here). An import replaces the previous one, so bo
 
 ---
 
+## Discover
+
+**Discover** (on the Book Tracker, and under **Menu** on the bookcase) finds books you don't have yet.
+
+| To | Do this |
+|---|---|
+| Find a book | Type a title or author and press **Search**; only the results show until you clear the box |
+| Browse a genre | Tap a genre button; tap it again to close |
+| See suggestions | **For you** ("Because you liked…", from books you rated 4 or 5 stars), **New releases** and **New authors** |
+| Read about a book | Tap its cover: description, **Readers also enjoyed**, and a link to its ratings and reviews on Goodreads |
+| Add it | **Want to read**, or the arrow beside it for **Reading now**, **Read** or **Wishlist**; **Undo** takes it back |
+| Hide a suggestion | **Not interested** under it. **Undo** works until you leave the page; there is no list of hidden books yet |
+
+Books and covers come from [Open Library](https://openlibrary.org), not Goodreads, which gives new apps no access. What is sent there: your search words, the genres and subjects being looked up, and the title and author of books you rated highly. Adding a book here does not add it to your Goodreads account. Suggestions go by the catalogue's subjects, so some will miss.
+
+---
+
 ## Bookcase
 
 Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are designed from each cover: its main colour (the strongest colour, if the cover is mostly white), a small panel of its art, and the whole title, sized to fit. Their thickness comes from the page count.
@@ -526,7 +554,7 @@ Press **Bookcase** on the tracker to see your shelves as a bookcase. Spines are 
 | Log the page you are on | On the home page, type it under the book you are reading and choose **Save** |
 | Finish a book | On the home page choose **I finished it** (it appears on the last page). Mark it read on Goodreads too, or the next sync puts it back |
 | What you are watching and reading | **Anime & Manga → In progress** shows your AniList episode and chapter |
-| Share your reading on Instagram | **Reading recap**: a month, a year or all years, as a post or story; sign it, then **Share or save** |
+| Share your reading on Instagram | **Reading recap**: a month or a year, as a post or story; sign it, then **Share or save** |
 | Next in a series | The home page names the next book of a series you have started |
 | Jump to a shelf | Pick one from **Jump to…** at the top, or from the corner once you have scrolled down |
 | More decorations | A **window** that shows the real time of day (tap it for snow or rain), a **Christmas tree** with twinkling lights (tap to switch them off) and a rack of **stockings**; tap the **picture frame** for a quote from your books |
@@ -560,13 +588,14 @@ Arrangements and looks are saved in the database, so they are the same on every 
 - Keep a yearly goal, a reading calendar, notes and quotes
 - See each year as a reading mosaic and a year in review
 - Scan books by barcode, keep a wishlist, and pick what to watch or read next
-- View anime and manga in a tabbed interface with Series/Movie badges and Japanese titles
-- Browse your Watchlist (shows and movies) in a tabbed layout
+- Find new books on Discover: search, browse genres and get suggestions from books you liked
+- View anime and manga in a tabbed interface with Series/Movie badges and Japanese titles, with Edit and Delete
+- Browse and edit your Watchlist (cartoons, movies and games) in a tabbed layout
 - Names, Anime/Manga and Watchlist are paginated server-side (50, 25 and 25 per page) with Prev/Next controls
 - Explore the Library of Names — filter by Male, Female, Unisex, Latin, or Japanese with AJAX table loading; Japanese names include colour-coded gender badges
 - Search: one box that searches titles, authors, anime, manga, names and meanings across all four databases, and also your tracker books and notes. Results are sorted under headings (with counts to jump to), and a book links to its place on the bookcase
 - Browse, edit and delete rows in any table (25 per page, sortable, filterable) — tables with a primary key get inline Edit/Delete buttons
 - Safe by construction: database, table and column names are checked against the real schema (`lib/schema.js`) before they reach any SQL, so only `Shelf`, `Collection`, `Names` and `Writer` are reachable (unit-tested, see [Testing](#testing))
 - Add data to any table via the dynamic form page — supports text inputs, foreign key dropdowns, and radio buttons (Type for anime, Gender for Japanese names)
-- Glassmorphism UI with illustrated background art across all pages
+- Glassmorphism UI with illustrated background art across all pages; every page title is written the same way, each in its own colour (gold is the bookcase's)
 - Live reload — with `start.cmd` (Docker) or `node app.js` (native), the browser updates when you save a page, style or script
