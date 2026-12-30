@@ -80,4 +80,7 @@ test('the wishlist: refuses what you have, moves a bought book into the library,
     assert.deepEqual(wishes, []);
     assert.deepEqual([books[1].title, books[1].status, books[1].libraryTable], ['Emma', 'to-read', 'my copy']);
     assert.equal((await send('/wishlist/7/bought')).status, 400, 'gone already');
+
+    assert.equal((await send('/scan/add', { title: 'Circe', author: 'Madeline Miller', status: 'read' })).status, 200);
+    assert.deepEqual([books.at(-1).status, books.at(-1).undated], ['read', true], 'no finish date is made up');
 });
