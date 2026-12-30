@@ -28,7 +28,7 @@ test('parseProfile accepts a number or a Goodreads link', () => {
 
 test('parseWidget reads the books', () => {
     assert.deepEqual(parseWidget(widget('to-read'), 'to-read'), [{
-        goodreadsId: '26047418', title: "Tom & Jerry's (Cats, #1)", author: 'Jane Doe', coverUrl: `${COVER}.jpg`, myRating: 2
+        goodreadsId: '26047418', title: "Tom & Jerry's (Cats, #1)", author: 'Jane Doe', coverUrl: `${COVER}._SY600_.jpg`, myRating: 2
     }]);
 });
 
@@ -42,8 +42,8 @@ test('parseWidget rejects anything else', () => {
     assert.throws(() => parseWidget('<html>Sign in</html>', 'read'), ImportError);
 });
 
-test('coverUrl gives the full size Goodreads picture only', () => {
-    assert.equal(coverUrl(`${COVER}._SX50_SY75_.jpg`), `${COVER}.jpg`);
+test('coverUrl gives a Goodreads picture at most 600 pixels tall', () => {
+    assert.equal(coverUrl(`${COVER}._SX50_SY75_.jpg`), `${COVER}._SY600_.jpg`);
     for (const bad of ['', 'https://s.gr-assets.com/assets/nophoto/book/111x148.png',
         'https://s.gr-assets.com/assets/facebook/goodreads_wide.png', 'https://evil.example/books/1.jpg']) {
         assert.equal(coverUrl(bad), null, bad);
