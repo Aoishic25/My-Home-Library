@@ -31,6 +31,9 @@
                         <option value="wishlist">My wishlist</option>
                     </select>
                 </label>
+                <label id="bulk-when" hidden>Finished on (optional, the same for each)
+                    <input id="bulk-finished" type="date" min="1900-01-01">
+                </label>
             </div>
             <video id="camera" playsinline muted hidden></video>
             <button type="button" id="start">Scan a barcode</button>
@@ -79,6 +82,7 @@
                             <option value="read">Yes, read</option>
                         </select>
                     </label>
+                    <label id="when" hidden>Finished on (optional) <input name="finished" type="date" min="1900-01-01"></label>
                     <label class="tick"><input type="checkbox" name="owned" checked> I own a copy</label>
                     <fieldset>
                         <legend>Or save it for later</legend>

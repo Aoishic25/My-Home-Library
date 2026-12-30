@@ -28,11 +28,18 @@
             other.onchange = () => {
                 const choice = other.selectedOptions[0];
                 if (choice.value === 'wishlist') add('/tracker/wishlist', book, 'On your wishlist', '/tracker/wishlist/');
+                else if (choice.value === 'read') askDate();
                 else if (choice.value) shelve(choice.value, choice.text);
             };
             box.replaceChildren(button('Want to read', () => shelve('to-read', 'Want to read')), other);
         };
-        const shelve = (status, name) => add('/tracker/scan/add', { ...book, status }, `Added to ${name}`, '/tracker/scan/books/');
+        const shelve = (status, name, finished) => add('/tracker/scan/add', { ...book, status, finished }, `Added to ${name}`, '/tracker/scan/books/');
+        // a book already read can be given the day it was finished, or left without one
+        const askDate = () => {
+            const day = el('input', { type: 'date', min: '1900-01-01', max: new Date().toLocaleDateString('en-CA') });
+            box.replaceChildren(el('label', { className: 'when small' }, el('span', { textContent: 'Finished on (optional)' }), day),
+                button('Add as Read', () => { if (day.reportValidity()) shelve('read', 'Read', day.value); }), button('Cancel', offer));
+        };
         const button = (text, onclick) => el('button', { type: 'button', textContent: text, onclick });
         async function add(url, body, done, undo) {
             box.querySelectorAll('button, select').forEach((b) => { b.disabled = true; });

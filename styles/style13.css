@@ -16,6 +16,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 .row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .row input { flex: 1; min-width: 0; }
 label { display: grid; gap: 0.25rem; font-size: 0.85rem; }
+label[hidden] { display: none; }
+.do .when { flex: 1 1 100%; }
+.do .when input { width: 100%; padding: 0.35rem 0.5rem; }
 label.tick { display: flex; align-items: center; gap: 0.5rem; }
 #add { display: grid; gap: 0.7rem; flex: 1; min-width: 220px; }
 .book { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
