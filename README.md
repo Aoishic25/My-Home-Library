@@ -523,7 +523,7 @@ Both are one-way (Goodreads to here). An import replaces the previous one, so bo
 | Browse a genre | Tap a genre button; tap it again to close |
 | See suggestions | **For you** ("Because you liked…", from books you rated 4 or 5 stars), **New releases** and **New authors** |
 | Read about a book | Tap its cover: description, **Readers also enjoyed**, and a link to its ratings and reviews on Goodreads |
-| Add it | **Want to read**, or the arrow beside it for **Reading now**, **Read** or **Wishlist**; **Undo** takes it back. A book added as **Read** gets no finish date, so it counts towards no year |
+| Add it | **Want to read**, or the arrow beside it for **Reading now**, **Read** or **Wishlist**; **Undo** takes it back. For **Read**, you can give the date you finished it; without one it counts towards no year. **Scan a book** and **Add Data** ask the same |
 | Hide a suggestion | **Not interested** under it. **Undo** works until you leave the page; there is no list of hidden books yet |
 
 Books and covers come from [Open Library](https://openlibrary.org), not Goodreads, which gives new apps no access. What is sent there: your search words, the genres and subjects being looked up, and the title and author of books you rated highly. Adding a book here does not add it to your Goodreads account. Suggestions go by the catalogue's subjects, so some will miss.

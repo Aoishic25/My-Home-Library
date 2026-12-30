@@ -83,6 +83,10 @@
                     <option value="read">Already read</option>
                 </select>
             </div>
+            <div class="form-group" id="finished-group" style="display: none">
+                <label for="finished">Finished on (optional)</label>
+                <input type="date" id="finished" name="finished" min="1900-01-01">
+            </div>
             {{/if}}
 
             <div id="statusMessage"></div> <!-- Moved here -->
@@ -96,6 +100,16 @@
 
     <script>
         document.getElementById('list').addEventListener('change', function () { window.location.href = this.value; });
+        // the finish date is only asked for a book already read
+        const state = document.getElementById('status');
+        const askDate = () => {
+            const read = state.value === 'read';
+            document.getElementById('finished-group').style.display = read ? '' : 'none';
+            const day = document.getElementById('finished');
+            day.disabled = !read;
+            day.max = new Date().toLocaleDateString('en-CA');
+        };
+        if (state) { state.addEventListener('change', askDate); askDate(); }
         document.getElementById('dataForm').addEventListener('submit', function (event) {
             event.preventDefault();
 
@@ -130,6 +144,7 @@
 
                     if (data.messageType === 'success') {
                         this.reset(); // Clear the form after successful submission
+                        if (state) askDate();
                     }
                 })
                 .catch(error => {

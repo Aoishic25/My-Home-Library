@@ -83,4 +83,10 @@ test('the wishlist: refuses what you have, moves a bought book into the library,
 
     assert.equal((await send('/scan/add', { title: 'Circe', author: 'Madeline Miller', status: 'read' })).status, 200);
     assert.deepEqual([books.at(-1).status, books.at(-1).undated], ['read', true], 'no finish date is made up');
+
+    assert.equal((await send('/scan/add', { title: 'Emma Two', author: 'Jane Austen', status: 'read', finished: '2020-02-29' })).status, 200);
+    assert.equal(books.at(-1).finished, '2020-02-29');
+    for (const bad of ['2021-02-29', '2999-01-01', 'last year']) {
+        assert.equal((await send('/scan/add', { title: 'Emma Three', author: 'Jane Austen', status: 'read', finished: bad })).status, 400, bad);
+    }
 });

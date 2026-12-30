@@ -10,6 +10,16 @@
     let queue = Promise.resolve(); // one at a time, in the order they were scanned
     let added = 0;
 
+    // the finish date is only asked for a book already read
+    const askDate = () => {
+        $('when').hidden = form.elements.status.value !== 'read';
+        $('bulk-when').hidden = $('bulk-to').value !== 'read';
+        form.elements.finished.max = $('bulk-finished').max = new Date().toLocaleDateString('en-CA');
+    };
+    form.elements.status.onchange = askDate;
+    $('bulk-to').onchange = askDate;
+    askDate();
+
     const say = (text, bad) => {
         $('status').textContent = text;
         $('status').className = bad ? 'bad' : '';
@@ -98,7 +108,7 @@
             } else if (to === 'wishlist' && wished) {
                 note(`Already on your wishlist: ${found.title}`, 'skipped');
             } else {
-                const values = { ...found, isbn: code, status: to, owned: true };
+                const values = { ...found, isbn: code, status: to, owned: true, finished: to === 'read' ? $('bulk-finished').value : '' };
                 const { id } = await post(to === 'wishlist' ? '/tracker/wishlist' : '/tracker/scan/add', values);
                 count(1);
                 note(`${found.title} — ${found.author}`, 'done', to === 'wishlist' ? `/tracker/wishlist/${id}` : `/tracker/scan/books/${id}`, code);
@@ -181,6 +191,7 @@
     function show({ isbn: found, found: book, owned, wished }) {
         isbn = found;
         form.reset();
+        askDate();
         form.elements.title.value = book ? book.title : '';
         form.elements.author.value = book ? book.author : '';
         form.elements.pages.value = (book && book.pages) || '';
@@ -224,7 +235,7 @@
 
     form.onsubmit = async (event) => {
         event.preventDefault();
-        const values = Object.fromEntries(['title', 'author', 'pages', 'status'].map((n) => [n, form.elements[n].value]));
+        const values = Object.fromEntries(['title', 'author', 'pages', 'status', 'finished'].map((n) => [n, form.elements[n].value]));
         try {
             await api('/tracker/scan/add', {
                 method: 'POST',

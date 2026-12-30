@@ -256,7 +256,7 @@ app.post('/submit', async (req, res) => {
         await db.query(`INSERT INTO ${qualified(table)} SET ?`, [formData]);
         // a book on a shelf list is put in the Book Tracker too; the row stays saved even if that fails
         let also = '';
-        const book = shelfBook(table, formData, req.body.status);
+        const book = shelfBook(table, formData, req.body.status, req.body.finished);
         if (book) {
             also = await addToTracker(store, book).catch((err) => {
                 console.error('Error adding the book to the tracker:', err);
