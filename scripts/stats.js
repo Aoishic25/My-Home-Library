@@ -188,5 +188,15 @@
         }).then(() => load(data.year)).catch(fail);
     };
 
+    // left open over New Year, the page moves on to the new year
+    let thisYear = new Date().getFullYear();
+    setInterval(() => {
+        const now = new Date().getFullYear();
+        if (now === thisYear || !data) return;
+        const following = data.year === thisYear;
+        thisYear = now;
+        if (following) load().catch(fail);
+    }, 60000);
+
     load().catch(fail);
 })();

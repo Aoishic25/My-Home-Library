@@ -15,6 +15,7 @@ A personal web application for cataloguing and browsing a home library collectio
 - [Testing](#testing)
 - [Book Tracker](#book-tracker)
 - [Discover](#discover)
+- [Reading challenge](#reading-challenge)
 - [Bookcase](#bookcase)
 - [My Reading](#my-reading)
 - [On your phone](#on-your-phone)
@@ -527,6 +528,14 @@ Both are one-way (Goodreads to here). An import replaces the previous one, so bo
 | Hide a suggestion | **Not interested** under it. **Undo** works until you leave the page; there is no list of hidden books yet |
 
 Books and covers come from [Open Library](https://openlibrary.org), not Goodreads, which gives new apps no access. What is sent there: your search words, the genres and subjects being looked up, and the title and author of books you rated highly. Adding a book here does not add it to your Goodreads account. Suggestions go by the catalogue's subjects, so some will miss.
+
+---
+
+## Reading challenge
+
+At the top of the **Book Tracker**: type how many books you want to read this year and press **Start challenge**. The green bar fills as books are marked read with a date in this year, and it shows whether you are ahead of or behind schedule. A new year starts a new challenge by itself; earlier goals are kept. This is the library's own goal, not your Goodreads challenge.
+
+Set `TZ` in `.env` to your time zone so the year changes at your midnight.
 
 ---
 

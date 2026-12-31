@@ -11,6 +11,7 @@ services:
     command: --lower-case-table-names=1
     environment:
       MYSQL_ROOT_PASSWORD: ${DATABASE_PASSWORD}
+      TZ: ${TZ:-UTC} # your time zone, so dates change at your midnight
     volumes:
       - db-data:/var/lib/mysql
       - ./docker/db/init:/docker-entrypoint-initdb.d:ro
@@ -53,6 +54,7 @@ services:
       DATABASE_PASSWORD: ${DATABASE_PASSWORD}
       DATABASE: ${DATABASE}
       SKIP_PHP_ADMIN: "true"
+      TZ: ${TZ:-UTC}
       BACKUP_DIR: /backups
       HARDCOVER_TOKEN: ${HARDCOVER_TOKEN:-}
     volumes:
