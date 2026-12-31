@@ -44,6 +44,18 @@
         </details>
     </nav>
 
+    <section class="challenge" id="challenge" hidden>
+        <h2 id="challenge-title"></h2>
+        <p id="challenge-text" role="status"></p>
+        <div class="challenge-line">
+            <div class="challenge-bar" id="challenge-bar" role="progressbar" aria-label="Books read towards this year's goal" aria-valuemin="0" aria-valuemax="100"><span id="challenge-fill"></span></div>
+            <span id="challenge-percent"></span>
+        </div>
+        <form id="challenge-form">
+            <label>Books this year <input type="number" id="challenge-goal" min="0" max="999" required></label>
+            <button type="submit" id="challenge-save">Start challenge</button>
+        </form>
+    </section>
     <main class="panel">
         {{#if error}}<p class="notice error" role="alert">{{error}}</p>{{/if}}
         {{#if notice}}<p class="notice">{{notice}}</p>{{/if}}
@@ -179,6 +191,7 @@
         {{/with}}
         </div>
     </main>
+    <script src="/challenge.js"></script>
     <script>
         // Search as you type: only the books below the box are swapped
         (() => {

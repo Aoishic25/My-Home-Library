@@ -295,3 +295,18 @@ h1 {
 .find-books { margin-bottom: 1.2rem; }
 .find-books input { width: 100%; max-width: 24rem; padding: 0.6rem 0.9rem; font: inherit; color: inherit; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 2rem; }
 .find-books input::placeholder { color: rgba(255, 255, 255, 0.65); }
+
+
+/* The year's reading challenge */
+.challenge { width: min(1200px, 94vw); margin-top: 1.5rem; padding: 1.2rem 1.75rem; background: rgba(10, 20, 50, 0.75); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; }
+.challenge + .panel { margin-top: 1rem; }
+.challenge[hidden], .challenge-bar[hidden] { display: none; }
+.challenge h2 { font-size: 1.1rem; }
+.challenge p { font-size: 0.9rem; margin: 0.3rem 0 0.7rem; }
+.challenge-line { display: flex; align-items: center; gap: 0.8rem; font-size: 0.85rem; }
+.challenge-bar { flex: 1; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+.challenge-bar span { display: block; height: 100%; background: #409d69; transition: width 0.6s; }
+.challenge form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.8rem; font-size: 0.8rem; }
+.challenge input, .challenge button { font: inherit; color: aliceblue; padding: 0.35rem 0.8rem; border: 1px solid rgba(240, 248, 255, 0.45); border-radius: 30px; background: rgba(10, 20, 50, 0.6); }
+.challenge input { width: 6rem; margin-left: 0.3rem; }
+.challenge button { cursor: pointer; }

@@ -16,6 +16,7 @@ main { width: min(900px, 94vw); margin: 1.5rem auto; display: flex; flex-directi
 .card h2 { font-size: 1.05rem; margin-bottom: 0.8rem; }
 .small { font-size: 0.8rem; opacity: 0.7; margin-top: 0.8rem; }
 .progress { height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.14); overflow: hidden; margin: 0.7rem 0; }
+#goal-bar { background: #409d69 !important; }
 .progress span { display: block; height: 100%; background: linear-gradient(90deg, #4fbf9a, #8fe8c8); transition: width 0.6s; }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.8rem; }
