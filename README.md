@@ -535,7 +535,7 @@ Books and covers come from [Open Library](https://openlibrary.org), not Goodread
 
 At the top of the **Book Tracker**: type how many books you want to read this year and press **Start challenge**. The green bar fills as books are marked read with a date in this year, and it shows whether you are ahead of or behind schedule. A new year starts a new challenge by itself; earlier goals are kept. This is the library's own goal, not your Goodreads challenge.
 
-Set `TZ` in `.env` to your time zone so the year changes at your midnight.
+Dates follow the time zone of the device you are using, so "today" and the new year are yours wherever you are. `TZ` in `.env` is only what the app assumes before any device has opened it.
 
 ---
 
