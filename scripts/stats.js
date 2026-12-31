@@ -136,7 +136,7 @@
         $('years').replaceChildren(...rows.map((r) => el('li', r.year === data.year ? 'year-row current' : 'year-row',
             el('strong', '', String(r.year)),
             el('div', 'progress', Object.assign(el('span', ''), { style: `width: ${r.count / peak * 100}%` })),
-            el('span', '', `${r.count} ${r.count === 1 ? 'book' : 'books'} · ${r.pages.toLocaleString()} pages · ${r.rating ? `${r.rating} ★ · ` : ''}busiest ${MONTH[r.busiest - 1]}`))));
+            el('span', '', `${r.count} ${r.count === 1 ? 'book' : 'books'} · ${r.pages.toLocaleString()} pages${r.rating ? ` · ${r.rating} ★` : ''}${r.busiest ? ` · busiest ${MONTH[r.busiest - 1]}` : ''}`))));
         if (sameTime) {
             const gap = sameTime.now - sameTime.then;
             $('years-text').textContent = `By today in ${sameTime.previous} you had finished ${sameTime.then}; this year ${sameTime.now}${gap ? ` (${gap > 0 ? '+' : ''}${gap})` : ' (the same)'}.`;

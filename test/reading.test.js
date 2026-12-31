@@ -95,6 +95,9 @@ test('years are compared side by side, and this year against last year at the sa
     assert.deepEqual(out.sameTime, { year: 2026, previous: 2025, now: 2, then: 1 });
     assert.equal(compareYears(books.filter((x) => !x.dateRead || x.dateRead.startsWith('2026')), '2026-03-10').sameTime, null, 'no earlier year to compare');
     assert.deepEqual(compareYears([], '2026-03-10'), { rows: [], sameTime: null });
+    const next = compareYears(books, '2027-01-01');
+    assert.deepEqual([next.rows[0].year, next.rows[0].count, next.rows[0].busiest], [2027, 0, null], 'the new year has a line before any book');
+    assert.deepEqual(next.sameTime, { year: 2027, previous: 2026, now: 0, then: 0 });
 });
 
 test('the My Reading data keeps the year list for the picker and adds the comparison separately', async (t) => {
@@ -110,7 +113,7 @@ test('the My Reading data keeps the year list for the picker and adds the compar
     t.after(() => server.close());
     const data = await (await fetch(`http://127.0.0.1:${server.address().port}/stats/data?year=2026`)).json();
     assert.ok(Array.isArray(data.years) && data.years.every(Number.isInteger), 'years is the list for the year picker');
-    assert.deepEqual(data.compare.rows.map((r) => r.year), [2026, 2025]);
+    assert.deepEqual(data.compare.rows.map((r) => r.year), [...new Set([new Date().getFullYear(), 2026, 2025])]);
     assert.deepEqual(data.reading, []);
 });
 
