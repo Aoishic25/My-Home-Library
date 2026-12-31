@@ -33,7 +33,7 @@
             against ? el('p', { textContent: `${data.year} has ${more(against.books, 'book')} and ${more(against.pages, 'page')} than ${against.year}${against.soFar ? ' had by this date' : ''}.` }) : '',
             ...years.map((y) => {
                 const bar = el('i');
-                bar.style.width = `${Math.max(2, y.books / peak * 100)}%`;
+                bar.style.width = `${y.books ? Math.max(2, y.books / peak * 100) : 0}%`;
                 return el('div', { className: 'year-line' }, el('strong', { textContent: y.year }), el('span', { className: 'track' }, bar),
                     el('span', { className: 'small', textContent: `${plural(y.books, 'book')} · ${y.pages.toLocaleString()} pages` }));
             }));

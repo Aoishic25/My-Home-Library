@@ -45,6 +45,8 @@ test('a running year is compared with the year before up to the same day', () =>
     const out = compare(books, 2026, '2026-06-15');
     assert.deepEqual(out.years, [{ year: 2026, books: 2, pages: 600 }, { year: 2025, books: 2, pages: 1100 }]);
     assert.deepEqual(out.against, { year: 2025, soFar: true, books: 1, pages: 400, then: { books: 1, pages: 200 } });
-    assert.equal(compare(books, 2026, '2027-01-01').against.books, 0);
+    const next = compare(books, 2026, '2027-01-01');
+    assert.equal(next.against.books, 0);
+    assert.deepEqual(next.years[0], { year: 2027, books: 0, pages: 0 }, 'the new year has a line before any book');
     assert.equal(compare(books, 2025, '2026-06-15').against, null);
 });
