@@ -11,6 +11,7 @@ const { createTracker } = require('./lib/tracker/routes');
 const { createStore } = require('./lib/tracker/store');
 const { createAuth } = require('./lib/auth');
 const { createBackups } = require('./lib/backups');
+const { createTimeZone } = require('./lib/timezone');
 const { buildReport, createHealthRouter } = require('./lib/health');
 const { buildDashboard } = require('./lib/dashboard');
 const { createRouletteRouter } = require('./lib/roulette');
@@ -97,6 +98,7 @@ const schema = createSchema(conn);
 const db = conn.promise();
 const store = createStore(db);
 const auth = createAuth({ store });
+const timeZone = createTimeZone(store);
 const backups = createBackups({ dir: process.env.BACKUP_DIR || path.join(__dirname, 'backups'), config: dbcon });
 
 // Verify the pool can reach the database (individual queries still get their
@@ -117,6 +119,8 @@ app.use(bodyParser.json());  // To handle JSON data
 // Everything below needs the site password (the sign-in pages themselves come first)
 app.use(auth.router);
 app.use(auth.guard);
+// only signed-in devices reach this, so only they can set the time zone
+app.use(timeZone.follow);
 
 // Setting static files from 'styles' directory
 // the barcode reader for browsers without one of their own (iPhone, desktop)
@@ -636,7 +640,8 @@ const tracker = createTracker({ pool: conn, schema, paginate, store });
 app.use('/tracker', tracker);
 
 app.listen(port, () => {
-    tracker.keepSynced();
+    timeZone.restore().catch((err) => console.error('Could not read the time zone:', err.message))
+        .finally(() => tracker.keepSynced());
     backups.start();
     console.log(`Server running on http://localhost:${port}`);
 });
