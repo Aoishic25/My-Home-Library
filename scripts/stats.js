@@ -37,7 +37,8 @@
     function goal() {
         const { count, year } = data;
         const target = data.goal;
-        $('goal').value = target || '';
+        // not while you are typing in it
+        if (document.activeElement !== $('goal')) $('goal').value = target || '';
         $('goal-bar').style.width = `${target ? Math.min(100, count / target * 100) : 0}%`;
         if (!target) {
             $('goal-text').textContent = `${count} books in ${year}. Set a goal to track it.`;
@@ -173,8 +174,17 @@
         });
     };
 
+    // what is on the screen, so an open page is only redrawn when something differs
+    let drawn = '';
+    let asked = 0;
     async function load(year) {
-        data = await api(`/stats/data${year ? `?year=${year}` : ''}`);
+        const mine = ++asked;
+        const next = await api(`/stats/data${year ? `?year=${year}` : ''}`);
+        if (mine !== asked) return; // another year was chosen meanwhile
+        data = next;
+        const state = new Date().toDateString() + JSON.stringify(next);
+        if (state === drawn) return;
+        drawn = state;
         draw();
     }
 
@@ -188,15 +198,19 @@
         }).then(() => load(data.year)).catch(fail);
     };
 
-    // left open over New Year, the page moves on to the new year
+    // An open page keeps itself current: a new year, and changes made elsewhere (a finish date, a
+    // sync, another device). A past year you are looking at stays chosen.
     let thisYear = new Date().getFullYear();
-    setInterval(() => {
+    function refresh() {
+        if (document.hidden || !data) return;
         const now = new Date().getFullYear();
-        if (now === thisYear || !data) return;
         const following = data.year === thisYear;
         thisYear = now;
-        if (following) load().catch(fail);
-    }, 60000);
+        load(following ? now : data.year).catch(() => {}); // try again next time
+    }
+    setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
 
     load().catch(fail);
 })();
