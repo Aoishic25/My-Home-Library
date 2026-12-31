@@ -113,3 +113,10 @@ test('the My Reading data keeps the year list for the picker and adds the compar
     assert.deepEqual(data.compare.rows.map((r) => r.year), [2026, 2025]);
     assert.deepEqual(data.reading, []);
 });
+
+test('this year is always offered, even before a book is finished in it', () => {
+    const { withThisYear } = require('../lib/tracker/reading');
+    const now = new Date().getFullYear();
+    assert.deepEqual(withThisYear([2001, 2003]), [now, 2003, 2001]);
+    assert.deepEqual(withThisYear([now]), [now]);
+});
