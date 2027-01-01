@@ -90,3 +90,17 @@ test('the wishlist: refuses what you have, moves a bought book into the library,
         assert.equal((await send('/scan/add', { title: 'Emma Three', author: 'Jane Austen', status: 'read', finished: bad })).status, 400, bad);
     }
 });
+
+test('a wish with no cover to borrow has one looked up', async (t) => {
+    const express = require('express');
+    const { createScanRouter } = require('../lib/tracker/scan');
+    const wishes = [];
+    const store = { allBooks: async () => [], wishlist: async () => wishes, addWish: async (w) => { wishes.push(w); return 1; } };
+    const app = express();
+    app.use(express.json());
+    app.use(createScanRouter(store, async () => new Map(), undefined, async (b) => ({ ...b, coverUrl: 'https://covers.openlibrary.org/b/id/5-M.jpg' })));
+    const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+    t.after(() => server.close());
+    await fetch(`http://127.0.0.1:${server.address().port}/wishlist`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title: 'Emma', author: 'Jane Austen' }) });
+    assert.equal(wishes[0].coverUrl, 'https://covers.openlibrary.org/b/id/5-L.jpg');
+});
