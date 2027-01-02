@@ -212,9 +212,18 @@
     </main>
     <dialog id="edit" aria-labelledby="edit-title">
         <h2 id="edit-title"></h2>
-        <form id="edit-date" hidden>
-            <label>Finished on <input type="date" id="edit-finished" min="1900-01-01"></label>
-            <button type="submit">Save date</button>
+        <form id="edit-form">
+            <label>Reading status <select id="edit-shelf"></select></label>
+            <label>My rating <select id="edit-rating">
+                <option value="0">No rating</option>
+                <option value="1">★</option>
+                <option value="2">★★</option>
+                <option value="3">★★★</option>
+                <option value="4">★★★★</option>
+                <option value="5">★★★★★</option>
+            </select></label>
+            <label id="edit-date" hidden>Finished on <input type="date" id="edit-finished" min="1900-01-01"></label>
+            <button type="submit">Save</button>
         </form>
         <label>Your own cover <input type="file" id="edit-file" accept="image/*"></label>
         <button type="button" id="edit-original" hidden>Use the original cover</button>

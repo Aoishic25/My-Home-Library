@@ -318,7 +318,8 @@ h1 {
 #edit::backdrop { background: rgba(0, 0, 0, 0.65); }
 #edit h2 { font-size: 1rem; margin-bottom: 1rem; }
 #edit form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.6rem; margin-bottom: 1rem; }
-#edit form[hidden], #edit button[hidden] { display: none; }
+#edit form[hidden], #edit label[hidden], #edit button[hidden] { display: none; }
+#edit select { font: inherit; color: inherit; padding: 0.3rem 0.6rem; border: 1px solid rgba(240, 248, 255, 0.45); border-radius: 8px; background: #0d1326; }
 #edit label { display: grid; gap: 0.3rem; font-size: 0.8rem; max-width: 100%; }
 #edit input { font: inherit; color: inherit; color-scheme: dark; max-width: 100%; }
 #edit input[type="date"] { padding: 0.3rem 0.6rem; border: 1px solid rgba(240, 248, 255, 0.45); border-radius: 8px; background: rgba(0, 0, 0, 0.35); }
