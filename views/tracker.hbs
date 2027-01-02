@@ -158,6 +158,7 @@
                 <p>{{this.author}}</p>
                 <p class="meta">{{#if this.pages}}{{this.pages}} pages{{/if}} <span class="stars">{{this.stars}}</span></p>
                 {{#if this.library_table}}<p class="owned">In library: {{this.library_table}}</p>{{/if}}
+                <button type="button" class="edit-book" data-id="{{this.id}}" aria-label="Edit {{this.title}}">Edit</button>
                 {{#if @root.removeFrom}}
                 <form action="/tracker/books/{{this.id}}/shelves/{{@root.removeFrom}}/remove" method="post" class="card-form">
                     <input type="hidden" name="shelf" value="{{@root.view.shelf}}">
@@ -191,7 +192,19 @@
         {{/with}}
         </div>
     </main>
+    <dialog id="edit" aria-labelledby="edit-title">
+        <h2 id="edit-title"></h2>
+        <form id="edit-date" hidden>
+            <label>Finished on <input type="date" id="edit-finished" min="1900-01-01"></label>
+            <button type="submit">Save date</button>
+        </form>
+        <label>Your own cover <input type="file" id="edit-file" accept="image/*"></label>
+        <button type="button" id="edit-original" hidden>Use the original cover</button>
+        <p id="edit-status" role="status"></p>
+        <button type="button" id="edit-close">Close</button>
+    </dialog>
     <script src="/challenge.js"></script>
+    <script src="/edit.js"></script>
     <script>
         // Search as you type: only the books below the box are swapped
         (() => {

@@ -476,7 +476,7 @@ Runs the unit tests in `test/` with Node's built-in test runner; GitHub runs the
 
 ## Book Tracker
 
-Open **Book Tracker** on the homepage. It shows your Goodreads shelves inside the library, with covers, page counts and ratings. Books you also have in the `Shelf` tables are marked "In library". The search box finds a book by title or author as you type.
+Open **Book Tracker** on the homepage. It shows your Goodreads shelves inside the library, with covers, page counts and ratings. Books you also have in the `Shelf` tables are marked "In library". **Edit** under a book sets or corrects the day you finished it, and lets you upload your own cover (**Use the original cover** takes it off). Syncing keeps both. The search box finds a book by title or author as you type.
 
 **Books added by hand:** a book added with **Add Data** to any list except **Series** is also added to the Book Tracker, as **Want to read**, **Reading now** or **Already read**. Its cover and page count are looked up by title and author (Open Library, then Google Books). Changing its title or writer on the list renames it in the tracker too; deleting it there does not delete it from the tracker.
 
