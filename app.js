@@ -584,7 +584,8 @@ app.get('/search', async (req, res) => {
 
         // the Book Tracker lives in its own database, so its books and notes are looked up here
         const [bookRows] = await db.query(
-            `SELECT id, title, author, status, my_rating, date_read FROM tracker.books
+            `SELECT id, title, author, status, my_rating, COALESCE(e.finished, date_read) AS date_read FROM tracker.books
+             LEFT JOIN tracker.extras e ON e.book_id = id
              WHERE title LIKE ? OR author LIKE ? OR isbn LIKE ? ORDER BY (status = 'read') DESC, title LIMIT ?`,
             [pattern, pattern, pattern, GLOBAL_LIMIT + 1]);
         const [noteRows] = await db.query(

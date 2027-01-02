@@ -310,3 +310,17 @@ h1 {
 .challenge input, .challenge button { font: inherit; color: aliceblue; padding: 0.35rem 0.8rem; border: 1px solid rgba(240, 248, 255, 0.45); border-radius: 30px; background: rgba(10, 20, 50, 0.6); }
 .challenge input { width: 6rem; margin-left: 0.3rem; }
 .challenge button { cursor: pointer; }
+
+/* Correcting a book */
+.edit-book, #edit button { font: inherit; font-size: 0.75rem; color: aliceblue; padding: 0.3rem 0.9rem; border: 1px solid rgba(240, 248, 255, 0.45); border-radius: 30px; background: rgba(10, 20, 50, 0.6); cursor: pointer; }
+.edit-book { margin-top: 0.35rem; }
+#edit { margin: auto; width: min(360px, 92vw); padding: 1.4rem; color: aliceblue; background: #131a33; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 12px; }
+#edit::backdrop { background: rgba(0, 0, 0, 0.65); }
+#edit h2 { font-size: 1rem; margin-bottom: 1rem; }
+#edit form { display: flex; flex-wrap: wrap; align-items: end; gap: 0.6rem; margin-bottom: 1rem; }
+#edit form[hidden], #edit button[hidden] { display: none; }
+#edit label { display: grid; gap: 0.3rem; font-size: 0.8rem; max-width: 100%; }
+#edit input { font: inherit; color: inherit; color-scheme: dark; max-width: 100%; }
+#edit input[type="date"] { padding: 0.3rem 0.6rem; border: 1px solid rgba(240, 248, 255, 0.45); border-radius: 8px; background: rgba(0, 0, 0, 0.35); }
+#edit p { font-size: 0.8rem; min-height: 1.2em; margin: 0.7rem 0; }
+#edit p.bad { color: #ffb4b4; }
