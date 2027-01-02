@@ -1,4 +1,4 @@
-// The Edit button on a book in the Book Tracker: its finish date and its cover
+// The Edit button on a book in the Book Tracker: its status, stars, finish date and cover
 (() => {
     const $ = (id) => document.getElementById(id);
     const dialog = $('edit');
@@ -18,8 +18,9 @@
         const data = await api('edit');
         book = data;
         $('edit-title').textContent = data.title;
-        const read = data.status === 'read';
-        $('edit-date').hidden = !read;
+        $('edit-shelf').replaceChildren(...data.statuses.map((s) => new Option(s.label, s.value, false, s.value === data.status)));
+        $('edit-rating').value = data.rating;
+        $('edit-date').hidden = data.status !== 'read';
         $('edit-finished').value = data.finished || '';
         $('edit-finished').max = new Date().toLocaleDateString('en-CA');
         $('edit-original').hidden = !data.own;
@@ -61,9 +62,18 @@
         show().catch((err) => say(err.message, true));
     });
 
-    $('edit-date').onsubmit = (event) => {
+    const put = (path, body) => api(path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    $('edit-shelf').onchange = () => { $('edit-date').hidden = $('edit-shelf').value !== 'read'; };
+    $('edit-form').onsubmit = (event) => {
         event.preventDefault();
-        run(() => api('finished', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ finished: $('edit-finished').value }) }), 'Date saved.');
+        const status = $('edit-shelf').value;
+        const day = $('edit-finished').value;
+        // a date you didn't touch is not sent, so finishing a book today isn't undone by an old one
+        const dated = status === 'read' && day !== (book.finished || '');
+        run(async () => {
+            await put('choice', { status, rating: Number($('edit-rating').value) });
+            if (dated) await put('finished', { finished: day });
+        }, 'Saved.');
     };
     $('edit-file').onchange = () => {
         const file = $('edit-file').files[0];
