@@ -191,7 +191,39 @@
         return () => { if (!asked) show(); };
     }
 
+    // Books you marked "Not interested", each with a way back. Read again every time it is opened.
+    async function hidden() {
+        const box = document.getElementById('hidden-books');
+        const none = () => el('p', { className: 'small', textContent: 'Nothing hidden. “Not interested” under a suggestion puts a book here.' });
+        try {
+            const { books } = await api('/tracker/discover/hidden');
+            box.replaceChildren(...books.map((b) => {
+                const back = el('button', { type: 'button', textContent: 'Bring back' });
+                const row = el('article', { className: 'card hidden-book' }, el('div', {}, el('strong', { textContent: b.title }), el('span', { className: 'small', textContent: b.author })), back);
+                back.onclick = async () => {
+                    back.disabled = true;
+                    try {
+                        await api(`/tracker/discover/dismiss/${b.id}`, 'DELETE');
+                        // the other tabs were drawn without it, so the page is loaded afresh next time they are wanted
+                        restored = true;
+                        row.remove();
+                        if (!box.children.length) box.append(none());
+                    } catch (err) {
+                        say(err.message, true);
+                        back.disabled = false;
+                    }
+                };
+                return row;
+            }));
+            if (!books.length) box.append(none());
+        } catch (err) {
+            box.replaceChildren(el('p', { className: 'note', textContent: err.message }));
+        }
+    }
+    let restored = false;
+
     const panels = {
+        hidden,
         liked: suggestions('liked', {
             url: '/tracker/discover/because', rows: 3, title: (g) => `Because you liked ${g.title}`, waiting: 'Finding books for you…',
             nothing: 'Nothing to go on yet. Rate books 4 or 5 stars on Goodreads.'
@@ -213,7 +245,13 @@
         }
         panels[tab.dataset.panel]();
     }
-    for (const tab of tabs) tab.onclick = () => pick(tab);
+    for (const tab of tabs) {
+        tab.onclick = () => {
+            // bringing a book back shows it again once the page is reloaded
+            if (restored && tab.dataset.panel !== 'hidden') return location.reload();
+            pick(tab);
+        };
+    }
     pick(tabs[0]);
 
     // Search and genre browsing share the results at the top

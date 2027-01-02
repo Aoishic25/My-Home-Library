@@ -324,3 +324,5 @@ h1 {
 #edit input[type="date"] { padding: 0.3rem 0.6rem; border: 1px solid rgba(240, 248, 255, 0.45); border-radius: 8px; background: rgba(0, 0, 0, 0.35); }
 #edit p { font-size: 0.8rem; min-height: 1.2em; margin: 0.7rem 0; }
 #edit p.bad { color: #ffb4b4; }
+
+#sort label { display: flex; align-items: center; gap: 0.4rem; }

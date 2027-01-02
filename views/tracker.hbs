@@ -75,7 +75,25 @@
         </div>
 
         <details class="manage"{{#if manage}} open{{/if}}>
-            <summary>Manage shelves</summary>
+            <summary>Manage shelves and sort{{#if sortName}} (sorted by {{sortName}}){{/if}}</summary>
+
+            <form action="/tracker" method="get" class="row" id="sort">
+                <input type="hidden" name="manage" value="1">
+                <input type="hidden" name="shelf" value="{{view.shelf}}">
+                <input type="hidden" name="q" value="{{q}}">
+                <label>Sort by
+                    <select name="sort" onchange="this.form.order.value = ''; this.form.submit()">
+                        <option value="">Usual order</option>
+                        {{#each sorts}}<option value="{{this.value}}"{{#if this.selected}} selected{{/if}}>{{this.label}}</option>{{/each}}
+                    </select>
+                </label>
+                <label>Order
+                    <select name="order" onchange="this.form.submit()"{{#unless sortName}} disabled{{/unless}}>
+                        <option value="asc"{{#if ascending}} selected{{/if}}>Ascending</option>
+                        <option value="desc"{{#unless ascending}} selected{{/unless}}>Descending</option>
+                    </select>
+                </label>
+            </form>
 
             <form action="/tracker/shelves" method="post" class="row">
                 <input type="hidden" name="manage" value="1">

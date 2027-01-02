@@ -476,7 +476,7 @@ Runs the unit tests in `test/` with Node's built-in test runner; GitHub runs the
 
 ## Book Tracker
 
-Open **Book Tracker** on the homepage. It shows your Goodreads shelves inside the library, with covers, page counts and ratings. Books you also have in the `Shelf` tables are marked "In library". The **read** shelf lists the most recently finished first. **Edit** under a book sets or corrects the day you finished it, and lets you upload your own cover (**Use the original cover** takes it off). Syncing keeps both. The search box finds a book by title or author as you type.
+Open **Book Tracker** on the homepage. It shows your Goodreads shelves inside the library, with covers, page counts and ratings. Books you also have in the `Shelf` tables are marked "In library". The **read** shelf lists the most recently finished first; **Manage shelves and sort** sorts any shelf by date read, date added, title, author, your rating or pages, and remembers it on that device. **Edit** under a book sets or corrects the day you finished it, and lets you upload your own cover (**Use the original cover** takes it off). Syncing keeps both. The search box finds a book by title or author as you type.
 
 **Books added by hand:** a book added with **Add Data** to any list except **Series** is also added to the Book Tracker, as **Want to read**, **Reading now** or **Already read**. Its cover and page count are looked up by title and author (Open Library, then Google Books). Changing its title or writer on the list renames it in the tracker too; deleting it there does not delete it from the tracker.
 
@@ -525,7 +525,7 @@ Both are one-way (Goodreads to here). An import replaces the previous one, so bo
 | See suggestions | **For you** ("Because you liked…", from books you rated 4 or 5 stars), **New releases** and **New authors** |
 | Read about a book | Tap its cover: description, **Readers also enjoyed**, and a link to its ratings and reviews on Goodreads |
 | Add it | **Want to read**, or the arrow beside it for **Reading now**, **Read** or **Wishlist**; **Undo** takes it back. For **Read**, you can give the date you finished it; without one it counts towards no year. **Scan a book** and **Add Data** ask the same |
-| Hide a suggestion | **Not interested** under it. **Undo** works until you leave the page; there is no list of hidden books yet |
+| Hide a suggestion | **Not interested** under it; the **Hidden** tab lists what you hid, with **Bring back** |
 
 Books and covers come from [Open Library](https://openlibrary.org), not Goodreads, which gives new apps no access. What is sent there: your search words, the genres and subjects being looked up, and the title and author of books you rated highly. Adding a book here does not add it to your Goodreads account. Suggestions go by the catalogue's subjects, so some will miss.
 
