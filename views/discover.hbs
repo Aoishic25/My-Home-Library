@@ -82,6 +82,7 @@
             <button type="button" role="tab" data-panel="liked">For you</button>
             <button type="button" role="tab" data-panel="recent">New releases</button>
             <button type="button" role="tab" data-panel="genres">New authors</button>
+            <button type="button" role="tab" data-panel="hidden">Hidden</button>
         </div>
         <section class="panel" id="panel-liked" role="tabpanel" hidden>
             <div id="liked"></div>
@@ -94,6 +95,9 @@
         <section class="panel" id="panel-genres" role="tabpanel" hidden>
             <div id="genres"></div>
             <button type="button" class="other" hidden>Show more</button>
+        </section>
+        <section class="panel" id="panel-hidden" role="tabpanel" hidden>
+            <div id="hidden-books"></div>
         </section>
     </main>
     <dialog id="page" aria-label="About this book">

@@ -41,3 +41,13 @@ test('describeRules summarises a smart shelf', () => {
     assert.equal(describeRules({ rule_status: 'read', rule_tag: 'myth', rule_rating: 4, rule_owned: 1 }),
         'read, tagged myth, rated 4+, in library');
 });
+
+test('books can be sorted as chosen, and nothing else reaches the query', () => {
+    const { cleanSort, orderBy } = require('../lib/tracker/shelves');
+    assert.deepEqual(cleanSort('author'), { sort: 'author', order: 'asc' });
+    assert.deepEqual(cleanSort('pages', 'asc'), { sort: 'pages', order: 'asc' });
+    for (const bad of ['b.title; DROP TABLE x', 'constructor', '', undefined]) assert.deepEqual(cleanSort(bad, 'desc'), { sort: '', order: '' });
+    assert.equal(orderBy(null, { sort: 'title', order: 'sideways' }), '(b.title) IS NULL, b.title ASC, b.date_added DESC, b.id');
+    assert.equal(orderBy({ kind: 'custom', name: 'read' }), 'b.date_added DESC, b.id');
+    assert.match(orderBy({ kind: 'goodreads', name: 'read' }), /date_read\) DESC/);
+});

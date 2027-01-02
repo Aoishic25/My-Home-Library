@@ -169,3 +169,6 @@ main.searching #browse, main.searching #tabs, main.searching .panel, main.browsi
 /* a phone slides the genres sideways, so they don't fill the screen */
 @media (max-width: 600px) { .chips { flex-wrap: nowrap; justify-content: flex-start; scrollbar-width: none; } }
 @media (max-width: 600px) { #tabs { flex-wrap: wrap; justify-content: center; } }
+
+.hidden-book { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+.hidden-book div { display: grid; }
