@@ -47,6 +47,7 @@ services:
   app:
     build: .
     pull_policy: build # rebuild on every "up", so it never runs old code
+    init: true # clears away finished helper programs, so the container can always be stopped
     restart: unless-stopped
     environment:
       DATABASE_HOST: db
